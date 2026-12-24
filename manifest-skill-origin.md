@@ -1,0 +1,417 @@
+# Manifest Skill Origin
+
+스킬·플러그인·룰을 공용 원본에 받아 고른 AI 툴에 링크하는 저장소(#1~50). 항목마다 저장소 경로, 공식 설명, 선택 이유, 설치 시 장점, 설치 시 주의사항, 설치 방법만 적는다. 스킬이 아닌 도구는 [manifest-tool-origin.md](manifest-tool-origin.md), 설치 선택은 [manifest-setup.md](manifest-setup.md), 설치 원칙은 [AGENTS.md](AGENTS.md)를 따른다.
+
+- **공식 설명**은 GitHub 저장소 소개 문구 원문이다(해석을 괄호로 덧붙임).
+- **선택 이유**는 고를 때 판단할 수 있도록 "이럴 때 고른다"와 핵심 기능을 한두 문장으로 요약한 것이다(근거는 같은 항목의 장점·주의). 토큰 절감 항목은 앞에 `[토큰: 쓰는 양]`(답변·코드 출력을 줄임), `[토큰: 읽는 양]`(모델이 읽는 도구 출력·파일을 줄임)으로 표시한다.
+- **설치 방법**은 각 저장소 README의 Claude용 방식이다. 전역은 `--scope user`, 지역은 프로젝트 루트에서 `--scope project`(또는 `skills` CLI에서 `-g` 생략)로 실행한다. 명령은 실제로 실행해 검증하지 않았다(superpowers만 전역 설치로 검증).
+
+---
+
+## 1. andrej-karpathy-skills
+- **저장소**: https://github.com/forrestchang/andrej-karpathy-skills (현재 `multica-ai/andrej-karpathy-skills`로 이전됨)
+- **공식 설명**: "A single CLAUDE.md file to improve Claude Code behavior, derived from Andrej Karpathy's observations on LLM coding pitfalls." (Karpathy가 지적한 LLM 코딩 함정을 줄이는 단일 CLAUDE.md)
+- **선택 이유**: 코드를 짜거나 고칠 때 에이전트가 근거 없는 가정, 요청보다 큰 수정, 필요 이상의 복잡함을 반복할 때. 한 장의 코딩 지침이라 다른 절차 스킬과 같이 쓰기 쉽고, Cursor에는 같은 내용의 룰도 들어간다. 절차 전체를 강제하는 용도는 아니다.
+- **장점**: 잘못된 가정, 과한 복잡도 같은 LLM 코딩 함정을 줄이는 지침을 Skill로 제공하고, Cursor용 rule(`.mdc`)도 포함한다.
+- **주의**: 플러그인 설치와 `CLAUDE.md` 복사(`curl -o CLAUDE.md`) 방식은 택일한다. Cursor rule은 clone한 `.cursor/rules/karpathy-guidelines.mdc`를 지역 설치에서만 링크한다.
+- **설치 방법**: `claude plugin marketplace add forrestchang/andrej-karpathy-skills` → `claude plugin install andrej-karpathy-skills@karpathy-skills` (전역/지역)
+
+## 2. gstack
+- **저장소**: https://github.com/garrytan/gstack
+- **공식 설명**: "Use Garry Tan's exact Claude Code setup: 23 opinionated tools that serve as CEO, Designer, Eng Manager, Release Manager, Doc Engineer, and QA" (CEO·디자이너·엔지니어링 매니저·릴리스·문서·QA 역할을 하는 23개 도구)
+- **선택 이유**: 혼자 기획부터 배포까지 갈 때, CEO·디자이너·엔지니어링 매니저·릴리스·문서·QA 역할을 슬래시 스킬로 바꿔 가며 같은 작업을 다른 눈으로 보고 싶을 때. 역할 스킬 23개. Claude 전용이고 전역만 설치된다.
+- **장점**: 한 사람이 기획, 설계, 리뷰, 배포, QA를 역할별 슬래시 스킬로 이어서 수행한다.
+- **주의**: README의 안내 문구는 `CLAUDE.md`에 gstack 섹션을 추가해 `/browse`만 쓰고 `mcp__claude-in-chrome__*` 도구는 쓰지 않게 한다(이 문구는 자동 적용하지 않는다). `./setup`이 `~/.claude/skills/` 아래에 만드는 항목 구성은 아직 확인하지 않았다. 프로젝트 단위 적용(`./setup --team`)은 `install.sh`가 지원하지 않는다.
+- **설치 방법**: `git clone --single-branch --depth 1 https://github.com/garrytan/gstack.git ~/.claude/skills/gstack && cd ~/.claude/skills/gstack && ./setup` (전역)
+
+## 3. spec-kit
+- **저장소**: https://github.com/github/spec-kit
+- **공식 설명**: "💫 Toolkit to help you get started with SDD or any other process!" (Spec-Driven Development 등 프로세스를 시작하는 툴킷)
+- **선택 이유**: 무엇을 만들지 문서로 합의한 뒤에만 코드를 쓰고 싶을 때. 스펙, 계획, 작업 목록을 프로젝트에 남기는 Spec-Driven Development다. `speckit-*` 스킬과 `.specify/`가 생긴다. Claude 전용, 지역 전용.
+- **장점**: 구현 전에 스펙을 정의하는 절차를 슬래시 명령/스킬로 제공하며 여러 AI 코딩 에이전트에 같은 프로세스를 적용한다.
+- **주의**: 프로젝트 단위로 파일을 생성하므로 **지역 전용**이다. `specify init --here --force`는 기존 프로젝트 파일을 덮어쓸 수 있다. Claude 통합은 기본으로 스킬(`.claude/skills/speckit-*`)을 설치한다. 프로젝트 루트에 `.specify/`를 만들고, `CLAUDE.md`가 없으면 `<!-- SPECKIT -->` 블록으로 새로 만든다(기존 `AGENTS.md`·`CLAUDE.md`는 유지)(specify 0.8.13 기준. `--non-interactive`, `--integration-options="--skills"`는 지원하지 않음). `uv`가 필요하다.
+- **설치 방법**: `uv tool install specify-cli --from git+https://github.com/github/spec-kit.git` → 프로젝트 루트에서 `specify init --here --force --integration claude`
+
+## 4. superpowers
+- **저장소**: https://github.com/obra/superpowers
+- **공식 설명**: "An agentic skills framework & software development methodology that works." (실제로 동작하는 에이전트 스킬 프레임워크 및 개발 방법론)
+- **선택 이유**: 에이전트가 계획 없이 바로 코딩할 때. 브레인스토밍, 계획, 실패하는 테스트, 디버깅, 리뷰 순서를 세션 시작부터 따르게 한다. 따로 부르지 않아도 절차 안내가 켜진다. 작은 수정만 할 때는 절차가 무거울 수 있다.
+- **장점**: 브레인스토밍, 계획, TDD, 디버깅, 코드 리뷰를 조합 가능한 스킬로 묶어 일관된 개발 절차를 강제한다.
+- **주의**: 세션 시작 시 스킬 사용을 안내하는 문구를 주입한다. ECC와 TDD·리뷰·디버깅 스킬이 겹쳐 같은 이름이 충돌할 수 있다.
+- **설치 방법**: `claude plugin install superpowers@claude-plugins-official` (전역/지역, 전역 설치로 검증함)
+
+## 5. ECC
+- **저장소**: https://github.com/affaan-m/ECC
+- **공식 설명**: "The agent harness performance optimization system. Skills, instincts, memory, security, and research-first development for Claude Code, Codex, Opencode, Cursor and beyond." (스킬·본능·메모리·보안·조사 우선 개발을 제공하는 에이전트 하네스 최적화 시스템)
+- **선택 이유**: 언어별 규칙, 훅, 에이전트, 스킬 280여 개를 한 번에 갖추고 싶을 때. 프롬프트를 다듬는 `prompt-optimizer`와, 만들기 전에 기존 패키지·스킬을 찾는 `search-first`가 들어 있다. 양이 많아 다른 항목과 같은 이름 스킬이 겹친다. 관련 없는 99개는 링크에서 빠진다.
+- **장점**: 280여 개 스킬, 에이전트, 언어별 rules, hooks를 한 번에 제공한다.
+- **포함 스킬 `prompt-optimizer`**: "Analyze draft prompts, detect intent and missing context, match ECC commands, skills, and agents, and output a ready-to-paste optimized prompt with diagnosis and rationale — advisory only, never executes the task." (초안 프롬프트를 분석해 의도와 빠진 맥락을 찾고, ECC 명령·스킬·에이전트를 연결해 바로 붙여 넣을 수 있는 최적화 프롬프트를 진단·근거와 함께 출력한다. 작업 자체는 실행하지 않는다)
+  - 동작: 프로젝트 감지(`CLAUDE.md`, 기술 스택) → 의도 분류 → 범위 판단 → ECC 구성요소 매칭 → 누락 맥락 탐지 → 워크플로·모델 추천의 6단계로 분석한다.
+  - 출력: 진단(강점·문제·확인 질문), 추천 ECC 구성요소, 최적화 프롬프트(전체/간단 버전), 개선 근거. 답변은 입력한 언어로 나온다.
+  - 호출: "optimize prompt", "improve my prompt", "rewrite this prompt" 같은 요청 또는 `/ecc:prompt-optimizer`. 예전 `/prompt-optimize`는 호환용 shim이다. 코드·성능 최적화 요청에는 쓰지 않는다.
+- **포함 스킬 `search-first`**: "Research-before-coding workflow: search npm/PyPI, MCP servers, skills, and GitHub for existing tools before writing custom code, then adopt, extend, or build." (코드를 직접 짜기 전에 npm/PyPI, MCP 서버, 스킬, GitHub에서 이미 있는 도구를 찾고, 그대로 쓸지·확장할지·새로 만들지 정하는 "조사 먼저" 절차)
+  - 언제: 새 기능을 시작할 때, 의존성이나 외부 연동을 추가할 때, 유틸리티·헬퍼를 새로 만들려 할 때, "X 기능 추가해 줘"를 받고 코드를 쓰기 직전.
+  - 동작: 검색 채널 점검(`rg`, 패키지 관리자, `gh auth status`, MCP, `~/.claude/skills`) → 필요 기능 정의 → 병렬 검색 → 후보 평가(기능·유지보수·커뮤니티·문서·라이선스·의존성) → 결정 → 구현. 결정은 Adopt(그대로 사용), Extend(얇은 래퍼), Compose(작은 패키지 2~3개 조합), Build(조사 결과를 반영해 직접 작성) 중 하나다. 쓸 수 없던 검색 채널은 "못 찾음"이 아니라 "확인 못 함"으로 보고한다.
+  - 사용법: 간단한 경우는 Quick Mode로 저장소 → npm/PyPI → MCP → 스킬 → GitHub 순서로 확인한다. 큰 기능은 Full Mode로 researcher 에이전트(서브에이전트)를 띄워 비교표와 추천을 받는다. 호출은 "search first", "기존 도구부터 찾아 줘" 같은 요청 또는 `/ecc:search-first`. 예: "마크다운 깨진 링크 검사 추가" → `textlint-rule-no-dead-link`를 찾아 Adopt, 직접 짠 코드 0줄.
+- **주의**: 플러그인 설치 후 `./install.sh --profile full`을 추가로 실행하지 않는다(README 지침). Rules는 플러그인으로 배포되지 않아 `rules/common`(+ 사용 언어 팩)을 수동 복사해야 하며, Claude용 `.md` 구조라 다른 툴에는 링크하지 않는다. 스킬 수가 많고 superpowers와 겹친다. 공식 출처(GitHub, `ecc-universal`, `ecc@ecc`)만 사용한다.
+- **설치 방법**: `claude plugin marketplace add affaan-m/ECC` → `claude plugin install ecc@ecc`. Rules: `mkdir -p ~/.claude/rules/ecc && cp -R rules/common ~/.claude/rules/ecc/` (전역/지역)
+
+## 6. Understand-Anything
+- **저장소**: https://github.com/Egonex-AI/Understand-Anything
+- **공식 설명**: "Graphs that teach > graphs that impress. Turn any code into an interactive knowledge graph you can explore, search, and ask questions about. Works with Claude Code, Codex, Cursor, Copilot, Gemini CLI, and more." (코드를 탐색·검색·질의 가능한 인터랙티브 지식 그래프로 변환)
+- **선택 이유**: 처음 보는 저장소에서 파일·함수·클래스·의존을 지식 그래프 대시보드로 둘러보고, 그 그래프에 질문하고 싶을 때. 분석은 여러 에이전트가 한다. 로컬 AST만으로 결정적 그래프를 만드는 용도는 graphify가 맞다.
+- **장점**: 파일·함수·클래스·의존성을 지식 그래프로 만들어 대시보드에서 탐색하고 질문할 수 있다.
+- **주의**: 저장소의 `install.sh`는 다른 툴용 심볼릭 링크를 만들므로 쓰지 않는다. 분석은 멀티에이전트 파이프라인으로 수행된다.
+- **설치 방법**: `claude plugin marketplace add Egonex-AI/Understand-Anything` → `claude plugin install understand-anything` (전역/지역)
+
+## 7. agentmemory
+- **저장소**: https://github.com/rohitg00/agentmemory
+- **공식 설명**: "#1 Persistent memory for AI coding agents based on real-world benchmarks" (실사용 벤치마크 기반 AI 코딩 에이전트용 영구 메모리)
+- **선택 이유**: 여러 세션과 여러 AI 툴이 같은 작업 기억을 로컬 서버에서 다시 찾게 하고 싶을 때. 훅이 기록하고, API 키 없이 BM25로 검색한다. 메모리 서버는 직접 켜야 하고 전역만 설치된다.
+- **장점**: 훅으로 세션을 자동 기록하고 MCP/REST로 조회한다. 키 없이도 BM25 키워드 검색이 동작한다.
+- **주의**: 로컬 메모리 서버(포트 3111/3112/3113/49134)와 고정 버전 iii-engine(v0.11.2)을 설치·실행한다. 최초 설정은 대화형이다. Node.js 20+가 필요하다. 메모리 서버는 계정 단위이므로 **전역 전용**이다.
+- **설치 방법**: `npx -y skills@latest add rohitg00/agentmemory -a claude-code --copy -y -g` (전역). 메모리 서버는 별도 터미널에서 `npx -y @agentmemory/agentmemory@latest`를 직접 실행한다(최초 대화형 설정, Claude Code 선택). `install.sh`는 서버를 실행하지 않고 안내만 출력한다.
+
+## 8. claude-mem
+- **저장소**: https://github.com/thedotmack/claude-mem
+- **공식 설명**: "Persistent Context Across Sessions for Every Agent – Captures everything your agent does during sessions, compresses it with AI, and injects relevant context back into future sessions." (세션 작업을 기록·AI 압축해 이후 세션에 관련 맥락을 다시 주입)
+- **선택 이유**: 새 세션이 지난 세션에서 무엇을 고쳤는지 자동으로 이어받게 하고 싶을 때. 도구 사용을 훅으로 기록하고 압축해 관련 맥락을 다시 넣는다. 자연어로 과거 작업을 검색할 때도 쓴다.
+- **장점**: 이전 세션의 작업 맥락을 자동으로 이어 주고 자연어로 과거 작업을 검색한다. 클라우드 백업(cmem.ai)은 선택이다.
+- **주의**: 거의 모든 훅(SessionStart, UserPromptSubmit, PreToolUse, PostToolUse 등)에 걸려 모든 도구 사용을 기록한다. 이 환경에는 이미 전역 설치되어 있다(14.0.1).
+- **설치 방법**: `claude plugin marketplace add thedotmack/claude-mem` → `claude plugin install claude-mem@thedotmack` (전역/지역)
+
+## 9. diagram-design
+- **저장소**: https://github.com/cathrynlavery/diagram-design
+- **공식 설명**: "Editorial diagram design for Claude Code, Codex, GitHub Copilot, Cursor, Factory Droid, and Pi. 44 diagram types. Self-contained HTML + SVG. No shadows. No Mermaid slop." (HTML+SVG 한 파일로 만드는 편집 디자인 다이어그램, 저장소 설명 44종·README 45종)
+- **선택 이유**: 구조도, 흐름도, 시퀀스처럼 설명용 도식을 외부 서비스 없이 HTML 한 파일로 만들고 싶을 때. 44종이고, 사이트 URL로 브랜드 색·글꼴을 맞출 수 있다. 클릭해서 코드를 따라가는 도식은 archify가 맞다.
+- **장점**: 아키텍처, 흐름, 시퀀스, 사분면 등을 외부 서비스 없이 더블클릭으로 열리는 HTML 한 파일로 그린다. 사이트 URL로 팔레트·폰트를 가져와 브랜드에 맞춘다.
+- **주의**: 데이터 차트보다 설명용 도식에 맞다. 스킬 지시를 빼면 에이전트가 장식과 그림자를 다시 넣는다. 브랜드 온보딩 시 대상 사이트를 읽는다.
+- **설치 방법**: `npx -y skills@latest add cathrynlavery/diagram-design -a claude-code --copy -y [-g]` (전역/지역)
+
+## 10. mattpocock-skills
+- **저장소**: https://github.com/mattpocock/skills
+- **공식 설명**: "Skills for Real Engineers. Straight from my .agents directory." (실무 엔지니어를 위한 스킬, 작성자의 `.agents` 디렉토리 그대로)
+- **선택 이유**: 큰 절차 묶음 없이, 요구를 캐묻기·테스트 먼저·리뷰·아키텍처 개선 후보처럼 필요한 작은 스킬만 골라 쓰고 싶을 때. `grilling`, `tdd`, `code-review`, `improve-codebase-architecture`가 들어 있다.
+- **장점**: 거대한 프로세스 프레임워크 대신 설계·구현·검증처럼 작고 조합 가능한 절차를 제공하며 어떤 모델에서도 쓴다. 예: `/improve-codebase-architecture`는 얕은 모듈을 깊은 모듈로 바꿀 후보를 HTML 리포트로 보여 주고 코드는 수정하지 않는다.
+- **주의**: 플러그인 설치와 파일 복사(skills.sh) 방식을 같이 쓰면 스킬이 중복되므로 하나만 쓴다. 저장소 관례와 다른 단계는 지우고 쓴다. 설치 중 스킬을 고를 때 `setup-matt-pocock-skills`를 포함한다.
+- **설치 방법**: `claude plugin install mattpocock-skills@claude-plugins-official` (전역/지역)
+
+## 11. caveman
+- **저장소**: https://github.com/JuliusBrussee/caveman
+- **공식 설명**: "🪨 why use many token when few token do trick. Viral skill + proxy for coding agents that cuts 65% of tokens by talking like a caveman." (원시인 말투로 토큰을 약 65% 줄이는 스킬 + 프록시)
+- **선택 이유**: **[토큰: 쓰는 양]** 에이전트 답변이 장황해 출력 토큰과 읽는 시간을 줄이고 싶을 때. 결론부터 짧게 쓰게 하되 코드·명령·경로·오류·숫자는 그대로 둔다. README 예는 63토큰이 20토큰이 된 경우다. 플러그인은 매 세션 자동으로 켜지고, 커밋 메시지와 리뷰를 한 줄로 쓰는 스킬, `CLAUDE.md` 압축도 있다. 입력 압축 프록시는 수동이다.
+- **장점**: 4.0부터 여섯 부분으로 나뉜다. ① Say less: 답을 "대상·동작·이유. 다음 단계" 순서로 짧게 쓰고, 코드·명령·경로·오류 메시지·숫자와 *not*·*never* 같은 부정어는 그대로 둔다. 보안 경고·되돌릴 수 없는 작업·사용자가 혼란스러워할 때는 완전한 문장으로 쓰고, 사용자 프롬프트는 바꾸지 않는다. ② Read less: 로그·JSON·CSV·YAML·테스트 출력을 모델이 읽기 전에 줄인다(README 측정: 세션 입력 토큰 33.2% 감소). ③ Auto: 요청마다 모델과 effort를 고른다(계정 필요). ④ Blocks: 에이전트가 쓴 스크립트를 저장소에 남겨 재사용한다. ⑤ Waste fixes: `caveman learn`으로 토큰이 새는 곳을 찾고 프롬프트 캐시를 유지한다. ⑥ Browse: 웹 페이지를 압축해 준다. ①은 플러그인(스킬)이고 ②~⑥은 CLI·프록시다. 플러그인 스킬 22개: `/caveman`·`/ultracave`·`/megacave`(강도, `/caveman off`로 끔), `/caveman-commit`(한 줄 커밋 메시지), `/caveman-review`(한 줄 리뷰), `/caveman-compress <file>`(`CLAUDE.md` 같은 메모리 파일 축소, 원본 백업), `/caveman-stats`, 서브에이전트 `cavecrew`, 적게 쓰는 작업 패턴(`investigate-first`, `lean-build`, `surgical-patch`, `safe-refactor`, `migration`, `verify-and-stop`), 프록시를 다루는 `caveman-setup`·`caveman-learn` 등.
+- **주의**: **`install.sh`는 Claude 플러그인(스킬 + 훅)만 설치한다.** 플러그인 훅(SessionStart, SubagentStart, UserPromptSubmit, SessionEnd)이 모든 대화형 세션과 서브에이전트에서 caveman 모드를 자동으로 켜며, 훅 실행에 Node.js가 필요하다. ②~⑥은 README 기본 설치 `npx @caveman-ai/cli@latest`가 설치하는데, 대화형이고 에이전트와 로그인을 찾아 설정을 바꾸고 프록시를 구성하므로 스크립트가 실행하지 않는다(필요하면 직접 실행, Node.js 22.13+). CLI는 기본으로 사용 통계(명령, 토큰 수, 설치 ID, OS, IP)를 보낸다(`caveman telemetry off`로 끔). `/caveman-compress`는 압축할 파일을 설정된 모델 제공자로 보낸다. 규칙 자체가 입력 약 1,160토큰을 쓰며, 요청 단위로 과금하는 환경(GitHub Copilot)에서는 짧은 답이 비용을 줄이지 않는다. 다른 툴에는 스킬만 링크되고 항상 켜지는 모드는 따라가지 않는다. 코드 양을 줄이는 ponytail, 코딩 지침인 andrej-karpathy-skills와 지시가 겹칠 수 있다. 라이선스 Apache-2.0.
+- **설치 방법**: `claude plugin marketplace add JuliusBrussee/caveman` → `claude plugin install caveman@caveman` (전역/지역). 프록시를 포함한 전체 설치는 `npx @caveman-ai/cli@latest` (대화형, 직접 실행)
+
+## 12. archify
+- **저장소**: https://github.com/tt-a1i/archify (동명의 다른 저장소와 혼동 주의)
+- **공식 설명**: "Turn any idea, plan, or codebase into a beautiful interactive diagram. An agent skill for Claude Code, Codex, and more." (아이디어·계획·코드베이스를 인터랙티브 다이어그램으로 변환)
+- **선택 이유**: 아이디어, 계획, 코드베이스를 클릭해서 구성 요소·호출 경로·데이터 경계를 따라가는 HTML 도식으로 만들고 싶을 때. 설명 한 번으로 그린다. 정적인 설명용 도식은 diagram-design이 맞다.
+- **장점**: 설명 한 번으로 구성 요소, 호출 경로, 데이터 경계를 탐색 가능한 HTML 도식으로 만든다. 검증에 실패한 초안은 기존 결과를 덮지 않는다.
+- **주의**: 설명만으로 그린 도식은 코드와 대조 전에는 사실 지도가 아니다. 기본 출력 `.archify/`가 커밋 대상에 들어갈 수 있다. 숫자 차트와 대시보드는 범위 밖이다.
+- **설치 방법**: `npx -y skills@latest add tt-a1i/archify -a claude-code --copy -y [-g]` (전역/지역)
+
+## 13. emilkowalski-skills
+- **저장소**: https://github.com/emilkowalski/skills
+- **공식 설명**: "Skills for Designers and Engineers." (디자이너와 엔지니어를 위한 스킬)
+- **선택 이유**: 버튼 움직임, easing, 테두리, 그림자처럼 에이전트가 자주 어긋내는 UI 디테일을 같은 기준으로 맞추고 싶을 때. 새 화면의 전체 스타일을 정하는 용도는 아니다.
+- **장점**: 진입 애니메이션의 easing, 테두리, 그림자처럼 에이전트가 자주 틀리는 UI 인터랙션 결정을 같은 기준으로 맞춘다.
+- **주의**: 제품 디자인 시스템과 어긋나면 해당 스킬은 빼고 팀 규칙을 우선한다.
+- **설치 방법**: `npx -y skills@latest add emilkowalski/skills -a claude-code --copy -y [-g]` (전역/지역)
+
+## 14. knowledge-work-plugins
+- **저장소**: https://github.com/anthropics/knowledge-work-plugins
+- **공식 설명**: "Open source repository of plugins primarily intended for knowledge workers to use in Claude Cowork" (Claude Cowork에서 지식 노동자가 쓰는 오픈소스 플러그인 저장소, Claude Code 호환)
+- **선택 이유**: 영업, 고객지원, 법무, 재무, 마케팅 같은 비개발 업무를 직무별 플러그인으로 처리하고 싶을 때. 11종이라 어떤 직무를 설치할지 먼저 골라야 하고, 지금은 설치 보류다.
+- **장점**: 스킬·커넥터·슬래시 명령·서브에이전트를 직무 단위로 묶은 11개 플러그인(productivity, sales, customer-support, product-management, marketing, legal, finance, data, enterprise-search, bio-research, cowork-plugin-management)을 제공한다.
+- **주의**: **`install.sh`에서 보류.** 설치할 직무 플러그인을 먼저 정해야 한다. 회사 문서가 모델 컨텍스트로 들어가므로 기밀 등급과 데이터 보존 정책을 확인한다.
+- **설치 방법**: `claude plugin marketplace add anthropics/knowledge-work-plugins` → `claude plugin install <직무>@knowledge-work-plugins` (전역/지역)
+
+## 15. billion-context
+- **저장소**: https://github.com/ranxianglei/billion-context
+- **공식 설명**: "A context-compression plugin for small context windows (a 100K context is enough), token savings (5x fewer tokens), and month-long single sessions (billions of tokens)." (작은 컨텍스트 창용 압축 플러그인)
+- **선택 이유**: 아주 긴 단일 세션을 약 100K 창으로 이어 가고 싶을 때. 대화를 압축해 토큰을 줄이는 것이 목표다. Claude 설정·훅·프록시를 바꾸므로 설치 보류다.
+- **장점**: 약 100K 창으로 작업을 이어 가고 토큰을 약 5배 줄여 수개월 단위 단일 세션을 목표로 한다. 정상 상태의 프리픽스 캐시 적중률은 95~97%이다.
+- **주의**: **`install.sh`에서 보류.** Claude 연동(`bili plugin install claude`)이 managed settings 블록, SessionStart 훅, 프록시를 변경한다. 압축 중 초기 지시와 제약이 빠질 수 있어 손실이 치명적인 작업은 원문 세션을 따로 남긴다.
+- **설치 방법**: `npm install -g billion-context --prefix=~/.local` → `bili plugin install claude`
+
+## 16. ui-ux-pro-max-skill
+- **저장소**: https://github.com/nextlevelbuilder/ui-ux-pro-max-skill
+- **공식 설명**: "An AI skill that provides design intelligence for building professional UI/UX across multiple platforms." (여러 플랫폼에서 전문적인 UI/UX를 만들도록 디자인 지식을 제공하는 AI 스킬)
+- **선택 이유**: 새 앱을 백지에서 시작할 때, 업종과 제품 유형에 맞는 스타일·색·글꼴 조합을 먼저 제안받고 싶을 때. 스타일 79종, 제품 유형 192종 데이터와 디자인 시스템 생성기가 있다. 이미 만든 화면을 고치는 용도는 아니다.
+- **장점**: 백지 상태에서 시작할 때 쓴다. 만들 앱의 성격과 도메인에 맞춰 스타일, 컬러 팔레트, 폰트 페어링 조합을 제안한다(UI 스타일 79종, 제품 유형 192종에 1:1로 맞춘 팔레트 192종). v2의 Design System Generator가 요구사항을 분석해 디자인 시스템을 만든다. 플러그인은 `ui-ux-pro-max`, `design-system`, `ui-styling`, `brand`, `banner-design`, `slides` 등 스킬 7개를 담는다.
+- **주의**: 검색 스크립트에 Python 3가 필요하다(표준 라이브러리만 쓰고 네트워크 호출 없음). CLI(`uipro init --ai claude`)와 플러그인을 같이 쓰면 중복되므로 하나만 쓴다. npm 패키지는 `ui-ux-pro-max-cli`이며 예전 `uipro-cli`는 쓰지 않는다. `design-system` 스킬은 ECC에도 같은 이름이 있어, 둘 다 설치하면 다른 툴에는 먼저 설치된 쪽만 링크된다.
+- **설치 방법**: `claude plugin marketplace add nextlevelbuilder/ui-ux-pro-max-skill` → `claude plugin install ui-ux-pro-max@ui-ux-pro-max-skill` (전역/지역)
+
+## 17. web-design-guidelines
+- **저장소**: https://github.com/vercel-labs/agent-skills/tree/main/skills/web-design-guidelines (`vercel-labs/agent-skills` 중 한 스킬)
+- **공식 설명**: "Review UI code for Web Interface Guidelines compliance." (UI 코드가 Web Interface Guidelines를 지키는지 검토, 저장소 설명은 "Vercel's official collection of agent skills")
+- **선택 이유**: 만든 화면이 키보드로 이동되는지, 포커스 링·폼 상태·탭 타깃이 있는지 점검하고 싶을 때. Vercel Web Interface Guidelines 기준이다. 시각 취향을 고르는 용도는 아니다.
+- **장점**: 키보드 내비게이션, 폼 입력 상태 피드백, 포커스 링, 탭 타깃처럼 놓치기 쉬운 사용성·접근성 문제를 Vercel의 Web Interface Guidelines 기준으로 검사한다. "review my UI", "check accessibility", "audit design" 같은 요청에 쓴다.
+- **주의**: 검토할 때마다 `https://raw.githubusercontent.com/vercel-labs/web-interface-guidelines/main/command.md`에서 최신 규칙을 내려받으므로 네트워크가 필요하고 규칙이 바뀔 수 있다. 저장소에는 다른 Vercel 스킬도 있으므로 `--skill web-design-guidelines`로 이 스킬만 설치한다. 저장소에 라이선스 표기가 없다.
+- **설치 방법**: `npx -y skills@latest add vercel-labs/agent-skills --skill web-design-guidelines -a claude-code --copy -y [-g]` (전역/지역)
+
+## 18. taste-skill
+- **저장소**: https://github.com/Leonxlnx/taste-skill
+- **공식 설명**: "Agent skills that give coding agents taste: art direction, reference images and a browser check instead of generic AI pages" (아트 디렉션, 참고 이미지, 브라우저 확인으로 흔한 AI 페이지 대신 감각 있는 결과를 내게 하는 에이전트 스킬)
+- **선택 이유**: "감각 있게"처럼 막연한 디자인 요청을 시각 방향, 참고 이미지, 브라우저 확인 순서로 실제 화면으로 만들고 싶을 때. 기존 UI를 다시 짜거나 이미지에서 코드를 만들 때도 쓴다.
+- **장점**: "감각 있게 해 줘" 같은 모호한 요청을 시각 방향 설정 → 참고 이미지 선별 → 브라우저 렌더링 확인·조정의 절차로 바꾼다. 기본 스킬(`design-taste-frontend`) 외에 기존 UI 감사·수정(`redesign-existing-projects`), 이미지 기반 구현(`image-to-code`), 스타일별 스킬(soft·minimalist·brutalist 등)이 있다.
+- **주의**: 기본 스킬은 Node 22+와 Chrome·Edge·Chromium이 필요하고, 이미지를 찾을 때 네트워크를 쓴다(API 키 불필요). 플러그인은 스킬 14개를 모두 설치한다. 저장소의 `./install.sh`는 심볼릭 링크 방식이라 쓰지 않는다.
+- **설치 방법**: `claude plugin marketplace add Leonxlnx/taste-skill` → `claude plugin install taste-skill@taste-skill` (전역/지역)
+
+## 19. hallmark
+- **저장소**: https://github.com/Nutlope/hallmark (사이트 https://www.usehallmark.com/)
+- **공식 설명**: "A design skill for Claude Code, Codex, Cursor and OpenCode that refuses to look AI-generated." (AI가 만든 것처럼 보이지 않는 디자인 스킬. 저장소 짧은 설명은 "Anti-AI-slop design skill for Claude Code, Cursor, and Codex.")
+- **선택 이유**: 예약, 구매, 구독처럼 방문자가 할 일에 맞춰 페이지를 만들고 싶을 때. 테마 50개 중 3개를 보여 고르게 한 뒤, 고른 재료 하나만 읽어 만든다. AI가 자주 내는 표식은 브라우저에서 검사한다.
+- **장점**: 테마는 재료(종이, 서체, 색, 표면, 질감)이지 페이지 구성표가 아니다. 같은 테마여도 프롬프트가 다르면 페이지가 달라진다. `custom`이라고 하면 테마를 쓰지 않고 같은 검사만 통과하는 맞춤 페이지를 만든다. 명령: `/hallmark <프롬프트>`(새 페이지), `/hallmark redesign <경로>`(내용·연결은 두고 체계와 배치를 다시 짬), `/hallmark audit <경로>`(고치지 않고 보고만). 검사 등급은 Floor(대비, 포커스, 줄어든 동작, 지어낸 사실, 깨진 모바일 배치 — 통과 못 하면 내지 않음), Reflex(모델이 습관처럼 내는 기본값 — 이유를 적으면 예외), Finish(완성도, 출시를 막지 않음)다. README가 드는 표식: 제목 위 eyebrow, 자간을 벌린 대문자 라벨, 헤드라인의 단어 하나만 색을 입힘, 빈 프레임만 있는 페이지, 화면에 못 미치는 히어로, 페이지 끝의 이메일 가입, 보내지 않고 thanks만 말하는 폼. 히어로를 먼저 만들고 렌더한 뒤 나머지를 잇고, `sloplint.mjs --render`가 너비 8곳에서 검사한 다음 새 컨텍스트 리뷰어가 마지막 판단을 한다. Wikimedia Commons 사진 755장을 주제에 맞게 고르고 페이지에 출처를 적는다. Together AI가 만들었다.
+- **주의**: 기존 디자인 시스템이 있는 제품에서는 구조를 새로 짜려는 성향이 팀 규칙과 부딪힐 수 있다. 사용자가 준 요약(2026-12-04, 테마 21종·검사 57개·별 6.49만)은 그 날짜의 영상 설명이다. 2026-12-18 저장소 README와 `SKILL.md`는 테마 50개, 검사 등급 Floor/Reflex/Finish, 명령 `redesign`/`audit`(예전 문서의 `study`는 이 파일에 없다)다. 별 수는 날짜마다 달라 문서에 고정하지 않는다. 브라우저 검사와 스크린샷은 `puppeteer-core`와 Chrome이 필요하다. 없으면 정적 검사만 돈다. Node 18+. 사진 라이브러리는 이미지 파일을 담지 않고 Wikimedia URL만 담는다. Unsplash·Pexels·Pixabay는 쓰지 않는다. 라이선스 MIT. 플러그인으로 설치하면 호출 이름은 `/hallmark:hallmark`다. 원본 스킬은 언어 규칙이 없어, 이 저장소가 clone 뒤 `skills/hallmark/SKILL.md`에 언어 규칙을 넣는다(`--update-clones` 뒤 다시 넣는다).
+- **설치 방법**: `npx skills add nutlope/hallmark -g` (README. Node 18+. 전역은 `-g`, 지역은 생략). Claude 플러그인: `claude plugin marketplace add nutlope/hallmark` → `claude plugin install hallmark@hallmark`. 이 저장소는 `npx skills add`를 실행하지 않고 clone의 `skills/hallmark`를 링크한 뒤 언어 규칙을 넣는다.
+
+## 20. impeccable
+- **저장소**: https://github.com/pbakaus/impeccable
+- **공식 설명**: "The design language that makes your AI harness better at design." (AI 하네스가 디자인을 더 잘하게 만드는 디자인 언어)
+- **선택 이유**: 만든 화면이 어색한데 이유를 말로 못 짚을 때. 글꼴, 여백, 대비를 진단해 고칠 점을 구체적 지시로 바꾼다. 명령 24개와, 모델 없이 도는 검사 규칙 61개가 있다. 파일을 고칠 때마다 훅이 돈다.
+- **장점**: 이미 만든 화면이 어색한데 이유를 짚기 어려울 때 쓴다. 타이포그래피 스케일, 여백 리듬, 명도 대비 등을 진단해 구체적인 수정 지시로 바꾼다. 스킬 1개에 명령 24개(`polish`, `audit`, `critique`, `distill`, `animate` 등)와 LLM 없이 도는 결정적 검사 규칙 61개를 담는다. `/impeccable init`이 제품 정보를 `PRODUCT.md`에 기록해 이후 명령이 참고한다.
+- **주의**: 플러그인이 훅(SessionStart, Edit/Write 후 PostToolUse, Stop)과 서브에이전트 4개를 등록해 UI 변경 때마다 검사 스크립트가 돈다. `npx impeccable install`은 감지한 여러 툴(`~/.claude`, `~/.codex` 등)에 한꺼번에 설치하므로 쓰지 않는다. 프로젝트마다 `/impeccable init`을 먼저 실행한다.
+- **설치 방법**: `claude plugin marketplace add pbakaus/impeccable` → `claude plugin install impeccable@impeccable` (전역/지역)
+
+## 21. frontend-design
+- **저장소**: https://github.com/anthropics/skills/tree/main/skills/frontend-design (Claude 공식 마켓플레이스 `claude-plugins-official`에 단독 플러그인으로도 있음)
+- **공식 설명**: "Guidance for distinctive, intentional visual design when building new UI or reshaping an existing one. Helps with aesthetic direction, typography, and making choices that don't read as templated defaults." (새 UI를 만들거나 기존 UI를 바꿀 때 개성 있고 의도된 시각 디자인을 하도록 돕는 지침)
+- **선택 이유**: 새 화면의 글꼴, 크기 단계, 색을 템플릿 기본값이 아니라 주제와 대상에 맞춰 정하고 싶을 때. Anthropic 공식 스킬이라 가볍고, 다른 디자인 스킬을 더하기 전에 방향을 잡을 때 쓴다.
+- **장점**: Anthropic 공식 스킬이다. 주제와 대상을 먼저 정하고, 서체와 타입 스케일, 줄 길이, 색을 의도적으로 골라 템플릿 같은 기본값을 피하게 한다. impeccable이 이 스킬에서 출발했다.
+- **주의**: 디자인 토큰을 주입하는 디자인 시스템이 아니라 시각 방향을 잡는 지침이다. 화면마다 일관성이 필요하면 제품의 디자인 시스템이나 ui-ux-pro-max의 디자인 시스템을 함께 쓴다. `anthropics/skills`의 `example-skills` 플러그인에도 들어 있어 같이 설치하면 중복된다.
+- **설치 방법**: `claude plugin install frontend-design@claude-plugins-official` (공식 마켓플레이스 `anthropics/claude-plugins-official` 등록 필요, 전역/지역)
+
+## 22. pstack
+- **저장소**: https://github.com/cursor/plugins/tree/main/pstack (Cursor 공식 플러그인 저장소 `cursor/plugins`. Claude Code용 빌드는 `harness/pstack/claude-code`)
+- **공식 설명**: "if you want to go fast, go deep first. pstack helps you write less, but higher quality code. rigorous agent workflows you can parallelize with confidence." (빨리 가려면 먼저 깊게. 코드는 적게, 품질은 높게 쓰도록 돕는, 믿고 병렬로 돌릴 수 있는 엄격한 에이전트 워크플로)
+- **선택 이유**: 조사, 버그, 성능, 리팩터링, 밤샘 머지처럼 큰 작업을 플레이북 하나로 깊게 돌리고 싶을 때. `/pstack:poteto-mode`가 23개 중 하나를 골라 스킬 55개를 대신 실행하고, 여러 에이전트를 병렬로 쓴다. 토큰을 많이 쓴다.
+- **장점**: Cursor 엔지니어이자 React 코어 팀원인 Lauren Tan(poteto)이 매일 쓰는 스킬 모음이다(스킬 55개, 서브에이전트 2개). 시작 스킬 `/pstack:poteto-mode`가 요청을 읽고 23개 플레이북(조사, 버그 수정, 성능, 리팩터링, 밤새 PR 머지 등) 중 하나를 골라 필요한 스킬을 대신 실행한다. 그 밖에 `how`, `why`, `architect`, `arena`(같은 작업을 여러 번 시도해 좋은 부분 취합), `swarm`(작업을 나눠 병렬 실행), `interrogate`(여러 모델이 diff를 깨 보기), `unslop`, `tdd`와 "근본 원인 수정", "동작 증명" 같은 원칙 스킬(`principle-*`)이 있다.
+- **주의**: Cursor용으로 쓰인 스킬이라 Claude Code에서는 이름이 다르다(`/poteto-mode` → `/pstack:poteto-mode`, 대응표는 플러그인의 `docs/harness/claude-code.md`). 대부분의 스킬이 `disable-model-invocation: true`라 모델이 알아서 부르지 않으므로 `/pstack:<이름>`으로 직접 부른다. 처음에 `/pstack:setup-pstack`을 실행하면 역할별 모델 설정을 `~/.claude/rules/pstack-models.md`에 쓴다(Claude 전용 rule이라 다른 툴에는 링크하지 않는다). Grok·GPT 등 Claude가 아닌 모델을 쓰는 단계는 현재 세션 모델로 대신 돈다. 서브에이전트를 많이 띄우는 플레이북은 토큰 사용량이 크다. `tdd`, `teach`(mattpocock-skills), `recall`(agentmemory)과 같은 이름이 있어, 다른 툴에는 먼저 설치된 쪽만 링크된다. 라이선스 MIT.
+- **설치 방법**: `claude plugin marketplace add cursor/plugins` → `claude plugin install pstack@cursor-plugins` (전역/지역)
+
+## 23. find-skills
+- **저장소**: https://github.com/vercel-labs/skills/tree/main/skills/find-skills (`vercel-labs/skills` 저장소에 든 유일한 스킬. CLI 자체는 도구 #2 `vercel-labs-skills`)
+- **공식 설명**: "Helps users discover and install agent skills when they ask questions like "how do I do X", "find a skill for X", "is there a skill that can...", or express interest in extending capabilities." (사용자가 "X는 어떻게 해", "X용 스킬 있어?"처럼 물을 때 에이전트 스킬을 찾아 설치하도록 돕는 스킬, 저장소 설명은 "The open agent skills tool - npx skills")
+- **선택 이유**: "이런 일 하는 스킬 있어?"라고 물었을 때 skills.sh에서 설치 수와 출처를 보고 골라 주고 싶을 때. 찾은 스킬은 바로 설치하지 않고 이 저장소의 추가 절차로 등록한다.
+- **장점**: 필요한 기능을 정리한 뒤 skills.sh 리더보드 → `npx skills find <검색어>` 순서로 찾고, 설치 수(1K 이상 권장)·출처 평판·GitHub 스타로 품질을 확인해 이름·설명·설치 명령·링크를 함께 제시한다. 맞는 스킬이 없으면 그렇다고 알리고 직접 작업하거나 `npx skills init`으로 만들 것을 제안한다.
+- **주의**: 스킬의 마지막 단계가 `npx skills add <owner/repo@skill> -g -y`로 바로 설치하는데, 이 명령은 링크 모드로 여러 에이전트에 한꺼번에 설치해 이 저장소의 원칙(공용 원본 + manifest 등록)을 거치지 않는다. 찾은 스킬은 설치하지 말고 [AGENTS.md](AGENTS.md)의 "저장소 추가 절차"로 등록한 뒤 `install.sh`로 설치한다. 검색에 네트워크가 필요하다. 라이선스 MIT. 홍익인간 쇼트(https://youtube.com/shorts/4Wy_BZRFCac) 설명은 같은 찾기 아이디어를 FindSkill이라 부르고, 예로 "PPT 잘 만드는 스킬 찾아줘"를 적는다. 그 이름의 별도 저장소는 확인하지 못했다.
+- **설치 방법**: `npx -y skills@latest add vercel-labs/skills --skill find-skills -a claude-code --copy -y [-g]` (전역/지역)
+
+## 24. ponytail
+- **저장소**: https://github.com/DietrichGebert/ponytail (공식 출처는 이 저장소와 npm `@dietrichgebert/ponytail`뿐. 이름이 비슷한 포크·이식판이 많다)
+- **공식 설명**: "Makes your AI agent think like the laziest senior dev in the room. The best code is the code you never wrote." (AI 에이전트가 가장 게으른 시니어 개발자처럼 생각하게 한다. 최고의 코드는 쓰지 않은 코드다)
+- **선택 이유**: **[토큰: 쓰는 양]** 에이전트가 필요 이상으로 코드를 많이 써서 출력 토큰과 리뷰 부담이 클 때. 쓰기 전에 필요한가, 이미 있는가, 표준 라이브러리로 되는가, 그보다 작은 변경인가를 따져 가장 작은 변경을 고른다. 입력 검증·보안·접근성은 줄이지 않는다. 작업 비용은 band로 보여주고, `/ponytail-review`와 `/ponytail-audit`로 과한 코드를 짚는다.
+- **장점**: 코드를 쓰기 전에 사다리의 첫 번째로 성립하는 칸에서 멈춘다: ① 꼭 필요한가 ② 이 코드베이스에 이미 있는가 ③ 표준 라이브러리 ④ 플랫폼 기본 기능 ⑤ 설치된 의존성 ⑥ 한 줄로 되는가 ⑦ 그때서야 최소 구현. 먼저 관련 코드를 읽고 흐름을 따라간 뒤 적용하며, 입력 검증·데이터 손실 처리·보안·접근성은 줄이지 않는다. 분기·루프·파서·돈·보안이 걸린 로직에는 작은 테스트를 남기고, 답변 끝에 건너뛴 것과 위험을 적는다. 명령: `/ponytail [lite|full|ultra|off]`(강도), `/ponytail-review`(변경 리뷰), `/ponytail-audit`(저장소 전체 점검), `/ponytail-debt`(미뤄 둔 `shortcut:` 주석 정리), `/ponytail-gain`, `/ponytail-help`. 현재 README(5판)의 자체 측정은 코드 -53%, 시간 -41%, 비용 -26%, 토큰 -45%이고, 위험한 로직에 테스트가 붙는 비율은 68%에서 98%다.
+- **주의**: 플러그인 훅(SessionStart, SubagentStart, UserPromptSubmit)이 **모든 세션에 항상 켜진다**(`/ponytail off`로 끔, 기본 강도는 `~/.config/ponytail/config.json` 또는 `PONYTAIL_DEFAULT_MODE`). Claude Code에서는 작업 비용·토큰·시간을 보여 주는 band가 프롬프트 위에 뜨고 기록을 `~/.config/ponytail/band/`에 저장한다(`/ponytail band off`로 숨김). 설치 후 선택 설정 4개(`ledger` 작업 기록, `webhookUrl`·`webhookToken`·`sendNames` 웹훅 전송)는 `/plugin configure ponytail@ponytail`로 정하며, 웹훅을 비워 두면 외부로 아무것도 보내지 않는다. 훅 실행에 Node.js가 필요하다. 다른 툴에는 스킬(명령)만 링크되고 항상 켜지는 모드는 따라가지 않는다(Cursor는 저장소의 `docs/cursor-hooks.md` 별도 설정). 답변을 짧게 하는 caveman, 코딩 지침인 andrej-karpathy-skills·superpowers와 지시가 겹칠 수 있다. 라이선스 MIT. 홍익인간 쇼트(https://youtube.com/shorts/4Wy_BZRFCac)는 사용량 50% 절감과 정확도 유지를 말했으나, 저장소는 그 수치를 적지 않는다.
+- **설치 방법**: `claude plugin marketplace add DietrichGebert/ponytail` → `claude plugin install ponytail@ponytail` (전역/지역)
+
+## 25. Continuous-Claude-v3
+- **저장소**: https://github.com/parcadei/Continuous-Claude-v3 (마지막 갱신 2026-01. 작성자의 후속판은 별도 저장소 `parcadei/ContinuousClaudeV4.7`)
+- **공식 설명**: "Context management for Claude Code. Hooks maintain state via ledgers and handoffs. MCP execution without context pollution. Agent orchestration with isolated context windows." (Claude Code용 컨텍스트 관리. 훅이 ledger·handoff로 상태를 유지하고, 컨텍스트를 오염시키지 않고 MCP를 실행하며, 격리된 컨텍스트 창으로 에이전트를 조율한다)
+- **선택 이유**: 대화가 압축되거나 세션이 바뀌어도 ledger·handoff로 작업 상태를 이어 가는 통합 환경이 필요할 때. 에이전트 32, 스킬 109, 훅 30. `~/.claude` 전체를 바꾸고 Docker DB가 필요해 설치 보류다.
+- **장점**: 세션이 바뀌거나 컨텍스트가 압축돼도 작업 상태를 ledger·handoff 파일로 이어 간다. 메시지마다 훅이 관련 스킬·에이전트를 알려 주는 스킬 활성화 시스템, 편집 후 pyright/ruff를 바로 돌리는 검증 훅, PostgreSQL(pgvector) 기반 기억 저장, TLDR 코드 분석 도구를 함께 제공한다. 에이전트 32개, 스킬 109개, 훅 30개.
+- **주의**: **`install.sh`에서 보류.** 설치가 12단계 대화형 마법사(API 키·DB 설정)이고, Docker로 PostgreSQL을 띄우며, 훅 30개와 설정을 `~/.claude`에 직접 쓴다. 설치 전에 `~/.claude`를 `~/.claude.backup.<시각>`으로 통째 복사하고, 제거(`--uninstall`)는 현재 `~/.claude`를 보관 폴더로 옮긴 뒤 그 백업을 되살리므로 설치 이후 추가한 다른 스킬·플러그인 설정도 함께 되돌아갈 수 있다. claude-mem·agentmemory와 기능(세션 상태 유지, handoff)이 겹치고, `build`, `recall`, `release`, `remember`, `research`, `tdd`가 이미 설치된 스킬과 이름이 같다. Python 3.11+, uv, Docker가 필요하다. 라이선스 MIT.
+- **설치 방법**: `git clone https://github.com/parcadei/Continuous-Claude-v3.git` → `cd Continuous-Claude-v3/opc` → `uv run python -m scripts.setup.wizard` (전역, 마법사가 `~/.claude`에 설치)
+
+## 26. asd-ste100-skill
+- **저장소**: https://github.com/danyuchn/asd-ste100-skill (설치되는 스킬 이름은 `asd-ste100`)
+- **공식 설명**: "ASD-STE100 Simplified Technical English rules, repurposed as a Claude Code skill for rewriting ambiguous agent-facing English." (항공·방산 업계의 간이 기술 영어 표준 ASD-STE100 규칙을, 에이전트가 읽는 모호한 영어를 다시 쓰는 Claude Code 스킬로 바꾼 것)
+- **선택 이유**: 도구 설명, 오류 메시지, 에이전트 지시처럼 다른 에이전트가 읽는 영어를 한 단어 한 뜻, 한 문장 한 지시로 다시 쓰고 싶을 때. 오해가 비용이 되는 문장에 쓴다. 영어 전용이고, 사람용 README에는 느슨한 모드를 쓴다.
+- **장점**: 툴 설명, 오류 메시지, 시스템 프롬프트, 에이전트 간 지시처럼 사람이 중간에서 뜻을 확인해 줄 수 없는 영어를 한 단어 한 뜻, 능동태, 한 문장 한 지시로 다시 쓴다. 절차·오류 메시지·툴 설명용 **Strict** 모드와 README·PR 설명용 **STE-flavored** 모드가 있고, 문장마다 규칙 위반(모호한 단어, 완료 시제, 행위자가 불분명한 수동태, 여러 지시가 섞인 문장, 긴 명사 묶음 등)을 찾아 사실·조건·범위를 빠뜨리지 않고 고친다. 결과는 고친 글만 내고, "show the diff"를 붙이면 규칙별 전후 표를 준다. 구조 규칙을 기계적으로 검사하는 linter(`scripts/ste-lint.py`)가 들어 있다.
+- **주의**: 영어 전용이다(한국어 글에는 맞지 않는다). ASD의 공식 승인 단어 사전(약 900단어)은 재배포가 금지돼 들어 있지 않아, 사전 기반 규칙은 강제하지 않고 권고로만 표시한다. linter는 구조만 검사하며 원문과 뜻이 같은지는 증명하지 못한다. 창작·마케팅 글처럼 어조가 중요한 글에는 쓰지 않는다. linter 실행에 Python 3가 필요하다. 라이선스 MIT.
+- **설치 방법**: `npx -y skills@latest add danyuchn/asd-ste100-skill -a claude-code --copy -y [-g]` (전역/지역)
+
+## 27. graphify
+- **저장소**: https://github.com/Graphify-Labs/graphify (PyPI 패키지 이름은 `graphifyy`, CLI 이름은 `graphify`)
+- **공식 설명**: "Turn any codebase, with its docs, SQL schemas, configs, and PDFs, into a queryable knowledge graph. A /graphify skill for Claude Code, Cursor, Codex, and Gemini CLI: local deterministic AST parsing, every edge explained, no vector store." (코드베이스와 문서·SQL 스키마·설정·PDF를 질의 가능한 지식 그래프로 바꾸는 `/graphify` 스킬. 로컬 AST 파싱으로 모든 연결의 근거를 설명하고 벡터 저장소를 쓰지 않는다)
+- **선택 이유**: 코드·문서·SQL·PDF를 로컬 AST로 지식 그래프를 만들어, 함수가 어디서 불리는지와 A에서 B까지의 경로를 묻고 싶을 때. 코드 분석에 LLM을 쓰지 않는다. Claude 전용이고, 지역 설치는 검색 전에 그래프를 보게 하는 훅을 넣는다.
+- **장점**: tree-sitter로 약 40개 언어의 `calls`·`imports`·`inherits` 관계를 파일을 넘어 연결하고, 가장 많이 연결된 개념(god nodes)과 하위 시스템(communities)을 LLM 없이 뽑는다. `graphify query`·`path`·`explain`으로 질문, 두 지점 사이 경로 추적, 개념 설명을 그래프에 대해 한다. `# NOTE:`·`# WHY:` 주석과 ADR/RFC 인용도 노드가 된다. 코드 파싱은 로컬에서 하고 LLM 크레딧을 쓰지 않는다. 결과는 `graphify-out/`(`graph.json`, `GRAPH_REPORT.md`)에 생긴다.
+- **주의**: CLI(`uv tool install graphifyy`)를 먼저 설치해야 하고 Python 3.10+와 uv(또는 pipx)가 필요하다. 전역 설치(`graphify install --platform claude`)는 스킬 파일과 `references/` 외에 `~/.claude/CLAUDE.md`에 스킬 등록 블록을 추가하며 훅은 넣지 않는다. **지역 설치(`--project`)는 그에 더해 `<프로젝트>/.claude/settings.json`에 PreToolUse 훅(Bash·Grep 검색과 Read/Glob 전에 그래프를 확인하고, 코드 변경 후 그래프를 다시 만듦)을 등록하고 프로젝트 루트 `CLAUDE.md`에 graphify 구역을 쓴다**(2026-10-19 실제 설치로 확인). 지역 설치는 항상 켜지는 모드가 되므로 그 프로젝트에서만 쓴다. `--platform`을 빼면 감지한 여러 툴에 설치하므로 쓰지 않는다. 문서·이미지·영상의 의미 분석은 백엔드(API 키)를 설정할 때만 외부로 나간다. 제거는 `graphify uninstall`(`--purge`는 `graphify-out/`도 삭제). 라이선스 Apache-2.0.
+- **설치 방법**: `uv tool install graphifyy` → `graphify install --platform claude` (전역) / 프로젝트 루트에서 `graphify install --project --platform claude` (지역)
+
+## 28. context-mode
+- **저장소**: https://github.com/mksglu/context-mode (npm `context-mode`)
+- **공식 설명**: "Free, local plugin that keeps tool output out of your coding agent's context window. Sandbox and SQLite FTS5 search, 99% fewer bytes in context." (도구 출력을 컨텍스트 창 밖에 두는 무료 로컬 플러그인. 샌드박스와 SQLite FTS5 검색으로 컨텍스트에 들어가는 바이트를 99% 줄인다)
+- **선택 이유**: **[토큰: 읽는 양]** 로그, Playwright 스냅샷, API 응답, 웹 페이지처럼 긴 도구 출력이 대화를 금방 채울 때. 코드를 샌드박스에서 돌려 결과만 넣고, 큰 문서·URL은 색인해 필요한 부분만 검색한다. README 예는 315KB가 5.4KB가 된 경우다. 대화가 압축된 뒤 편집한 파일·작업·결정을 복원할 때도 쓴다. Claude 외 툴은 MCP를 직접 등록해야 동작한다.
+- **장점**: MCP 도구 11개를 준다. `ctx_execute`·`ctx_execute_file`·`ctx_batch_execute`는 12개 언어 코드를 격리된 하위 프로세스에서 돌려 stdout만 컨텍스트에 넣는다("파일 50개를 읽어 세기" 대신 세는 스크립트를 실행). `ctx_index`·`ctx_search`·`ctx_fetch_and_index`는 문서와 URL을 SQLite FTS5(BM25, 오타 보정)에 색인해 필요한 조각만 꺼낸다. 5KB가 넘는 출력은 의도(`intent`)에 맞는 부분만 돌려준다. 훅이 Bash·Read·WebFetch 같은 큰 출력 호출을 이 도구로 돌리며, README 기준 훅이 있으면 약 98%, 없으면 약 60%를 줄인다. 파일 편집·git·작업·오류·사용자 결정을 프로젝트별 SQLite에 기록해, 대화가 압축되거나 `--continue`로 이어 갈 때 작업 상태를 복원한다. 답변 문체는 바꾸지 않는다. README는 텔레메트리·클라우드 동기화가 없다고 밝힌다. 슬래시 명령: `/context-mode:ctx-stats`(절감량), `ctx-doctor`(진단), `ctx-index`, `ctx-search`, `ctx-upgrade`, `ctx-purge`. **2.x 기준(2026-12-22 README)**: 원본 출력이 10KB 이상인 벤치 36건에서 줄어든 비율의 중앙값이 99.4%다(자체 측정).
+- **주의**: 플러그인이 MCP 서버와 훅 6종(PreToolUse, PostToolUse, UserPromptSubmit, PreCompact, SessionStart, Stop)을 등록하고, SessionStart 훅이 매 세션 라우팅 지시를 넣는다(프로젝트에 파일은 쓰지 않음). Node.js 22.5+(또는 Bun)가 필요하다. 색인은 `~/.context-mode/`에 쌓이고 14일이 지나면 지워지며, `--continue` 없이 새 세션을 열면 이전 세션 기록은 지운다. `/context-mode:ctx-insight`는 호스팅 대시보드(context-mode.com)를 브라우저로 연다. 상태줄은 `~/.claude/settings.json`을 직접 고치는 선택 단계라 자동 적용하지 않는다. 다른 툴에는 스킬 8개(`context-mode`, `ctx-*`)만 링크되며, 이 스킬들은 MCP 도구를 부르므로 그 툴에 context-mode MCP 서버를 따로 등록해야 동작한다(아래 설치 방법). 등록은 툴 스킬 디렉토리 밖의 설정 파일을 바꾸므로 `install.sh`가 하지 않는다. Codex 플러그인·agy 플러그인으로 등록하면 그 플러그인도 스킬을 넣으므로, 이 저장소가 링크한 스킬과 겹치지 않게 MCP만 등록하는 방법을 쓴다. 세션 복원이 claude-mem·agentmemory와, 출력 축소가 rtk·headroom과 겹친다. 라이선스 Elastic License 2.0(소스 공개, 호스팅 서비스로 제공 금지). **2.x 변경**: npm 최신은 2.2.23이다. README의 도구 이름은 `ctx_execute`, `ctx_batch`, `ctx_index`, `ctx_search`, `ctx_resume`, `ctx_stats`, `ctx_doctor`, `ctx_purge`, `ctx_upgrade`이며, 이 항목의 다른 도구 이름·개수와 1.0.169 고정 설치는 1.x 기준이다. 라이선스는 Elastic License 2.0(소스 공개, 업무 사용 무료)이다. Context Mode Gateway는 계정과 구독이 따로 필요한 별도 호스팅 서비스다.
+- **설치 방법**: `claude plugin marketplace add mksglu/context-mode` → `claude plugin install context-mode@context-mode` (전역/지역). 확인은 `/context-mode:ctx-doctor`. **다른 툴의 MCP 등록**(README 기준, 직접 실행): 먼저 `npm install -g context-mode@1.0.169`(npm 저장소가 `mksglu/context-mode`인 것 확인한 버전)로 `context-mode` 명령을 설치한 뒤, 툴별 설정 파일에 서버 `context-mode`(명령 `context-mode`, 인자 없음)를 넣고 툴을 다시 시작한다. Codex: `~/.codex/config.toml`에 `[mcp_servers.context-mode]` `command = "context-mode"`와 `[mcp_servers.context-mode.env]` `CONTEXT_MODE_PLATFORM = "codex"`. Gemini: `~/.gemini/settings.json`의 `"mcpServers": {"context-mode": {"command": "context-mode"}}`(확인 `/mcp list`). Cursor: `~/.cursor/mcp.json`(지역은 `<프로젝트>/.cursor/mcp.json`)에 같은 `mcpServers` 블록. Antigravity IDE: `~/.gemini/antigravity/mcp_config.json`, Antigravity CLI(`agy`): `~/.gemini/config/mcp_config.json`에 같은 블록. Cline: README에 설치 방법이 없다(확인 못 함). 확인은 각 툴 세션에서 `ctx stats`. 훅(자동 라우팅)까지 원하면 README의 툴별 `hooks` 설정을 추가로 넣는다. 훅이 없으면 모델이 도구를 스스로 골라 쓸 때만 줄어든다(README: 훅 있음 약 98%, 없음 약 60%).
+
+## 29. onyx
+- **저장소**: https://github.com/onyx-dot-app/onyx (설치되는 스킬 이름은 `onyx-cli`, 웹사이트 https://onyx.app/)
+- **공식 설명**: "Open Source AI Platform - AI Chat with advanced features that works with every LLM" (모든 LLM과 호환되는 고급 기능을 갖춘 오픈소스 AI 플랫폼 및 엔터프라이즈 지식 검색)
+- **선택 이유**: 사내 Confluence, Slack, Google Drive 같은 연결 문서에서 정책·절차를 검색하거나, 인용과 함께 답을 만들고 싶을 때. `onyx-cli`와 Onyx 서버, PAT가 필요하다. 공개 웹 검색 용도는 아니다.
+- **장점**: `onyx-cli search`로 LLM이 관련성을 평가한 문서를 JSON(순위·인용 포함)으로 받아 에이전트가 직접 추론하거나, `onyx-cli ask`로 질의에 대한 직접적인 답변을 합성받는다. 복수 쿼리 동시 병렬 검색, 출처별 필터(`--source`), 특정 전문 에이전트 지정(`--agent-id`, `--agent-name`)을 지원한다.
+- **주의**: `onyx-cli` CLI 도구가 사전에 설치되어 있어야 하고(`pip install onyx-cli` 또는 `uv tool install onyx-cli`), Onyx 서버 URL 및 인증 토큰(`ONYX_PAT` 환경변수 또는 `onyx-cli chat` 최초 대화형 설정)이 필요하다. 설정되지 않은 상태로 실행하면 exit code 3(NotConfigured) 또는 4(AuthFailure)로 실패한다. 라이선스는 코어/CLI 기준 MIT Expat(엔터프라이즈 ee 디렉토리 제외).
+- **설치 방법**: `pip install onyx-cli` 또는 `uv tool install onyx-cli` 후 `onyx-cli install-skill [-g]` (전역/지역). 이 저장소에서는 원본 clone의 `cli/internal/embedded` 폴더를 `onyx-cli` 이름으로 각 툴의 스킬 디렉토리에 링크한다.
+
+## 30. last30days-skill
+- **저장소**: https://github.com/mvanhorn/last30days-skill
+- **공식 설명**: "Research any topic across Reddit, X, YouTube, TikTok, Instagram, Hacker News, Polymarket, GitHub, and 5+ more sources. AI agent scores by upvotes, likes, and real money - not editors." (Reddit, X, YouTube, TikTok, Instagram, Hacker News, Polymarket, GitHub 등 10개 이상 출처에서 최근 30일간의 여론·반응을 수집·채점해 브리핑하는 크로스 플랫폼 리서치 스킬)
+- **선택 이유**: 어떤 주제의 최근 30일 여론을 Reddit, X, YouTube, TikTok, Instagram, HN, Polymarket, GitHub 등에서 모아 채점한 브리핑이 필요할 때. 학습 데이터보다 지금 사람들이 말하는 내용이 중요할 때 쓴다.
+- **장점**: 키워드 단순 매칭이 아닌 업보트, 좋아요, 조회수, 예측 시장 베팅 금액 기반으로 순위를 매긴다. Reddit, Hacker News, Polymarket, GitHub 등은 별도 설정 없이 바로 동작하며, 병렬 Python 파이프라인으로 정규화·중복 제거·인용을 포함한 브리핑을 만든다. 트렌드 탐색(`/last30days trending`) 및 진단(`/last30days doctor`) 도구를 제공한다.
+- **주의**: 사용자가 준 요약은 "레딧·해커뉴스 글을 한 장으로 정리"다. 저장소는 Reddit, X, YouTube, TikTok, Instagram, Hacker News, Polymarket, GitHub 등 10개 이상 출처를 업보트·좋아요·조회수·예측 시장 베팅 금액으로 채점한다. X(Twitter), YouTube, TikTok 등 인증이나 API 키가 필요한 출처는 최초 실행 시 설정 마법사가 안내한다. Python 3.10+ 환경이 필요하다.
+- **설치 방법**: `claude plugin marketplace add mvanhorn/last30days-skill` → `claude plugin install last30days@last30days-skill` (Claude). 다른 툴은 `skills/last30days`를 각 툴의 스킬 디렉토리에 링크한다.
+
+## 31. claude-kit
+- **저장소**: https://github.com/johnnyvizz/claude-kit (마켓플레이스 `claude-kit`. 플러그인 3개 중 `savvy-flow`와 `savvy-progress`를 설치하고 `session-band`는 설치하지 않는다)
+- **공식 설명**: "Public Claude Code skills and mods" (Claude Code용 공개 스킬과 mod 모음)
+- **선택 이유**: 계획과 리뷰는 지금 세션 모델이 하고, 구현은 티어별 워커 서브에이전트 5종에 맡기고 싶을 때. `/savvy-flow:savvy-flow`로 흐름을 켜고, 진행 바와 `/agents-info`로 워커가 어디쯤인지 본다. Claude 전용.
+- **장점**: savvy-flow는 워커 에이전트 5개(`savvy-fable`, `savvy-heavy`, `savvy-careful`, `savvy-medium`, `savvy-light`)에 작업을 나누고 결과를 검토한다. savvy-progress는 실행 중·완료·계획된 서브에이전트의 모델, 작업 진행, 컨텍스트, 추정 비용·시간을 보여 주며, savvy-flow 없이도 일반 서브에이전트를 패널에 보여 준다. savvy-progress의 훅 모듈(`hooks/register.tsx`)은 `claude-code` API만 쓰고 네트워크 요청·프로세스 실행·파일 쓰기가 없다(2026-11-05 확인).
+- **주의**: Claude용이다. Claude를 고르지 않으면 설치하지 않는다. savvy-progress는 Claude Code 함수 훅(early-access API, Claude Code 2.1.286에서 테스트됨) 기반 mod라서 스킬 폴더가 없고 다른 툴에는 아무것도 링크되지 않는다. 다른 툴에는 savvy-flow 스킬 폴더만 링크되지만, 수동 호출 전용(`disable-model-invocation: true`)이며 워커 에이전트가 없으면 멈추고 알린다. 마켓플레이스로 설치한 mod가 보이지 않으면 `CLAUDE_CODE_PLUGIN_DIRS`로 직접 로드한다(README). 비용은 토큰 수와 내장 가격표로 낸 추정치다. 설치 후 세션을 다시 시작해야 한다.
+- **설치 방법**: `claude plugin marketplace add johnnyvizz/claude-kit` → `claude plugin install savvy-flow@claude-kit` → `claude plugin install savvy-progress@claude-kit` (Claude). 다른 툴은 `plugins/savvy-flow/skills/savvy-flow`를 각 툴의 스킬 디렉토리에 링크한다.
+
+## 32. astryx
+- **저장소**: https://github.com/meta/astryx (문서 https://astryx.atmeta.com)
+- **공식 설명**: "An open source design system that's fully customizable and agent ready." (사람과 에이전트가 같이 쓰도록 만든, 전부 바꿀 수 있는 오픈소스 디자인 시스템. 플러그인 설명: "Tells coding agents that Astryx is available through the astryx command, when to use it, and where to start.")
+- **선택 이유**: React 19 앱의 버튼, 폼, 표를 Meta 디자인 시스템 부품으로 맞추고 싶을 때. 부품 150개 이상과 테마 7개를 CLI·MCP로 읽는다. 플러그인 스킬은 시작 안내이고, 부품 문서는 CLI·MCP가 연다.
+- **장점**: README 기준, Meta 안에서 8년간 쓰이며 앱 1만 3천 개 이상을 받친 디자인 시스템을 공개한 것이다(베타, React 19+, StyleX로 작성, 소비자는 CSS를 가져와 쓴다). 접근 가능한 부품 150개 이상, 테마 7개(`neutral`, `butter`, `chocolate`, `matcha`, `stone`, `gothic`, `y2k`), 다크 모드, 템플릿, CLI가 한 세트로 온다. 스타일 잠금이 없다. `className`으로 Tailwind·CSS 모듈·일반 CSS를 덮어쓴다. 테마는 CSS 커스텀 프로퍼티라 부품 소스를 감싸지 않고 바꾼다. `swizzle`로 부품 소스 전체를 프로젝트로 꺼낼 수 있다. 플러그인 스킬은 부품 문서를 담지 않고 `astryx` 명령을 언제 쓸지와 시작점만 알려 준다. 부품 목록·문서·템플릿은 CLI(`astryx component`, `astryx docs`)와 MCP가 답한다. MCP는 프로젝트 로컬 `npx @astryxdesign/cli mcp` 또는 호스트 `https://astryx.atmeta.com/mcp`. 라이선스 MIT.
+- **주의**: 패키지 설치(`@astryxdesign/core`, 테마, `@astryxdesign/cli`)와 `npx @astryxdesign/cli init`은 앱 프로젝트에서 따로 한다. `init`은 `AGENTS.md`/`CLAUDE.md`에 안내를 쓴다. 이 저장소의 스킬 설치는 그 파일을 만들지 않는다. React 18 이하 프로젝트에는 맞지 않는다. 차트 패키지(`@astryxdesign/charts`, `@astryxdesign/vega`)는 npm `@canary`만 있고 안정 배포가 없다. `@astryxdesign/lab`은 npm에 없다. 플러그인 스킬만 링크하면 MCP·CLI가 없으면 부품 문서를 읽지 못한다. 다른 툴의 MCP 등록은 설정 파일을 바꾸므로 수동이다. 사용자가 준 요약의 "2026년 6월 오픈소스 공개"는 저장소 생성일이 2026-01-09라 그 날짜와 맞지 않는다. 공개 시점은 저장소에 적힌 문장으로 확인하지 못했다. 원본 스킬은 언어 규칙이 없어, 이 저장소가 clone 뒤 플러그인 `SKILL.md`에 언어 규칙을 넣는다(`--update-clones` 뒤 다시 넣는다).
+- **설치 방법**: `claude plugin marketplace add meta/astryx` → `claude plugin install astryx@astryx` (전역/지역). 다른 툴은 clone의 `plugins/astryx` 스킬 폴더를 링크한다. 앱에서 부품을 쓰려면 그 프로젝트에서 `npm install @astryxdesign/core @astryxdesign/theme-neutral @stylexjs/stylex`와 `npm install -D @astryxdesign/cli`, 그다음 `npx @astryxdesign/cli init`. MCP(수동, 설정 파일 변경): Claude는 `claude mcp add astryx -- npx @astryxdesign/cli mcp` 또는 `claude mcp add --transport http astryx https://astryx.atmeta.com/mcp`.
+
+## 33. 21st-dev
+- **저장소**: https://github.com/21st-dev/claude-code-plugin (사이트 https://21st.dev. 예전 패키지 이름 Magic MCP의 저장소 `21st-dev/magic-mcp`와는 다른 플러그인이다)
+- **공식 설명**: "21st.dev Claude Code plugin: bundles the 21st-cli skill + the remote 21st MCP server in one install." (21st CLI 스킬과 원격 21st MCP 서버를 한 번에 넣는 Claude Code 플러그인. 마켓플레이스 설명: "search, install and publish React/shadcn components, themes and templates for coding agents.")
+- **선택 이유**: React·shadcn 화면을 새로 짜기 전에 21st.dev에서 부품, 테마, 템플릿, 랜딩 섹션, 로고를 찾아 고르고 코드를 가져오고 싶을 때. 검색은 무료이고 코드·생성은 사용량을 센다.
+- **장점**: 기본 스킬 `21st`가 찾기(`find`) → 고르기(`show`) → 새로 만들기(`create`) → 검사(`check`) 순서를 안내한다. 플러그인 README(0.4.1)의 MCP 도구는 `find`, `show`, `create`, `check`, `more`다. `find`는 부품·테마·템플릿·실제 랜딩 섹션·로고와 그 코드를 찾고, `show`는 후보를 사용자 앞에 놓고, `create`는 21st AI 초안과 편집 가능한 영상을 시작하고, `check`는 UI 코드를 공유 디자인 규칙으로 검사하고, `more`는 북마크·팀·배포·사용량을 연다. 스킬 설명은 부품 1만 2천 개 이상이라고 적는다. 검색은 무료다. 부품 코드·생성·쓰기는 사용량을 센다. 플러그인 인증은 브라우저 OAuth라 설정 파일에 API 키를 넣지 않는다. 선택 팩: `21st-registry`(부품·테마·템플릿 배포), `21st-design-sync`(디자인 토큰을 테마로 배포), `21st-video`(제품 영상), `21st-ai`(호스트 AI로 반복). 라이선스 Apache-2.0.
+- **주의**: 사용자가 준 요약의 "무료 계정은 하루 2개 가져오기"는 이 플러그인 README에 없다. README는 검색은 무료, 코드·생성·쓰기는 사용량을 센다고만 한다. 한도는 계정 화면에서 확인한다. 예전 플러그인은 `x-api-key` 헤더를 썼고, 지금 플러그인은 그 헤더가 없다. 브라우저가 없는 CI만 `claude mcp add --scope user --transport http 21st https://21st.dev/api/mcp --header "x-api-key: $API_KEY_21ST"`를 쓴다. 그 명령은 툴 설정 파일을 바꾸므로 이 저장소가 실행하지 않는다. 설치 후 `/mcp`에서 `plugin:21st:21st`를 인증해야 도구가 연결된다. 다른 툴에는 스킬만 링크되고 MCP는 수동이다. 스킬이 `21st` CLI를 부르므로 CLI가 없으면 그 경로는 동작하지 않는다. 원본 스킬은 언어 규칙이 없어, 이 저장소가 clone 뒤 각 `SKILL.md`에 언어 규칙을 넣는다(`--update-clones` 뒤 다시 넣는다).
+- **설치 방법**: `claude plugin marketplace add 21st-dev/claude-code-plugin` → `claude plugin install 21st@21st` (전역/지역). 그다음 세션을 다시 열고 `/mcp`에서 인증한다. 다른 툴은 clone의 `plugins/21st/skills/*`를 링크한다.
+
+## 34. hairline
+- **저장소**: https://github.com/lucasmarkes/hairline (데모 https://hairline.lucasmarkes.com)
+- **공식 설명**: "Isometric line figures that answer the pointer. For React and for anything with a DOM." (포인터에 반응하는 등각 선 그림. React와 DOM이 있는 곳이면 쓴다)
+- **선택 이유**: 포인터에 반응하는 등각 선 그림이 필요할 때. 그림 33개를 넣거나, `/hairline-create`로 새 HTML 그림을 만들거나, `/hairline-adopt`로 기존 SVG를 그 스타일의 새 그림으로 다시 짓는다. 일반 아이콘 세트 용도는 아니다.
+- **장점**: 패키지 `@lucasmarkes/hairline`는 의존성이 없고 ESM이다. React 18+는 `/react` 진입점만 선택 피어다. 그림은 부모 너비와 5:4 비율의 SVG로 그려지고, `intensity`(0~1, 기본 0.5)가 포인터 반응의 세기다. README 표의 그림 33개: `riffle`, `terrain`, `exploded`, `phosphor`, `slow`, `turntable`, `keyboard`, `elevator`, `phone`, `laptop`, `terminal`, `cabinet`, `branches`, `vault`, `lockers`, `padlock`, `patch`, `dish`, `router`, `loupe`, `sieve`, `rail`, `plug`, `query`, `drawer`, `basket`, `plot`, `hub`, `relay`, `settle`, `format`, `rebuild`, `stack`. 스킬은 플러그인이 아니다. `hairline-create`는 개념 2~3개를 보여 고른 뒤, 규칙 10개(`rules.md`)를 지키며 그림 하나를 만들고 `look.mjs`가 실패를 0으로 만들 때까지 검사한다. 결과는 의존성 없는 `hairline-<name>.html`이다. `hairline-adopt`는 SVG를 따라 그리지 않고, 비율과 부품을 읽어 `hairline-create`에 넘긴다. 라이선스 MIT.
+- **주의**: 스킬이 패키지를 설치하지는 않는다. 앱에 기존 그림을 넣으려면 그 프로젝트에서 `npm i @lucasmarkes/hairline`(또는 `npx shadcn@latest add https://hairline.lucasmarkes.com/r/hairline.json`)를 따로 한다. 새 그림 검사(`look.mjs`)는 Node와 브라우저 확인이 필요하다. 남의 로고를 재료로 쓰면 공개 권한은 그 표시의 주인에게 있다고 스킬이 넘길 때 말하게 되어 있다. 원본 스킬은 언어 규칙이 없어, 이 저장소가 clone 뒤 두 `SKILL.md`에 언어 규칙을 넣는다(`--update-clones` 뒤 다시 넣는다). 개념을 고르는 대기와 검사 실패 수정은 그 규칙을 바꾸지 않는다.
+- **설치 방법**: `npx skills add lucasmarkes/hairline` (README가 안내하는 스킬 설치. 전역/지역). 이 저장소는 그 명령을 실행하지 않고 clone의 `skills/hairline-create`, `skills/hairline-adopt`를 링크한 뒤 언어 규칙을 넣는다.
+
+## 35. unslop
+- **저장소**: https://github.com/heydamir/unslop (만든 사람 Damir Sokolovsky, https://heydamir.design/unslop)
+- **공식 설명**: "A Claude skill that turns vibecoded, AI-looking UI into a designed interface." (바이브코딩된, AI처럼 보이는 UI를 그 제품만의 화면으로 바꾸는 Claude 스킬)
+- **선택 이유**: 이미 만든 대시보드, 앱, 랜딩, 라이브 URL에서 AI 티를 목록으로 잡고, 간격, 색, 아이콘, 문구, 글꼴, 배치, 디테일, 그림, 움직임 순서로 다시 만들고 싶을 때. 백지에서 스타일을 고르는 용도는 아니다.
+- **장점**: 스킬이 먼저 찾는 표식은 보라 그러데이션, 번쩍이는 빛, 그라데이션 글자, 이모지 라벨, "New" 배지, 광택 블롭, 자간을 벌린 대문자 라벨, 맥박처럼 뛰는 요소, 들쭉날쭉한 간격이다. 방향 다섯 줄(제품, 성격, 세계, 강조할 순간, 하지 않을 것)을 사용자에게 보여 승인을 받은 뒤에만 고친다. 고침은 9단계 고정 순서다: 간격, 색, 아이콘, 문구, 글꼴, 배치, 디테일, 그림, 움직임. 기능·내용·섹션 순서는 유지한다. 표식이 많으면 전 단계, 거의 없으면 그 표식만, 없으면 화면을 바꾸지 않고 작은 제안만 한다. 크롬(배경, 버튼, 테두리, 라벨)은 조용히 두고 색과 재질은 한두 순간에만 둔다. 한국어·일본어·중국어 화면은 `references/cjk.md`를, 아랍어·페르시아어·우르두어·히브리어는 `references/rtl.md`를 먼저 읽게 되어 있다. React, Next.js, Vue, Svelte, Tailwind, HTML/CSS에서 동작한다. 라이선스 CC BY 4.0. 복제·수정·배포 시 Damir Sokolovsky(@heydamir)와 저장소 링크를 남긴다.
+- **주의**: 홍익인간 쇼트(https://youtube.com/shorts/4Wy_BZRFCac)는 이 저장소를 Unslap·언슬랍이라고 부른다. 저장소 이름은 unslop이다. 사용자가 준 요약의 9단계 중 "문구"와 "글꼴" 순서가 저장소와 같다(문구가 글꼴보다 앞). 스토리 영상은 요청할 때만 만들며 Playwright, Chromium, ffmpeg가 필요하다. 라이브 사이트 스냅샷은 `scripts/snapshot.mjs`가 하고, 스크립트로 그린 애니메이션 배경은 저장되지 않는다. 이름 `unslop`은 pstack 안의 다른 스킬과 같다. Claude 플러그인은 `unslop:unslop`으로 따로 로드되므로 둘 다 쓸 수 있다. 다른 툴은 이름당 하나라 pstack 쪽을 남긴다([skill-name-conflicts.md](skill-name-conflicts.md)). 예전에 `~/.claude/skills/unslop`에 복사본을 넣었다면 플러그인보다 그 복사본이 먼저 실행되므로 지운다. 원본에 언어 규칙이 없어, 이 저장소가 clone 뒤 `skills/unslop/SKILL.md`에 언어 규칙을 넣는다(`--update-clones` 뒤 다시 넣는다). 방향 다섯 줄의 승인 대기는 유지한다.
+- **설치 방법**: `claude plugin install unslop --marketplace heydamir/unslop` (README. 구버전은 `claude plugin marketplace add heydamir/unslop` → `claude plugin install unslop@heydamir`). 전역/지역. 다른 툴은 clone의 `skills/unslop`을 링크한다. Codex README 경로는 `~/.agents/skills/unslop`, Antigravity README 경로는 `~/.gemini/config/skills`다. 이 저장소의 Antigravity 경로는 `~/.gemini/antigravity/skills`이며, 그 경로가 `~/.gemini/config/skills`로 이어지는 환경에서만 같다.
+
+## 36. univer
+- **저장소**: https://github.com/dream-num/skills (엔진 https://github.com/dream-num/univer, 문서 https://docs.univer.ai)
+- **공식 설명**: "An agent skill for building applications with the Univer Office SDK." (Univer Office SDK로 앱을 만들 때 에이전트가 어떤 SDK를 쓸지 고르게 하는 스킬. 엔진 저장소 설명: "Build your own AI office with Univer Office SDK.")
+- **선택 이유**: 서비스 안에 엑셀·워드 같은 표·문서 편집기를 넣고, 에이전트가 같은 API로 칸을 고치고 수식을 계산하게 하고 싶을 때. 표·문서 편집과 수식은 Apache-2.0이다. 실시간 협업, 오피스 파일 입출력, 슬라이드·보드·베이스·PDF는 별도 라이선스인지 먼저 가른다.
+- **장점**: 링크할 스킬은 `skills/build-with-univer`다. 스킬이 SDK를 고른다. 웹에 편집기를 넣는 Web SDK(`@univerjs/*`), Node에서 UI 없이 시트·문서를 고치고 계산하는 Headless Web SDK, 자체 인증·저장소 위의 실시간 협업과 xlsx/docx/pptx 입출력은 Server SDK, 에이전트가 오피스 내용을 읽고 고치는 CLI는 AI SDK, 일반 HTML을 라이브 시트에 묶는 Binding SDK. 버전은 빌드 때 `docs.univer.ai`와 npm에서 확인하고, 라이선스가 없어도 개념 검증을 막지 않으며, 모델이 아직 말하는 옛 패키지 이름을 피하게 한다. 엔진 저장소(Apache-2.0)의 공개 범위는 콘텐츠 모델, 플러그인, 명령, 수식·렌더 엔진, Facade API, Sheets·Docs 편집이다. 에이전트는 그 공개 API를 쓰고, 모델과 도구 호출은 앱이 맡는다. 라이선스 Apache-2.0.
+- **주의**: 사용자가 준 링크는 엔진 `dream-num/univer`다. 그 저장소는 SDK 소스이고 에이전트 스킬 폴더가 없다. 이 항목이 링크하는 것은 `dream-num/skills`의 `build-with-univer`다. 같은 조직의 `dream-num/univer-sdk-skills`는 통합·플러그인 개발용 별도 저장소라 넣지 않는다. 실시간 공동 편집, 오피스 파일 입출력, 상업 Web SDK 플러그인, 상업 AI SDK 확장은 엔진 README가 별도 배포·별도 라이선스라고 적는다. 슬라이드·보드·베이스·PDF는 Pro다. 스킬은 Node.js, npm, `docs.univer.ai`와 npm 레지스트리 접근이 필요하다. 앱에 패키지를 넣는 명령은 그 앱 프로젝트에서 한다.
+- **설치 방법**: `npx skills add dream-num/skills --skill build-with-univer` (README. 전역은 `-g`). 이 저장소는 그 명령을 실행하지 않고 clone의 `skills/build-with-univer`를 링크한다.
+
+## 37. modern-web-guidance
+- **저장소**: https://github.com/GoogleChrome/modern-web-guidance (소스 https://github.com/GoogleChrome/modern-web-guidance-src, 문서 https://developer.chrome.com/docs/modern-web-guidance)
+- **공식 설명**: "Keep your coding agent up to date with the latest web best practices." (코딩 에이전트에 최신 웹 권장 방식을 넣는다. 플러그인 설명과 같다)
+- **선택 이유**: HTML·CSS·클라이언트 JS를 짜기 전에, 학습 데이터에 남은 옛 패턴과 무거운 폴리필 대신 Chrome·Edge·Firefox·MDN이 관리하는 지금 안내를 `search`/`retrieve`로 읽게 하고 싶을 때. Node 22+가 필요하다.
+- **장점**: 배포 저장소의 스킬은 `skills/modern-web-guidance`와 `skills/chrome-extensions`다. `modern-web-guidance`는 HTML/CSS/클라이언트 JS 작업 시작 때 `npx modern-web-guidance search`로 안내를 찾고 `retrieve`로 가져오게 한다. 다루는 쪽은 UX(View Transitions, 스크롤 애니메이션), CSS 레이아웃(컨테이너 쿼리, subgrid, oklch), 성능(프리로드, INP, `scheduler.yield`), 폼, 접근성이다. 안내서는 토큰을 아끼도록 모델이 이미 아는 내용은 평가로 뺀다. Chrome, Edge, Firefox, MDN 팀이 커뮤니티와 함께 관리한다. 마켓플레이스 이름 `googlechrome`, 플러그인 `modern-web-guidance`(소스 `./`, 확인한 버전 1.0.5). 라이선스 Apache-2.0.
+- **주의**: 사용자가 준 링크는 소스 저장소 `GoogleChrome/modern-web-guidance-src`다. 설치·플러그인 정의는 배포 저장소 `GoogleChrome/modern-web-guidance`에 있다. 스킬이 `npx modern-web-guidance@latest`를 부르므로 Node.js 22+가 필요하다. 빠른 시작 `npx modern-web-guidance@latest install`은 대화형 마법사라 이 저장소가 실행하지 않는다. 백엔드, CI, 테스트 설정에는 스킬이 켜지지 않게 적혀 있다. `chrome-extensions`는 Manifest V3 확장 안내용이며 이 항목의 주 스킬이 아니다. 플러그인 `plugin.json`에 `skills` 목록이 없어, 스크립트는 `skills/*/SKILL.md`를 링크한다.
+- **설치 방법**: `claude plugin marketplace add GoogleChrome/modern-web-guidance` → `claude plugin install modern-web-guidance@googlechrome` (전역/지역). 다른 툴은 clone의 `skills/modern-web-guidance`, `skills/chrome-extensions`를 링크한다.
+
+## 38. ag-ui
+- **저장소**: https://github.com/ag-ui-protocol/ag-ui (문서 https://docs.ag-ui.com, 스펙 https://docs.ag-ui.com/spec/1.0)
+- **공식 설명**: "The open protocol that connects any agent to any app." (어떤 에이전트든 어떤 앱에든 연결하는 공개 규격. 마켓플레이스 설명: "Plugins for working with the AG-UI protocol SDKs.")
+- **선택 이유**: 같은 에이전트를 웹, 휴대폰, 터미널, Slack에 붙일 때 화면마다 다른 연결 대신 하나의 양방향 이벤트 스트림을 쓰고 싶을 때. 이 항목이 링크하는 스킬은 .NET SDK(`ag-ui-dotnet`)로 그 연결을 만들 때다. 프로토콜 저장소 전체를 도구로 설치하지는 않는다.
+- **장점**: AG-UI는 요청-응답이 아니라 양방향 이벤트 스트림이다. 에이전트가 토큰을 흘리고, 응답 중에 도구를 부르고, 공유 상태를 고치고, 사람 승인을 기다리고, 서브에이전트를 띄우는 일을 타입 있는 이벤트로 보낸다. 클라이언트는 그 이벤트를 그린다. README는 같은 에이전트가 웹, 모바일, 터미널, Slack을 돌릴 수 있다고 적는다. 1.0 스펙은 JSON Schema로 고정되고 TypeScript, Python, .NET SDK가 그 스펙에서 생성된다. 0.x와 1.0은 서로 호환된다. 공개된 Claude 플러그인은 `ag-ui-dotnet`(`sdks/dotnet/plugins/ag-ui-dotnet`)이다. 스킬은 스트리밍 채팅, 서버 도구, 클라이언트 도구, 사람 개입, 공유 상태, 멀티모달, 추론 흔적, protobuf, 문제 해결이다. 라이선스 MIT.
+- **주의**: 사용자가 준 요약의 "공통 규격"은 프로토콜 README의 사실이다. 저장소 루트 `skills/ag-ui-a2ui-integration`은 A2UI 화면을 붙이는 스킬이고, `.github/skills/`는 이 저장소 개발용이다. 마켓플레이스에 공개된 플러그인은 .NET SDK용 `ag-ui-dotnet` 하나다. 그래서 이 항목은 그 플러그인 스킬만 링크한다. 새 앱 뼈대 `npx create-ag-ui-app@latest`는 대화형이고 생성된 템플릿은 OpenAI 키를 요구하므로 이 저장소가 실행하지 않는다. Python·TypeScript SDK 사용법 스킬은 이 마켓플레이스에 없다.
+- **설치 방법**: `claude plugin marketplace add ag-ui-protocol/ag-ui` → `claude plugin install ag-ui-dotnet@ag-ui` (전역/지역). 다른 툴은 clone의 `sdks/dotnet/plugins/ag-ui-dotnet` 스킬 폴더를 링크한다.
+
+## 39. plannotator
+- **저장소**: https://github.com/backnotprop/plannotator (사이트 https://plannotator.ai)
+- **공식 설명**: "Everything you need to annotate and stay in the loop with your agents." (에이전트 산출물에 주석을 달고 진행을 놓치지 않는 로컬 검토 층. 플러그인 설명: "Interactive Plan Review: Mark up and refine your plans using a UI.")
+- **선택 이유**: 에이전트가 낸 계획, 스펙, HTML, diff에 브라우저에서 줄을 찍어 메모하고, 그 메모를 에이전트에게 바로 되돌리고 싶을 때. 여러 에이전트의 질문·파일·검토를 한 창(Inbox)에 모을 때도 쓴다. 검토 창 바이너리와 훅은 수동이다.
+- **장점**: 로컬 브라우저 검토 창이다. 계획·스펙·메시지·HTML에 주석을 달아 보내고, 로컬 변경이나 GitHub·GitLab PR diff에 코멘트를 단다. Git, GitButler, Jujutsu, Perforce를 다룬다. Inbox는 여러 에이전트의 질문·파일·검토를 한 창에 모으고, 답을 하는 동안 에이전트 세션을 붙잡아 두지 않는다. Claude Code, Codex, Copilot CLI, Gemini CLI, OpenCode 등에 플러그인·훅·명령으로 붙는다. 마켓플레이스 플러그인 `plannotator`의 소스는 `./apps/hook`(확인한 plugin.json 버전 0.29.44)이다. `apps/skills/core`에 `plannotator`, `plannotator-review`, `plannotator-annotate`, `plannotator-last`, `plannotator-inbox`, `diagram`이 있다. 라이선스는 MIT와 Apache-2.0이다(`LICENSE-MIT`, `LICENSE-APACHE`).
+- **주의**: 플러그인만으로는 검토 창이 열리지 않는다. README의 설치 스크립트(`curl -fsSL https://plannotator.ai/install.sh | bash`)가 바이너리와 훅을 넣으며, 그 스크립트는 대화형일 수 있어 이 저장소가 실행하지 않는다. 수동으로 한다. Claude Code 2.1.287+는 검토가 세션을 막지 않는 mod가 기본이고, 끄려면 `PLANNOTATOR_CLAUDE_MOD=0`이다. `plannotator-run` 플러그인(`apps/hook-run`)은 Claude Code 2.1.326 이상에서 annotate·review·last를 여는 보조라 이 항목의 기본 설치에 넣지 않는다. 훅은 `~/.claude/settings.json`을 바꾸므로 승인 없이 넣지 않는다. 플러그인 루트 `apps/hook`에는 `skills` 목록이 없다. 다른 툴에는 `apps/skills/core`의 스킬 폴더를 링크한다.
+- **설치 방법**: 바이너리(수동): `curl -fsSL https://plannotator.ai/install.sh | bash`. Claude: `claude plugin marketplace add backnotprop/plannotator` → `claude plugin install plannotator@plannotator`. 다른 툴은 clone의 `apps/skills/core` 아래 `SKILL.md`가 있는 폴더를 링크한다. 라이선스는 MIT와 Apache-2.0이다.
+
+## 40. chrome-devtools-mcp
+- **저장소**: https://github.com/ChromeDevTools/chrome-devtools-mcp (소스 미러. 원본은 Chromium `devtools-frontend`의 `for_agents/`)
+- **공식 설명**: "Chrome DevTools for coding agents." (코딩 에이전트가 Chrome DevTools로 브라우저를 다루게 한다. 플러그인 설명: "Reliable automation, in-depth debugging, and performance analysis in Chrome using Chrome DevTools and Puppeteer")
+- **선택 이유**: 지금 켜 둔 Chrome에서 성능 추적, 네트워크·콘솔 오류, 접근성, 쿠키, 메모리 누수, 페이지 자동화를 에이전트에게 맡기고 싶을 때. 스킬이 DevTools MCP와 CLI 사용법을 가르친다. 공식 지원 브라우저는 Google Chrome과 Chrome for Testing이다.
+- **장점**: README의 스킬은 `chrome-devtools`(MCP로 페이지 디버그·자동화), `chrome-devtools-cli`(CLI와 셸 스크립트), `a11y-debugging`, `cookie-debugging`, `debug-optimize-lcp`, `inspect-in-devtools`, `memory-leak-debugging`, `troubleshooting`이다. 성능 추적은 DevTools 트레이스에서 뽑고, 자동화는 Puppeteer가 동작 결과를 기다린다. 마켓플레이스 이름 `chrome-devtools-plugins`, 플러그인 `chrome-devtools-mcp`(소스 `./`, 확인한 버전 1.17.0, 2026-12-18). 라이선스 BSD-3-Clause.
+- **주의**: 브라우저 내용이 MCP 클라이언트에 노출된다. 민감한 정보를 열린 탭에 두지 않는다. 공식 지원은 Google Chrome과 Chrome for Testing이다. 성능 도구는 기본적으로 CrUX API에 트레이스 URL을 보낼 수 있고, `--no-performance-crux`로 끈다. 사용 통계 수집이 기본이며 `--no-usage-statistics` 또는 `CHROME_DEVTOOLS_MCP_NO_USAGE_STATISTICS`로 끈다. Node.js LTS, 현재 Chrome, npm이 필요하다. 플러그인 `plugin.json`의 MCP는 `npx --prefix ${CLAUDE_PLUGIN_DATA} chrome-devtools-mcp@1.17.0`이다. 이 저장소는 그 패키지를 실행하지 않고 clone을 링크한다. Claude 외 툴의 MCP 등록은 수동이며, 툴 설정 파일은 승인 없이 바꾸지 않는다. `chrome-devtools-cli` 스킬은 전역 CLI(`npm i chrome-devtools-mcp@latest -g`)가 있어야 동작한다. 스킬은 특정 서버 버전을 설명하므로 서버를 올리면 스킬도 같이 갱신한다.
+- **설치 방법**: `claude plugin marketplace add ChromeDevTools/chrome-devtools-mcp` → `claude plugin install chrome-devtools-mcp@chrome-devtools-plugins` (전역/지역). 다른 툴은 clone의 `skills/*`(SKILL.md 보유)를 링크한다. MCP 서버 등록은 Claude 플러그인이 하고, 다른 툴은 README의 클라이언트 설정 안내를 수동으로 따른다.
+
+## 41. claude-code-setup
+- **저장소**: https://github.com/anthropics/claude-plugins-official/tree/main/plugins/claude-code-setup (마켓플레이스는 도구 #1)
+- **공식 설명**: "Analyze codebases and recommend tailored Claude Code automations such as hooks, skills, MCP servers, and subagents." (코드베이스를 분석하고 훅·스킬·MCP 서버·서브에이전트 같은 Claude Code 자동화를 맞추어 추천한다. plugin.json과 같다)
+- **선택 이유**: 이 코드베이스에 어떤 Claude Code 훅, 스킬, 서브에이전트, MCP가 맞는지 추천만 받고 싶을 때. 카테고리마다 1–2개를 고르고 파일을 만들지 않는다. 추천을 적용하는 것은 사용자다.
+- **장점**: 스킬은 `skills/claude-automation-recommender`(이름 `claude-automation-recommender`)다. README는 카테고리(MCP, 스킬, 훅, 서브에이전트, 슬래시 명령)마다 상위 1–2개를 추천하고, 읽기 전용이며 파일을 수정하지 않는다고 적는다. 마켓플레이스 소스 `./plugins/claude-code-setup`, 플러그인 `claude-code-setup`(확인한 버전 1.0.1). README 작성자는 Isabella He / Anthropic이다.
+- **주의**: 홍익인간 쇼트(https://youtube.com/shorts/4Wy_BZRFCac)는 쓸모없는 것을 전부 없애 준다고 말했으나, README와 SKILL.md는 분석만 하고 파일을 만들지 않는다. 추천을 적용하는 것은 사용자다. 공식 마켓플레이스 플러그인이라 Claude는 캐시 복사본이다. 스킬 이름은 `claude-code-setup`이 아니다. 같은 쇼트가 말한 나머지 플러그인 20개는 설명과 자막에 이름이 없어 등록하지 않았다.
+- **설치 방법**: `claude plugin install claude-code-setup@claude-plugins-official` (공식 마켓플레이스, 전역/지역). 다른 툴은 clone의 `plugins/claude-code-setup/skills/claude-automation-recommender`를 링크한다.
+
+## 42. openui
+- **저장소**: https://github.com/thesysdev/skills (엔진: https://github.com/thesysdev/openui)
+- **공식 설명**: 스킬 README: "Agent-ready guidance for building generative UI with OpenUI." 엔진 README: "OpenUI - The Open Standard for Generative UI."
+- **선택 이유**: 모델 답변을 텍스트가 아니라 스트리밍되는 화면으로 만들고 싶을 때. 컴포넌트 라이브러리에서 시스템 프롬프트를 만들고, 모델이 OpenUI Lang을 흘리면 React·Vue·Svelte·Angular·SwiftUI·Jetpack Compose 렌더러가 그리는 앱·에이전트·대시보드에 좋다. Slack·Teams·Discord·Telegram·WhatsApp에는 같은 출력을 대화형 카드로 보낼 때 쓴다. 엔진 저장소가 아니라 스킬 폴더를 링크한다.
+- **장점**: 링크 대상은 `thesysdev/skills`의 `skills/openui`(SKILL.md 확인). 스킬이 새 앱, 기존 앱, Gateway, 컴포넌트 라이브러리, 테마, 배포, 네이티브, 채널을 작업별로 가른다. 엔진 README는 OpenUI Lang이 JSON보다 토큰을 최대 67% 적게 쓴다고 적는다. 시작 명령은 `npx @openuidev/cli@latest create`이나 이 저장소는 실행하지 않는다. 엔진 LICENSE는 MIT(Copyright 2011-2024 Thesys Inc.)다.
+- **주의**: 영상(https://youtube.com/shorts/kfX08f6gW7Y)의 1위 주소는 `thesysdev/openui`다. 그 저장소 README는 스킬을 `thesysdev/skills`에 두고 `npx skills add thesysdev/skills`로 설치하라고 한다. `npx`는 실행하지 않고 그 폴더를 직접 링크한다. 영상은 이번 주 모바일 앱용 안내가 추가됐다고 했으나, 그 커밋 일시는 이 등록에서 확인하지 않았다. Gateway 키(`THESYS_API_KEY`)는 사용자가 만든다. 스킬은 가격·요율을 말하지 말라고 한다. 엔진 README는 OpenUI 이름의 암호화폐는 이 프로젝트와 무관하다고 한다.
+- **설치 방법**: clone `thesysdev/skills`의 `skills/openui`를 링크한다. `npx skills add`는 실행하지 않는다.
+
+## 43. openworker
+- **저장소**: https://github.com/andrewyng/openworker
+- **공식 설명**: "A Desktop App for everyday work. OpenWorker agent harness SDK to power your AI ideas."
+- **선택 이유**: 자기 데스크톱·웹 앱·로컬 스크립트에 에이전트 루프를 넣고, 도구 호출·승인·스트리밍·세션은 OpenWorker가 맡게 하고 싶을 때. UI 프레임워크와 모델, 배포 대상은 앱이 고른다. 데스크톱 앱으로 조사·글·코드 리뷰·폴더 정리를 할 때는 앱을 따로 받는다.
+- **장점**: 확인한 스킬은 `skills/openworker-harness-builder` 하나다. 이름도 `openworker-harness-builder`이고, 설명은 데스크톱·웹 앱과 Node 스크립트에 하네스 SDK(도구, 승인, 스트리밍 세션, 모델 설정, 패키징, Railway)를 넣는 일이다. 일반 웹 디자인 스킬이 아니다. SDK는 npm `@openworkerai/harness-sdk`이고, Rust 엔진을 앱에 넣을 수 있다. README는 클라우드 키 또는 Ollama, 승인, NVIDIA OpenShell 샌드박스를 적는다. macOS 빌드는 서명·공증되고 Windows 빌드는 아직 코드 서명이 없다. 앱은 오픈 베타다. `skills/LICENSE`는 MIT(Copyright 2024 Andrew Ng)다.
+- **주의**: 영상은 로컬 AI 엔진처럼 소개했으나 README의 본체는 데스크톱 앱과 하네스 SDK다. 이 저장소는 데스크톱 설치 파일과 `curl | bash`를 실행하지 않는다. `skills/` 루트의 `install.mjs`도 실행하지 않는다. 링크는 `SKILL.md`가 있는 `openworker-harness-builder`만이다. 스킬은 설치된 SDK 버전과 안내가 맞아야 한다고 하고, 레지스트리에 없는 비슷한 이름 패키지로 떨어지지 말라고 한다.
+- **설치 방법**: clone의 `skills/openworker-harness-builder`를 링크한다. 데스크톱 앱은 https://download.openworker.com/mac 또는 Windows 안내를 사용자가 직접 받는다.
+
+## 44. orca
+- **저장소**: https://github.com/stablyai/orca
+- **공식 설명**: "Bots inside your agent IDE." "Open source. Bring your own everything: your Claude Code or Codex, your local or remote machines, your tools."
+- **선택 이유**: Claude Code나 Codex를 한 화면에서 여러 작업 트리로 나누어 돌리고, 채팅과 터미널을 오가며, 슬랙·리니어·깃허브에서 봇에게 일을 시키고 싶을 때. 노트북이 잠들어도 원격 서버·SSH·클라우드 VM에서 에이전트를 이어 갈 때 좋다. 에이전트가 Orca의 작업 트리·브라우저·에뮬레이터를 CLI로 다루게 하는 스킬이 들어 있다.
+- **장점**: README는 Chat UI와 원본 CLI를 오가고, 큰 일을 워커 에이전트로 나누고, diff에 줄을 찍어 되돌리고, 브라우저 요소를 집어 에이전트에 붙이는 Design Mode를 적는다. shallow clone에서 `SKILL.md`를 확인한 폴더는 `jira-tickets`, `linear-tickets`, `orca-cli`, `orca-computer-use`, `orca-emulator`, `orca-emulator-android`, `orca-jira`, `orca-linear`, `orca-per-workspace-env`, `orca-plugin-authoring`, `orchestration`이다. 링크 이름은 그 폴더 이름과 같다. 라이선스 MIT(Copyright 2026 Lovecast Inc.). 모바일 앱(iOS·Android)을 데스크톱 앱과 연결하면 에이전트가 답을 기다릴 때 알림을 받고 휴대폰에서 답한다. 에이전트별 구독 사용량과 초기화 시각도 보여 준다.
+- **주의**: 데스크톱·모바일 앱은 수동이다. Linux에서 맨 `orca`는 GNOME 화면 읽기일 수 있어, 스킬은 `orca-ide` 또는 `ORCA_CLI_COMMAND`를 쓰라고 한다. 이 저장소는 앱 설치를 실행하지 않는다. `skills/*` 중 `SKILL.md`가 없는 폴더는 링크하지 않는다. 여러 에이전트를 함께 돌리면 기존 구독의 사용 한도를 그만큼 빨리 쓴다.
+- **설치 방법**: clone의 `skills/*`(SKILL.md 보유)를 링크한다. 앱은 README의 Download Orca를 사용자가 직접 받는다.
+
+## 45. pptx
+- **저장소**: https://github.com/anthropics/skills/tree/main/skills/pptx (저장소 https://github.com/anthropics/skills)
+- **공식 설명**: SKILL.md `name: pptx`. "Use this skill any time a .pptx or .potx file is involved in any way — as input, output, or both." 트리거로 deck, slides, presentation, `.pptx`, `.potx`를 적는다. README는 이 폴더가 Claude의 문서 기능을 받치는 문서 스킬이고 Apache 2.0이라고 한다.
+- **선택 이유**: `.pptx`나 `.potx`를 만들거나, 읽고, 고치고, 합치고, 나눌 때. 발표 노트·댓글·템플릿 레이아웃이 걸린 파일도 이 스킬이 담당한다. Anthropic이 Claude 문서 기능의 참고 구현으로 공개한 폴더다.
+- **장점**: 확인한 폴더는 `skills/pptx`다. SKILL.md는 `.pptx`를 XML이 든 ZIP으로 두고, 새로 만들 때는 `pptxgenjs`, 있는 파일을 고칠 때는 XML을 풀어 고친 뒤 다시 묶고, 읽을 때는 `python scripts/slide_text.py`를 쓴다. 같은 폴더에 `thumbnail.py`, `add_slide.py`, `clean.py`, `apply_theme.js`, `scripts/office/validate.py`가 있다. `skills/pptx/LICENSE.txt`는 Apache License 2.0이다.
+- **주의**: README의 Claude Code 설치는 `/plugin marketplace add anthropics/skills` 다음 `/plugin install document-skills@anthropic-agent-skills`다. 마켓플레이스 이름 `anthropic-agent-skills`의 플러그인 `document-skills` 설명은 "Collection of document processing suite including Excel, Word, PowerPoint, and PDF capabilities"이고, `skills` 목록은 `./skills/xlsx`, `./skills/docx`, `./skills/pptx`, `./skills/pdf`다. 그 명령을 그대로 실행하면 pptx만 설치되지 않는다. 이 항목은 `skills/pptx`만 링크한다. docx·pdf·xlsx는 등록하지 않았다. README는 이 스킬이 시연·교육용이며, Claude 제품의 구현과 동작이 다를 수 있다고 한다. `skills/pptx` 안에 `plugin.json`은 없다.
+- **설치 방법**: README의 Claude용 명령은 `/plugin marketplace add anthropics/skills` → `/plugin install document-skills@anthropic-agent-skills`다. 이 저장소는 그 플러그인을 설치하지 않고, clone `anthropics/skills`의 `skills/pptx`만 링크한다.
+
+## 46. remotion-skills
+- **저장소**: https://github.com/remotion-dev/skills (엔진 https://github.com/remotion-dev/remotion , 사이트 https://www.remotion.dev)
+- **공식 설명**: "The official Remotion Agent Skills." (React로 영상을 만드는 Remotion의 공식 에이전트 스킬)
+- **선택 이유**: 만들고 싶은 영상을 말로 설명해 홍보 영상, 자막, 지도 애니메이션을 React 코드로 만들고 렌더링할 때. 같은 틀로 영상을 여러 개 뽑거나 영상 편집 앱을 만들 때도 쓴다.
+- **장점**: `skills/`에 스킬 14개가 있다(`remotion-create`, `remotion-markup`, `remotion-captions`, `remotion-maps`, `remotion-render` 등). `remotion-best-practices`가 나머지를 모두 포함하므로 무엇을 쓸지 모를 때 이것을 부른다. 결과가 코드라서 고치고 다시 렌더링할 수 있다.
+- **주의**: 쇼츠 요약 메일(2026-12-22)의 "리모션"이다. 메일에는 저장소 링크가 없어 Remotion 공식 스킬로 등록했다. 스킬은 작성법이고, 렌더링은 프로젝트에 설치하는 Remotion이 한다. Remotion은 일반 오픈소스 라이선스가 아니다. 개인, 직원 3명 이하 영리 조직, 비영리 조직은 무료이고 그보다 큰 영리 조직은 회사 라이선스가 필요하다. 스킬 저장소에는 라이선스 표시가 없다(2026-12-23 확인). ECC의 `remotion-video-creation`과 역할이 겹친다.
+- **설치 방법**: `npx skills add remotion-dev/skills`. Remotion 프로젝트 안에서는 `npx remotion skills add`. 이 저장소는 clone의 `skills/*`를 링크한다.
+
+## 47. skill-creator
+- **저장소**: https://github.com/anthropics/claude-plugins-official/tree/main/plugins/skill-creator (마켓플레이스는 도구 #1)
+- **공식 설명**: "Create new skills, improve existing skills, and measure skill performance." (새 스킬을 만들고, 기존 스킬을 고치고, 스킬 성능을 잰다)
+- **선택 이유**: 매일 반복하는 작업을 스킬로 만들거나, 만든 스킬이 제때 불리고 결과가 나아지는지 평가로 확인하고 싶을 때.
+- **장점**: Anthropic 공식 스킬이다. 초안 작성에서 끝나지 않고 평가 실행, 분산 분석을 포함한 성능 비교, 스킬 설명(description) 최적화까지 다룬다.
+- **주의**: 쇼츠 요약 메일(2026-12-22)의 "스킬 크리에이터"다. 메일에 링크가 없어 공식 마켓플레이스의 같은 이름 플러그인으로 등록했다. 평가를 돌리면 에이전트를 추가로 실행하므로 토큰이 든다. superpowers의 `writing-skills`, ECC의 `skill-create`와 역할이 겹친다.
+- **설치 방법**: `claude plugin install skill-creator@claude-plugins-official` (공식 마켓플레이스, 전역/지역). 다른 툴은 clone의 `plugins/skill-creator/skills/skill-creator`를 링크한다.
+
+## 48. claude-trading-skills
+- **저장소**: https://github.com/tradermonty/claude-trading-skills (문서 https://tradermonty.github.io/claude-trading-skills/)
+- **공식 설명**: "Claude Trading Skills is a Claude Skills-based toolkit for individual investors and traders." (개인 투자자와 트레이더를 위한 스킬 모음)
+- **선택 이유**: 개인 투자자가 시장 점검, 위험 관리, 매매 일지, 전략 백테스트를 정해진 절차로 하고 싶을 때. 매수·매도 판단을 AI에 맡기는 용도가 아니다.
+- **장점**: 플러그인 4개로 나뉜다: `trading-skills-analysis`(24개), `trading-skills-screeners`(21개), `trading-skills-backtesting`(18개), `trading-skills-portfolio`(25개). 시장 데이터 키 없이 시작하는 스킬 5개를 README가 안내한다. MIT 라이선스다.
+- **주의**: 쇼츠 요약 메일(2026-12-22)의 TOP10 8위다. 메일에 링크가 없어 이름이 같고 별이 가장 많은 저장소로 등록했다(agiprolabs/claude-trading-skills는 다른 저장소다). README는 교육·연구용이며 투자 자문이나 매매 신호가 아니라고 적는다. 고르면 플러그인 4개가 모두 설치되어 스킬이 80개 넘게 늘어난다. 스킬 수 한도가 있는 Codex에서는 일부가 빠질 수 있으므로 지역 설치를 권한다. 일부 스킬은 FMP·FINVIZ·Alpaca 키를 쓴다. Alpaca는 증권 계좌 연동이므로 주문 권한을 먼저 확인한다. 스킬별 Python 의존성은 따로 설치한다.
+- **설치 방법**: `claude plugin marketplace add tradermonty/claude-trading-skills` 후 `claude plugin install trading-skills-analysis@claude-trading-skills`(나머지 셋도 같은 방식). 다른 툴은 clone의 `plugins/<묶음>/skills/*`를 링크한다.
+
+## 49. ffmpeg-skill
+- **저장소**: https://github.com/kajisho5/ffmpeg-skill (사이트 https://kajisho5.github.io/ffmpeg-skill/)
+- **공식 설명**: "Local video editor for coding agents: 41 FFmpeg tools with a machine-readable contract and an MCP server, for Claude Code, Cursor and Codex." (코딩 에이전트용 로컬 영상 편집기. FFmpeg 도구 41개와 MCP 서버)
+- **선택 이유**: 찍어 둔 영상을 올리지 않고 내 컴퓨터에서 자르기, 자막, 세로 화면 변환, 무음 제거, 음량 맞추기를 말로 시키고 싶을 때. 영상을 새로 만드는 것은 remotion-skills다.
+- **장점**: 클라우드와 API 키가 필요 없다. 원본 파일을 덮어쓰지 않고, 기존 결과 파일도 `--overwrite`가 있어야 바꾼다. 편집 뒤 결과 파일을 다시 재서 확인한다. 도구는 Python 표준 라이브러리만 쓴다. MIT 라이선스다.
+- **주의**: 쇼츠 요약 메일(2026-12-22)의 TOP10 10위다. 메일은 도구 42개라고 하나 저장소는 41개라고 적는다(2026-12-23 확인). FFmpeg 6.1 이상과 Python 3.10 이상이 필요하며 `install.sh`는 둘 다 설치하지 않는다. Homebrew 기본 `ffmpeg`에는 자막 필터가 없을 수 있어 README는 `ffmpeg-full`을 쓴다. 음성 자막은 `faster-whisper` 같은 엔진을 따로 설치한다. `main`의 `skills/ffmpeg-skill`에는 `scripts/`가 없어, 배포용 `plugin` 브랜치를 clone해 `ffmpeg-skill/`을 링크한다. MCP 서버 등록은 수동이다.
+- **설치 방법**: `npx ffmpeg-skill`(Claude Code), `--cursor`, `--codex`, `--all`. `npx ffmpeg-skill setup`은 FFmpeg까지 설치한다. 이 저장소는 npx를 실행하지 않고 링크한다. FFmpeg는 사용자가 `brew install ffmpeg-full`로 설치한다.
+
+## 50. rust-anything
+- **저장소**: https://github.com/erkamyaman/rust-anything (사이트 https://rustanything.ai)
+- **공식 설명**: "Rewrite your app in Rust, piece by piece, checked against the original at every step." (앱을 한 조각씩 Rust로 옮기고, 단계마다 원본과 결과를 비교한다)
+- **선택 이유**: 느린 프로그램을 Rust로 옮기되 원본과 동작이 같은지 확인하며 조금씩 바꾸고 싶을 때. 옮길 가치가 있는지 먼저 재는 데도 쓴다.
+- **장점**: `worth-it`이 실제 실행을 재서 가능한 최대 속도 향상을 계산하고, 목표에 못 미치면 원본을 유지하라고 답한다. 원본 동작을 기록해 Rust 쪽에 같은 입력을 넣고 차이를 보여 준다. TypeScript/JavaScript, Python, Go, Ruby, Java, C, PHP, C#, Kotlin 등을 다룬다. 계정이 필요 없고 사용 정보를 수집하지 않는다고 README가 적는다. MIT 라이선스다.
+- **주의**: 쇼츠 요약 메일(2026-12-22)의 TOP10 "신인"이다. 스킬만으로는 동작하지 않고 `rust-anything` CLI와 Rust 도구가 필요하다. 기록할 때 원본 코드를 실제로 실행하므로 복사본에서 하고, 서버는 테스트 DB에 연결한다. README의 예는 함수 하나를 옮기는 데 토큰 30만~390만 개가 든다고 추정한다. Claude 외 툴의 MCP 등록은 수동이다. Rust Anything Pro는 별도 상품이다.
+- **설치 방법**: `cargo install rust-anything` 후 `claude plugin marketplace add erkamyaman/rust-anything`, `claude plugin install rust-anything@rust-anything`. CLI 설치는 수동이다. 다른 툴은 clone의 `plugin/skills/rust-anything`을 링크한다.

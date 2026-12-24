@@ -1,0 +1,39 @@
+# Cloned external skills and rules
+works/
+
+# Personal install settings (copy of manifest-setup.md)
+manifest-setup.local.md
+manifest-setup.local.md.bak
+
+# Link ownership state written by install.sh
+.install-links
+
+# Output of installing skills locally into this repo (지역 설치 산출물)
+.agents/
+.claude/
+.specify/
+CLAUDE.md
+
+# Old install report location (kept ignored). Now written under reports/<run>/install-report.md
+install-report.local.md
+
+# Picker export. The browser downloads this; the agent reads it after approval.
+picker-selection.json
+
+# Install run archives (reports, logs, state snapshots)
+reports/
+
+# Old run logs location (kept ignored). Now written under reports/<run>/logs/
+logs/
+
+# serena MCP project config and cache
+.serena/
+
+# Runtime state from Hallmark runs (hallmark's own .gitignore: never publish)
+.hallmark/
+
+# multi-agent runtime state (plan, inbox, GitHub board queue)
+.harness/
+
+# Python bytecode from scripts/
+__pycache__/

@@ -1,0 +1,166 @@
+#!/usr/bin/env bash
+# Clones repos into <repo>/works and symlinks their skills into the selected AI
+# tools (Claude plugins install natively). Run it from the project folder. See AGENTS.md.
+#   global file  $OPENSKILL_HOME/manifest-setup.local.md : AI tools, 전역 skills, tools
+#   project file <project>/manifest-setup.local.md       : 지역 skills
+#
+# Usage: <repo>/install.sh [--dry-run] [--link-only] [--update-clones] [--prune] [--project DIR]
+#   --dry-run        print install commands; install and link nothing
+#   --link-only      skip install commands; only (re)collect and (re)link
+#   --update-clones  git pull --ff-only clones that already exist
+#   --prune          remove links of repos no longer selected (reported as STALE otherwise)
+#   --project DIR    project root for 지역 skills (default: current directory)
+set -euo pipefail
+
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+OPENSKILL_HOME="${OPENSKILL_HOME:-$HOME/.openskill-install}"
+# Origin of every linked skill; links break if it moves.
+STORE_DIR="${OPENSKILL_STORE:-$REPO_ROOT/works}"
+STATE_FILE="${OPENSKILL_HOME}/install-links"
+GLOBAL_SETUP="${OPENSKILL_HOME}/manifest-setup.local.md"
+PROJECT_DIR="$PWD"
+
+# shellcheck source=lib/common.sh
+source "${REPO_ROOT}/lib/common.sh"
+source "${REPO_ROOT}/lib/targets.sh"
+source "${REPO_ROOT}/lib/repos.sh"
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --dry-run)       DRY_RUN=1 ;;
+    --link-only)     LINK_ONLY=1 ;;
+    --update-clones) UPDATE_CLONES=1 ;;
+    --prune)         PRUNE=1 ;;
+    --project)       [ $# -ge 2 ] || die "--project needs a directory"; PROJECT_DIR="$2"; shift ;;
+    *)               die "Unknown option: $1" ;;
+  esac
+  shift
+done
+
+[ -d "$PROJECT_DIR" ] || die "project directory does not exist: $PROJECT_DIR"
+PROJECT_DIR="$(cd "$PROJECT_DIR" && pwd)"
+PROJECT_SETUP="${PROJECT_DIR}/manifest-setup.local.md"
+[ -f "$GLOBAL_SETUP" ] || die "전역 설정 파일이 없음: $GLOBAL_SETUP (AGENTS.md 설치 요청 처리 절차로 만든다)"
+
+mkdir -p "$OPENSKILL_HOME"
+migrate_state
+skill_md="$OPENSKILL_HOME/skill/openskill-install/SKILL.md"
+if [ -f "$skill_md" ] && [ "$REPO_ROOT/AGENTS.md" -nt "$skill_md" ]; then
+  warn "AGENTS.md가 openskill-install 스킬보다 새로움 - $REPO_ROOT/bootstrap.sh 재실행"
+fi
+
+# <file> : emits "repo|scope" for every selected option. scope: global | local |
+# tool, or "conflict" (미설치 plus another option) / "unset" (nothing checked).
+parse_setup() {
+  awk '
+    function flush() {
+      if (repo == "") return
+      if (!none && !glob && !loc && !inst) { print repo "|unset"; return }
+      if (none && (glob || loc || inst)) { print repo "|conflict"; return }
+      if (glob) print repo "|global"
+      if (inst) print repo "|tool"
+      if (loc)  print repo "|local"
+    }
+    /^## [0-9]+\. / { flush(); repo = $0; sub(/^## [0-9]+\. /, "", repo)
+                      none = glob = loc = inst = 0; next }
+    # Spaces inside the box are tolerated: [x], [ x], [x ], [X], [ ], [].
+    /^- \[[[:space:]]*[xX][[:space:]]*\] 미설치/ { none = 1; next }
+    /^- \[[[:space:]]*[xX][[:space:]]*\] 전역/   { glob = 1; next }
+    /^- \[[[:space:]]*[xX][[:space:]]*\] 지역/   { loc = 1; next }
+    /^- \[[[:space:]]*[xX][[:space:]]*\] 설치/   { inst = 1; next }
+    END { flush() }
+  ' "$1"
+}
+
+# <file> : AI tools checked under "# AI 툴 선택": "-" when the section exists but
+# nothing is checked, nothing at all when the section is absent.
+parse_ai_tools() {
+  awk '
+    /^# / { in_ai = ($0 ~ /^# AI 툴/); if (in_ai) seen = 1; next }
+    /^## / { in_ai = 0; next }
+    in_ai && /^- \[[[:space:]]*[xX][[:space:]]*\] / {
+      t = $0; sub(/^- \[[^]]*\] /, "", t); sub(/[[:space:]].*/, "", t); out = out " " t
+    }
+    END { if (seen) print (out == "" ? "-" : substr(out, 2)) }
+  ' "$1"
+}
+
+LINK_TOOLS="$(parse_ai_tools "$GLOBAL_SETUP")"
+[ -n "$LINK_TOOLS" ] || die "전역 설정 파일에 'AI 툴 선택' 구역이 없음: $GLOBAL_SETUP"
+for t in $LINK_TOOLS; do
+  case "$t" in
+    Claude|Codex|Cline|Gemini|Antigravity|Cursor) ;;
+    -) die "AI 툴 선택에서 툴을 하나 이상 체크해야 함" ;;
+    *) die "Unknown AI tool in setup file: $t" ;;
+  esac
+done
+
+# Each file contributes only its own scopes: global file 전역/설치, project file 지역.
+# (Functions, not $( ... case ... ): bash 3.2 misparses case patterns inside $( ).)
+global_entries() {
+  local repo scope
+  parse_setup "$GLOBAL_SETUP" | while IFS='|' read -r repo scope; do
+    case "$scope" in
+      local) warn "$repo: 전역 설정 파일의 '지역' 체크는 무시함 (지역은 프로젝트 파일에 기록)" ;;
+      *)     printf '%s|%s\n' "$repo" "$scope" ;;
+    esac
+  done
+}
+project_entries() {
+  local repo scope
+  [ -f "$PROJECT_SETUP" ] || return 0
+  [ -z "$(parse_ai_tools "$PROJECT_SETUP" | tr -d -- '-')" ] \
+    || warn "프로젝트 설정 파일의 AI 툴 체크는 무시함 (전역 설정 파일 기준)"
+  parse_setup "$PROJECT_SETUP" | while IFS='|' read -r repo scope; do
+    case "$scope" in
+      local|conflict) printf '%s|%s\n' "$repo" "$scope" ;;
+      global|tool)    warn "$repo: 프로젝트 설정 파일의 '$scope' 체크는 무시함 (전역 설정 파일에 기록)" ;;
+    esac
+  done
+}
+entries="$(global_entries; project_entries)"
+entries="$(printf '%s\n' "$entries" | grep -v '^$' || true)"
+
+log "Global setup: $GLOBAL_SETUP"
+log "Project: $PROJECT_DIR (setup: $([ -f "$PROJECT_SETUP" ] && echo "$PROJECT_SETUP" || echo none))"
+log "dry-run=$DRY_RUN link-only=$LINK_ONLY update-clones=$UPDATE_CLONES store=$STORE_DIR"
+log "Link tools: $LINK_TOOLS"
+[ -n "$entries" ] || die "Nothing selected."
+# Before stale_links: a conflicted repo would otherwise count as unselected.
+conflicted="$(printf '%s\n' "$entries" | awk -F'|' '$2 == "conflict" {print $1}')"
+[ -z "$conflicted" ] || die "$(printf '%s ' $conflicted): 미설치와 다른 옵션이 함께 체크됨"
+
+# Pruned before linking, so a conflict winner can take the freed name this run.
+# openskill-install's own skill comes from bootstrap.sh, not from a selection.
+stale_links "$(printf '%s\n' "$entries" | awk -F'|' '$2 == "global" || $2 == "tool" {print "global|" $1} $2 == "local" {print "local|" $1}'
+               echo "global|openskill-install")"
+
+installed_bases=()
+SOURCES_FILE="$(mktemp)"
+trap 'rm -f "$SOURCES_FILE"' EXIT
+
+expected="$(printf '%s\n' "$entries" | wc -l | tr -d ' ')"
+processed=0
+while IFS='|' read -r repo scope; do
+  processed=$((processed + 1))
+  case "$scope" in
+    unset)       warn "$repo: 체크된 옵션이 없어 미설치로 처리함"; continue ;;
+    conflict)    die "$repo: 미설치와 다른 옵션이 함께 체크됨" ;;
+    global|tool) base="$HOME" ;;
+    local)       base="$PROJECT_DIR" ;;
+  esac
+  log "== $repo ($scope: $base)"
+  : > "$SOURCES_FILE"
+  # </dev/null: installers (npx, claude) must not consume the entry list on stdin.
+  install_repo "$repo" "$scope" "$base" < /dev/null
+  if [ "$DRY_RUN" = 1 ] || [ "$scope" = "tool" ]; then continue; fi
+  link_sources "$scope" "$base"
+  installed_bases+=("$scope|$base")
+done <<< "$entries"
+
+# Guards against an installer silently eating the loop input.
+[ "$processed" -eq "$expected" ] || die "processed $processed of $expected entries; the run stopped early"
+log "Processed $processed/$expected entries."
+
+if [ "$DRY_RUN" = 1 ]; then log "Dry run complete."; exit 0; fi
+verify_links
