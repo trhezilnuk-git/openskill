@@ -532,4 +532,64 @@ SECONDS=0; start_server cH3 --port 0
 [[ "$(cat "$T/cH3.err")" == *"일반 파일이 아님"* ]] || fail "crash H: record line: $(cat "$T/cH3.err")"
 stop_server; rm -f "$REC"
 
-echo "PASS web_install AC1-AC6 AC9-AC17 AC-P1 AC-P2 AC-P4 AC-L2 M1 M2 M3 N1 L2 S6 crash-restore"
+# ---- S: the global setup file is a symlink into a settings folder ---------------------------------------------------------------------
+SDIR="$T/settings"
+sym_reset() {
+  rm -rf "$SDIR"; mkdir -p "$SDIR"; rm -f "$G" "$G.bak" "$PF" "$PF.bak" "$T"/os/pending-plan-*.json
+  env "${ENVA[@]}" $PY "$SEL" apply "$T/a.json" --project "$T/projx9q" >/dev/null || fail "sym_reset apply"
+  mv "$G" "$SDIR/setup.md"; ln -s "$SDIR/setup.md" "$G"; chmod 640 "$SDIR/setup.md"
+  rm -f "$G.bak" "$PF" "$PF.bak"; cp "$SDIR/setup.md" "$T/s0"; ls -A "$SDIR" > "$T/sdir0"
+}
+sym_ok() { [ -L "$G" ] && [ "$(readlink "$G")" = "$SDIR/setup.md" ] && [ "$(mode_of "$SDIR/setup.md")" = 640 ] && [ "$(ls -A "$SDIR")" = "$(cat "$T/sdir0")" ] || fail "S $1: link, mode or target folder changed"; }
+no_target_path() { ! grep -qF "$SDIR" "$T/body" || fail "S $1: the response names the target path: $(cut -c1-200 "$T/body")"; }
+# S1/S2: preview -> cancel, preview -> install
+sym_reset; start_server sS1 --port 0
+req GET /api/state; [ "$CODE" = 200 ] || fail "S state: $CODE $(cat "$T/body")"; no_target_path state
+req POST /api/plan "$(cat "$T/c1.json")"; [ "$CODE" = 200 ] || fail "S plan: $CODE $(cut -c1-300 "$T/body")"; no_target_path plan
+! cmp -s "$SDIR/setup.md" "$T/s0" || fail "S: the preview did not reach the target file"
+sym_ok preview; cmp -s "$G.bak" "$T/s0" && [ ! -L "$G.bak" ] || fail "S: .bak is not the original beside the link"
+req POST /api/cancel "{\"plan\": \"$(J 'd["plan"]')\"}"; [ "$CODE" = 200 ] || fail "S cancel: $CODE"; no_target_path cancel
+cmp -s "$SDIR/setup.md" "$T/s0" || fail "S: cancel did not restore the target"; sym_ok cancel
+req POST /api/plan "$(cat "$T/c1.json")"; PL="$(J 'd["plan"]')"
+req POST /api/install "{\"plan\": \"$PL\"}"; [ "$CODE" = 202 ] || fail "S install: $CODE"
+JOB="$(J 'd["job"]')"; wait_job "$JOB"; no_target_path job
+[ "$(J 'd["exit"]')" = 0 ] && [[ "$(J 'd["state"]')" == succeeded || "$(J 'd["state"]')" == needs_check ]] || fail "S install result: $(cut -c1-300 "$T/body")"
+RUNS="$T/repo/$(J 'd["run"]')"
+grep -q ponytail "$SDIR/setup.md" || fail "S: the install did not keep the previewed target"
+cmp -s "$RUNS/manifest-setup.global.md" "$SDIR/setup.md" || fail "S: run folder copy of the global file"
+sym_ok install; stop_server
+# S3: kill -9 during a preview, restart
+sym_reset; crash_plan cS3 "$(cat "$T/c1.json")"
+! cmp -s "$SDIR/setup.md" "$T/s0" || fail "S crash: nothing was left on disk"; sym_ok crash
+start_server cS4 --port 0
+[[ "$(cat "$T/cS4.err")" == *"되돌렸다"* ]] || fail "S crash: no restore line: $(cat "$T/cS4.err")"
+cmp -s "$SDIR/setup.md" "$T/s0" && [ -z "$(ls "$T"/os/pending-plan-*.json 2>/dev/null)" ] || fail "S crash: not restored"; sym_ok restore
+kill_orphans; stop_server
+# S4: only a regular file of ours behind the link is accepted; nothing changes otherwise
+sym_reset; start_server sS5 --port 0
+reject() {
+  local before_ls; before_ls="$(ls -A "$SDIR" "$T/os" | grep -v '^open-' | sort)"
+  req GET /api/state; [ "$CODE" = 400 ] && [ "$(J 'd["error"]')" = bad_setup_file ] || fail "S $1 state: $CODE $(cut -c1-200 "$T/body")"; no_target_path "$1 state"
+  req POST /api/plan "$(cat "$T/c1.json")"; [ "$CODE" = 400 ] && [ "$(J 'd["error"]')" = bad_setup_file ] || fail "S $1 plan: $CODE $(cut -c1-200 "$T/body")"; no_target_path "$1 plan"
+  [ "$before_ls" = "$(ls -A "$SDIR" "$T/os" | grep -v '^open-' | sort)" ] || fail "S $1: files appeared"
+  [ -z "$(ls "$T"/os/pending-plan-*.json 2>/dev/null)" ] || fail "S $1: record written"
+}
+cp "$SDIR/setup.md" "$T/keep.md"
+rm -f "$G"; ln -s "$SDIR/gone" "$G"; reject "missing target"
+rm -f "$G"; mkdir "$SDIR/adir"; ln -s "$SDIR/adir" "$G"; reject "folder target"
+rm -f "$G"; mkfifo "$SDIR/afifo"; ln -s "$SDIR/afifo" "$G"; reject "fifo target"
+if [ "$(stat -f %u /etc/hosts 2>/dev/null || stat -c %u /etc/hosts)" != "$(id -u)" ]; then
+  hs="$(shasum /etc/hosts)"; rm -f "$G"; ln -s /etc/hosts "$G"; reject "another user's file"; [ "$hs" = "$(shasum /etc/hosts)" ] || fail "S: /etc/hosts changed"
+fi
+rm -f "$G"; ln -s "$SDIR/setup.md" "$G"; echo victim > "$T/bakvictim"; ln -s "$T/bakvictim" "$G.bak"; reject ".bak symlink"; rm -f "$G.bak"
+[ "$(cat "$T/bakvictim")" = victim ] && cmp -s "$SDIR/setup.md" "$T/keep.md" || fail "S: a rejected request changed a file"
+echo pvictim > "$T/pvictim"; ln -s "$T/pvictim" "$PF"; reject "project file symlink"; rm -f "$PF"
+[ "$(cat "$T/pvictim")" = pvictim ] || fail "S: project symlink target changed"
+# a chain of links ends at the same regular file
+ln -s "$SDIR/setup.md" "$SDIR/hop"; rm -f "$G"; ln -s "$SDIR/hop" "$G"
+req POST /api/plan "$(cat "$T/c1.json")"; [ "$CODE" = 200 ] || fail "S chain plan: $CODE $(cut -c1-200 "$T/body")"
+req POST /api/cancel "{\"plan\": \"$(J 'd["plan"]')\"}"; [ "$CODE" = 200 ] || fail "S chain cancel"
+[ -L "$SDIR/hop" ] && [ -L "$G" ] && cmp -s "$SDIR/setup.md" "$T/keep.md" || fail "S chain: links or target changed"
+stop_server
+
+echo "PASS web_install AC1-AC6 AC9-AC17 AC-P1 AC-P2 AC-P4 AC-L2 M1 M2 M3 N1 L2 S6 crash-restore global-symlink"

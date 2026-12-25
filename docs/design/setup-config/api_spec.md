@@ -145,10 +145,10 @@ python3 <저장소>/scripts/selection.py verdict <log>
 
 - 체크 줄은 괄호 안만 바꾸고 라벨 뒤 글자는 그대로 둔다. 줄바꿈은 `\n`, 끝 줄바꿈은 샘플과 같다. 같은 입력이면 같은 바이트를 쓴다(AC-P1). `unset`은 생기지 않는다.
 - 결과는 `diff <저장소>/manifest-setup.md <파일>`에 체크 줄만 나온다.
-- 쓰기 전 검사(두 파일을 모두 쓰기 전에 한 번): 두 설정 파일과 두 `<파일>.bak` 가운데 있는 것은 모두 `os.lstat`으로 보고, symlink이거나 일반 파일이 아니면(폴더, FIFO 등) 아무것도 쓰지 않고 `ERROR: 설정 파일이 일반 파일이 아님: <파일 이름>`으로 멈춘다. symlink를 따라가 다른 파일(예: 셸 시작 파일)을 덮어쓰지 않게 하기 위해서다.
-- 쓰는 순서(파일마다): 있던 파일이면 `os.open(…, O_RDONLY | O_NOFOLLOW)`로 읽은 바이트를 같은 폴더의 임시 파일(`tempfile.mkstemp`)에 쓰고 `os.replace`로 `<파일>.bak`을 만든다(덮어씀) → 같은 폴더의 임시 파일에 새 내용 → `os.replace`로 `<파일>`. `.bak`에 직접 `open(…, "w")`하지 않는다. 전역 파일의 폴더(`OPENSKILL_HOME`)가 없으면 만든다. 검사와 쓰기 사이에 누가 symlink를 만들어도 `os.replace`는 링크를 따라가지 않고 그 이름을 바꾼다.
+- 쓰기 전 검사(두 파일을 모두 쓰기 전에 한 번): 두 설정 파일과 두 `<파일>.bak` 가운데 있는 것은 모두 `os.lstat`으로 보고, symlink이거나 일반 파일이 아니면(폴더, FIFO 등) 아무것도 쓰지 않고 `ERROR: 설정 파일이 일반 파일이 아님: <파일 이름>`으로 멈춘다. symlink를 따라가 다른 파일(예: 셸 시작 파일)을 덮어쓰지 않게 하기 위해서다. **예외는 하나다**: 전역 설정 파일(`$OPENSKILL_HOME/manifest-setup.local.md`)만 symlink일 수 있다(설정을 다른 설정 저장소에 두는 사용자용). 링크 끝(체인을 끝까지 따라간 `os.path.realpath`)이 현재 사용자 소유의 일반 파일이어야 하고, 없거나 폴더·FIFO이거나 다른 사용자 소유이면 위와 같이 거부한다. 이 규칙은 `selection.setup_file(path)` 한 곳에 있고 모든 읽기·해시·쓰기가 거친다. 지역 설정 파일, 두 `.bak`, 서버의 기록 파일과 잠금은 그대로 symlink를 거부한다.
+- 쓰는 순서(파일마다): 있던 파일이면 `os.open(…, O_RDONLY | O_NOFOLLOW)`로 읽은 바이트를 같은 폴더의 임시 파일(`tempfile.mkstemp`)에 쓰고 `os.replace`로 `<파일>.bak`을 만든다(덮어씀) → 같은 폴더의 임시 파일에 새 내용 → `os.replace`로 `<파일>`. `.bak`에 직접 `open(…, "w")`하지 않는다. 전역 파일이 symlink이면 링크는 그대로 두고 링크 끝 파일만 바꾼다(`replace_setup`): 끝 파일의 폴더에 임시 파일을 만들어 `os.replace`하고 끝 파일의 기존 권한을 유지하며, 바꾸기 직전에 링크가 아직 같은 끝 파일로 가는지 다시 보고 아니면 쓰지 않는다. `.bak`은 링크가 아니라 `OPENSKILL_HOME` 쪽에 만든다(끝 파일의 폴더에 새로 남는 것은 없다). 전역 파일의 폴더(`OPENSKILL_HOME`)가 없으면 만든다. 검사와 쓰기 사이에 누가 symlink를 만들어도 `os.replace`는 링크를 따라가지 않고 그 이름을 바꾼다.
 - 지역 파일: `지역` 선택이 하나도 없고 파일도 없으면 만들지 않는다(`skip`). 파일이 있으면 늘 다시 쓴다(지난 `지역` 체크를 지워 `STALE`로 보이게 한다).
-- `write_setup`은 쓸 내용을 `setup_targets`로 정하고, 쓰기 전 바이트를 파일마다 돌려준다(없던 파일은 `None`). 웹 경로가 되돌리기에 쓴다([F09 api_spec](../web-install/api_spec.md) 5.4절). 되돌리기도 같은 규칙(검사, `O_NOFOLLOW` 읽기, 임시 파일 + `os.replace`)을 쓴다.
+- `write_setup`은 쓸 내용을 `setup_targets`로 정하고, 쓰기 전 바이트를 파일마다 돌려준다(없던 파일은 `None`). 웹 경로가 되돌리기에 쓴다([F09 api_spec](../web-install/api_spec.md) 5.4절). 되돌리기도 같은 규칙(`setup_file` 검사, `O_NOFOLLOW` 읽기, 임시 파일 + `os.replace`)을 쓴다.
 
 **`verdict`가 뽑는 줄**: 멈춤 조건([AGENTS.md](../../../AGENTS.md) "설치 요청 처리 절차"의 공통 규칙)과 6단계에서 모으는 줄을 코드 문구로 옮긴 것이다. 문구 원본은 [F06 api_spec](../link-management/api_spec.md) 6절이다.
 
@@ -196,7 +196,7 @@ Python 표준 라이브러리만 쓴다. `build-picker.py`([F03](../picker/api_s
 | `installed_tools()` | → 툴 이름 집합 | [AGENTS.md](../../../AGENTS.md) "설치 요청 처리 절차" 1단계 표의 CLI·앱 확인을 한다(`shutil.which`, 경로를 하나씩 검사). `check`는 쓰지 않고 웹 경로만 쓴다 |
 | `check(data, tools=None)` | JSON 객체 → `(tools, choices)` | 2.1절 검증. 실패면 `SelectionError(문구 목록)` |
 | `setup_text(sample, choices, tools, which)` | → 문자열 | 4.4절 표. `which`는 `global` 또는 `project` |
-| `check_regular(paths)`, `replace_with(path, data, mode=0o644)`, `read_nofollow(path)` | | 쓰기 전 검사, 임시 파일 + `os.replace`(`mode`는 새 파일의 권한. 설정 파일은 기본 0644, 서버의 기록 파일은 0600), `O_NOFOLLOW` 읽기. 서버의 되돌리기와 기록 파일도 부른다([F09 api_spec](../web-install/api_spec.md) 5.4·5.9절) |
+| `check_regular(paths)`, `setup_file(path)`, `replace_with(path, data, mode=0o644, verify=None)`, `replace_setup(path, data)`, `read_nofollow(path)`, `read_setup_file(path)` | | 쓰기 전 검사(`setup_file`은 전역 설정 파일의 symlink만 끝 파일로 풀어 준다), 임시 파일 + `os.replace`(`mode`는 새 파일의 권한. 설정 파일은 기본 0644, 서버의 기록 파일은 0600. `verify`가 거짓이면 쓰지 않고 `NotRegular`), `O_NOFOLLOW` 읽기. 서버의 되돌리기와 기록 파일도 부른다([F09 api_spec](../web-install/api_spec.md) 5.4·5.9절) |
 | `setup_targets(choices, tools, project)` | → `[(경로, 텍스트)]` | `write_setup`이 쓸 파일과 내용. 지역 파일은 `지역` 선택이 없고 파일도 없으면 빠진다. `write_setup`과 서버(미리보기가 쓸 해시 계산)가 같은 텍스트를 쓰도록 한 곳에 둔다 |
 | `write_setup(choices, tools, project)` | → `{경로: 쓰기 전 바이트 또는 None}` | 4.4절 쓰기 전 검사와 쓰는 순서. 검사에 걸리면 `NotRegular(파일 이름)`. 잠금을 잡지 않는다(부르는 쪽이 잡는다) |
 | `plugin_repos()` | → 저장소 이름 집합 | `lib/repos.sh`의 `plugin_repo <repo> …` 호출 줄([F05 api_spec](../repo-install/api_spec.md) 4.5절 형식)에서 `<repo>`(= `install_repo`의 분기 이름 = 항목 이름)를 모으고, `plannotator@plannotator` 문자열이 있으면 `plannotator`를 더한다. `$`로 시작하는 인자는 건너뛴다. 웹 미리보기의 "훅 포함 플러그인" 표시에만 쓴다([F09](../web-install/api_spec.md) 4.5절) |

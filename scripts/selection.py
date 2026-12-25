@@ -298,13 +298,39 @@ def check_regular(paths):
             raise NotRegular(Path(p).name)
 
 
-def replace_with(path, data, mode=0o644):
-    """Write data to a temp file in the same folder, then os.replace it over path."""
+def setup_file(path):
+    """The file behind a setup path, for every read, hash and write of it. Only the GLOBAL setup file
+    may be a symlink, and only when the end of the chain is a regular file of this user; then the
+    resolved target is returned. A missing path comes back as is. Anything else that is not a regular
+    file raises NotRegular with the visible name (never the target path)."""
+    try:
+        mode = os.lstat(path).st_mode
+    except FileNotFoundError:
+        return str(path)
+    if stat.S_ISLNK(mode) and Path(path) == home() / SETUP_NAME:
+        real = os.path.realpath(path)
+        try:
+            st = os.stat(real)
+        except OSError:
+            raise NotRegular(Path(path).name)
+        if not stat.S_ISREG(st.st_mode) or st.st_uid != os.getuid():
+            raise NotRegular(Path(path).name)
+        return real
+    if not stat.S_ISREG(mode):
+        raise NotRegular(Path(path).name)
+    return str(path)
+
+
+def replace_with(path, data, mode=0o644, verify=None):
+    """Write data to a temp file in the same folder, then os.replace it over path.
+    verify() runs just before the swap; if it is false nothing is written (NotRegular)."""
     fd, tmp = tempfile.mkstemp(dir=os.path.dirname(path), prefix=".sel-")
     try:
         with os.fdopen(fd, "wb") as f:
             f.write(data)
         os.chmod(tmp, mode)
+        if verify is not None and not verify():
+            raise NotRegular(Path(path).name)
         os.replace(tmp, path)
     except BaseException:
         if os.path.lexists(tmp):
@@ -319,6 +345,19 @@ def read_nofollow(path):
         return None
     with os.fdopen(fd, "rb") as f:
         return f.read()
+
+
+def read_setup_file(path):
+    """Bytes of a setup file (through the global symlink if any), or None if absent."""
+    return read_nofollow(setup_file(path))
+
+
+def replace_setup(path, data):
+    """Replace the content of a setup file. A global symlink stays; its target is replaced in the
+    target's own folder with the target's permissions, and only if the link still leads there."""
+    target = setup_file(path)
+    mode = stat.S_IMODE(os.stat(target).st_mode) if os.path.exists(target) else 0o644
+    replace_with(target, data, mode, verify=lambda: setup_file(path) == target)
 
 
 def setup_targets(choices, tools, project):
@@ -341,22 +380,23 @@ def write_setup(choices, tools, project):
     """
     gpath = str(home() / SETUP_NAME)
     ppath = str(Path(project) / SETUP_NAME)
-    check_regular([gpath, gpath + ".bak", ppath, ppath + ".bak"])
+    check_regular([gpath + ".bak", ppath, ppath + ".bak"])
+    setup_file(gpath)
     targets = setup_targets(choices, tools, project)
     os.makedirs(os.path.dirname(gpath), exist_ok=True)
     before = {}
     for path, text in targets:
-        old = read_nofollow(path)
+        old = read_setup_file(path)
         if old is not None:
             replace_with(path + ".bak", old)
-        replace_with(path, text.encode("utf-8"))
+        replace_setup(path, text.encode("utf-8"))
         before[path] = old
     return before
 
 
 def digest(path):
-    """sha256 hex of a regular file, or "absent". A symlink raises OSError (O_NOFOLLOW)."""
-    data = read_nofollow(path)
+    """sha256 hex of a setup file, or "absent". NotRegular unless setup_file accepts it."""
+    data = read_setup_file(path)
     return "absent" if data is None else hashlib.sha256(data).hexdigest()
 
 

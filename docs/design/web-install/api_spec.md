@@ -92,7 +92,7 @@
 | 400 | `bad_selection` | `selection.check`가 거부함. `message`는 그 `ERROR:` 줄들을 줄바꿈으로 이은 것 |
 | 400 | `tool_not_installed` | 설치되지 않은 AI 툴을 고름(`selection.installed_tools`에 없음) |
 | 400 | `terminal_only` | `gstack`·`spec-kit`·`graphify` 중 하나가 `미설치`가 아님. `message`: `<이름>: 웹에서는 설치하지 않는다. 내려받기로 터미널 경로를 쓴다` |
-| 400 | `bad_setup_file` | 두 설정 파일이나 `.bak` 중 하나가 symlink이거나 일반 파일이 아님([F04](../setup-config/api_spec.md) 4.4절). 아무것도 쓰지 않는다 |
+| 400 | `bad_setup_file` | 두 설정 파일이나 `.bak` 중 하나가 symlink이거나 일반 파일이 아님. 전역 설정 파일만 예외로, 링크 끝이 현재 사용자 소유의 일반 파일이면 받는다([F04](../setup-config/api_spec.md) 4.4절). 아무것도 쓰지 않는다. 메시지에는 보이는 이름만 넣고 링크 끝 경로는 넣지 않는다 |
 | 400 | `no_plan` | plan id가 지금 미리보기가 아님(없음, 이미 씀, 취소됨, 만료됨, 성공하지 않은 미리보기) |
 | 403 | `forbidden` | Host·Origin·토큰 검사 실패 |
 | 404 | `not_found` | 없는 경로, 지금 작업이 아닌 job id |
@@ -337,8 +337,8 @@
 
 ### 5.4 설정 파일 백업·쓰기·되돌리기
 
-- 쓰기: `selection.write_setup(choices, tools, project)`([F04](../setup-config/api_spec.md) 4.4절). 두 설정 파일과 두 `.bak`이 symlink이거나 일반 파일이 아니면 아무것도 쓰지 않고 400 `bad_setup_file`(M2). 있던 파일은 `<파일>.bak`으로 복사한 뒤 임시 파일 + `os.replace`로 바꾼다. `.bak`도 같은 방식으로 쓴다. 돌려받은 `before`(쓰기 전 바이트)를 `PLAN`에 둔다.
-- 되돌리기(`restore_plan`, 보통 `settle_plan`을 거친다): 취소, 만료, dry-run 실패, 새 미리보기, 서버 종료 때 한다. 파일마다 지금 sha256이 `PLAN.written`과 같을 때만 `before`로 되돌린다(없던 파일은 지운다). 이미 `before`와 같으면(쓰기 전에 죽음) 할 일이 없고, 그 밖의 값이면 건드리지 않는다. 쓰기와 같은 규칙을 쓴다: `os.lstat`으로 일반 파일인지 보고(symlink이면 건드리지 않고 알림), 해시는 `O_NOFOLLOW`로 열어 읽고, 같은 폴더의 임시 파일(`tempfile.mkstemp`) + `os.replace`로 바꾼다([F04](../setup-config/api_spec.md) 4.4절). 다르면 그 파일은 건드리지 않고 `restored: false`와 `미리보기 뒤에 바뀐 설정 파일은 되돌리지 않음: <파일 이름>`을 낸다. `.bak`은 지우지 않는다(AC3).
+- 쓰기: `selection.write_setup(choices, tools, project)`([F04](../setup-config/api_spec.md) 4.4절). 두 설정 파일과 두 `.bak`이 symlink이거나 일반 파일이 아니면 아무것도 쓰지 않고 400 `bad_setup_file`(M2). 전역 설정 파일이 symlink이면(링크 끝이 내 소유의 일반 파일일 때만) 링크는 두고 링크 끝 파일의 내용만 바꾼다. `.bak`은 `OPENSKILL_HOME` 쪽에 둔다. 있던 파일은 `<파일>.bak`으로 복사한 뒤 임시 파일 + `os.replace`로 바꾼다. `.bak`도 같은 방식으로 쓴다. 돌려받은 `before`(쓰기 전 바이트)를 `PLAN`에 둔다.
+- 되돌리기(`restore_plan`, 보통 `settle_plan`을 거친다): 취소, 만료, dry-run 실패, 새 미리보기, 서버 종료 때 한다. 파일마다 지금 sha256이 `PLAN.written`과 같을 때만 `before`로 되돌린다(없던 파일은 지운다). 이미 `before`와 같으면(쓰기 전에 죽음) 할 일이 없고, 그 밖의 값이면 건드리지 않는다. 쓰기와 같은 규칙(`selection.setup_file`)을 쓴다: `os.lstat`으로 일반 파일인지 보고(전역 파일의 symlink는 링크 끝을 보고, 그 밖의 symlink이면 건드리지 않고 알림), 해시는 같은 끝 파일을 `O_NOFOLLOW`로 열어 읽고, 링크는 그대로 두고 끝 파일만 같은 폴더의 임시 파일(`tempfile.mkstemp`) + `os.replace`로 바꾼다([F04](../setup-config/api_spec.md) 4.4절). 다르면 그 파일은 건드리지 않고 `restored: false`와 `미리보기 뒤에 바뀐 설정 파일은 되돌리지 않음: <파일 이름>`을 낸다. `.bak`은 지우지 않는다(AC3).
 - 설치: `/api/install` 때 지금 해시가 `PLAN.written`과 다르면 409 `setup_changed`(S8, AC6).
 - 바뀐 내용은 `<파일>.bak`과 실행 폴더의 사본으로 다시 볼 수 있다.
 
@@ -363,7 +363,7 @@
 | S2 | 2.2절 2번: 모든 요청의 `Host` 검사. 정적 파일 제공 삭제(2.4절) | 없음 |
 | S3 | 2.2절 3번: `Origin`이 있으면 같은 출처만, `null` 거부 | `Origin`을 보내지 않는 오래된 브라우저의 폼 POST는 S4 토큰이 막는다 |
 | S4 | 2.2절 6번: `GET /` 밖의 모든 요청에 `X-Token`(없거나 ASCII가 아니면 403). 토큰은 0600 열기 파일 안 주소의 fragment에만 있고 stdout·명령 인자(`ps`)·화면 HTML·응답 본문·URL의 path·query·로그에 없다(2.1절, N1). 그래서 다른 OS 사용자가 `GET /`를 받거나 `ps`를 봐도 토큰을 얻지 못한다. `OPTIONS` 등 405(2.2절 4번) | 같은 사용자의 프로세스는 열기 파일을 읽어 토큰을 얻는다(위협 모델 밖). fragment가 든 주소는 브라우저 기록·동기화에 남을 수 있다(서버가 끝나면 쓸모없음). SIGKILL로 남은 열기 파일은 다른 포트로 띄우면 지워지지 않는다(0600, 토큰은 이미 끝남). 서버가 끝난 뒤 다른 OS 사용자가 같은 포트를 잡으면 남은 탭·열기 파일이 그 페이지를 연다. 넘어가는 것은 끝난 토큰뿐이다 |
-| S5 | 2.2절 7·8번, `selection.check` 허용 목록, `installed_tools`, `TERMINAL_ONLY`. 경로·옵션·프로젝트는 요청으로 받지 않는다(2.1절). 설정 파일·`.bak`이 symlink이면 쓰지 않는다(5.4절, M2) | 없음 |
+| S5 | 2.2절 7·8번, `selection.check` 허용 목록, `installed_tools`, `TERMINAL_ONLY`. 경로·옵션·프로젝트는 요청으로 받지 않는다(2.1절). 설정 파일·`.bak`이 symlink이면 쓰지 않는다(전역 설정 파일은 링크 끝이 내 소유의 일반 파일일 때만 예외. 5.4절, M2) | 없음 |
 | S6 | 5.5절: 신호 처리, 새 세션, `killpg`, 데몬이 아닌 작업 스레드, 잠금 정리 | TERM으로 끊긴 `git clone`이 `works/<repo>`에 덜 받은 폴더를 남기면 다음 실행의 `ensure_clone`이 그대로 쓴다([F05](../repo-install/api_spec.md)). 서버가 SIGKILL로 죽으면 판정·snapshot이 남지 않는다 |
 | S7 | 5.3절: L1~L5 | 아래 L 행 |
 | S8 | 5.4절: 설치 직전 해시 비교, 설치 뒤 다시 비교해 `needs_check` | 해시 비교와 `install.sh`의 잠금 사이 수 밀리초 동안 바뀐 것은 설치된다. 설치 뒤 비교가 `needs_check`로 알린다. 미리보기 상태(최대 15분)에 터미널에서 `install.sh`를 실행하면 아직 승인하지 않은 미리보기 선택이 설치된다(보안 검토 L1). 받아들이는 이유: 같은 사용자가 직접 한 행동이고, 막으려고 서버가 15분 동안 잠금을 쥐면 그동안 터미널 설치가 모두 막힌다 |
@@ -507,7 +507,7 @@ grep -n 'serve-picker' AGENTS.md README.md | head -3
 | N1 시작 줄과 stdout·stderr 전체에 `#t=`·토큰이 없음, 서버 실행 중 `ps -axo args`에 `#t=`가 없음(시험이 `open` 대신 열기 파일을 읽어도 서버 자신의 인자를 확인) | 자동 | 같음 |
 | N1 열기 파일 권한이 0600(`stat -f %Lp`, Linux `stat -c %a`), 미리 둔 symlink `open-<port>.html`을 따라가지 않고 링크 대상 파일이 그대로, 같은 포트의 옛 파일을 덮어씀 | 자동 | 같음 |
 | N1 SIGTERM·SIGINT로 끝난 뒤 열기 파일이 없음 | 자동 | 같음 |
-| M2 `.bak` 또는 설정 파일이 symlink이면 `apply` 종료 1·서버 400 `bad_setup_file`, 대상 파일이 안 바뀜 | 자동 | `tests/selection_test.sh`, `tests/web_install_test.sh` |
+| M2 `.bak` 또는 설정 파일이 symlink이면 `apply` 종료 1·서버 400 `bad_setup_file`, 대상 파일이 안 바뀜. 예외: 전역 설정 파일이 내 소유의 일반 파일로 가는 symlink이면 링크·끝 파일 권한을 두고 내용만 바뀌고(미리보기→취소·설치, `kill -9` 뒤 복구, 링크 끝 폴더에 남는 파일 없음), 링크 끝이 없거나 폴더·FIFO·남의 파일이면 거부 | 자동 | `tests/selection_test.sh`, `tests/web_install_test.sh` |
 | M3 가짜 clone의 폴더 이름 `<b>x</b>`가 로그·판정 줄에 나와도 화면 DOM에 `b` 요소가 생기지 않음, CSP 위반 0건 | 수동(`click.mjs`로 미리보기·설치 뒤 문서 전체 `document.querySelectorAll("b").length` = 0, `securitypolicyviolation` 이벤트 0건) | |
 | M3 `GET /` 응답에 CSP 헤더와 `<script nonce=…>`의 값이 같음, 요청마다 다름 | 자동 | `tests/web_install_test.sh` |
 | L2 `X-Token: 한글`(비ASCII)·빈 값 → 403(500 아님) | 자동 | 같음 |
