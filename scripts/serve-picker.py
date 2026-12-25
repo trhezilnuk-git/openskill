@@ -175,7 +175,8 @@ def current_map(gtext, ptext):
 def read_setup():
     g, p = setup_paths()
     try:
-        sel.check_regular([g, g + ".bak", p, p + ".bak"])
+        sel.check_regular([g + ".bak", p, p + ".bak"])
+        sel.setup_file(g)
     except sel.NotRegular as e:
         raise Reply(400, "bad_setup_file", f"설정 파일이 symlink이거나 일반 파일이 아님: {e.name}")
     return sel.read(g), sel.read(p)
@@ -218,14 +219,13 @@ def restore_plan(plan):
     restored, skipped = [], []
     for path, old in plan["before"].items():
         try:
-            sel.check_regular([path])
             now = sel.digest(path)
             if now == plan["written"][path]:
                 if old is None:
                     if os.path.lexists(path):
                         os.unlink(path)
                 else:
-                    sel.replace_with(path, old)
+                    sel.replace_setup(path, old)
                 restored.append(Path(path).name)
             elif now != sha_of(old):
                 skipped.append(Path(path).name)
@@ -370,7 +370,7 @@ def plan_locked(tools, choices):
         before_tools = sel.tools_of(gtext)
         paths = setup_paths()
         texts = dict(sel.setup_targets(choices, tools, S.project))
-        plan = {"id": secrets.token_hex(8), "before": {p: sel.read_nofollow(p) for p in paths},
+        plan = {"id": secrets.token_hex(8), "before": {p: sel.read_setup_file(p) for p in paths},
                 "written": {p: sha_of(texts[p].encode("utf-8")) if p in texts else "absent" for p in paths}}
         write_pending(plan)
         try:
@@ -428,7 +428,7 @@ def api_install(body):
             raise Reply(400, "no_plan", "지금 미리보기가 아님")
         try:
             unchanged = {p: sel.digest(p) for p in plan["written"]} == plan["written"]
-        except OSError:
+        except (OSError, sel.NotRegular):
             unchanged = False
         if not unchanged:
             settle_plan(drop_plan(), restore=False)
@@ -472,11 +472,15 @@ def finish_lines(run, written):
         extra.append(line)
     g, p = setup_paths()
     for src, dst in ((g, "manifest-setup.global.md"), (p, "manifest-setup.project.md")):
-        if os.path.isfile(src) and not os.path.islink(src):
-            shutil.copyfile(src, run / dst)
+        try:
+            data = sel.read_setup_file(src)
+        except (OSError, sel.NotRegular):
+            continue
+        if data is not None:
+            (run / dst).write_bytes(data)
     try:
         changed = {path: sel.digest(path) for path in written} != written
-    except OSError:
+    except (OSError, sel.NotRegular):
         changed = True
     if changed:
         extra.append("설정 파일이 설치 중에 바뀜")

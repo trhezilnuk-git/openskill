@@ -206,12 +206,62 @@ guard() { # <label> <name shown> <make-cmd...> : make the bad path, apply must s
     [ ! -f "$f" ] || [ -L "$f" ] || fail "M2 $label: regular file written: $f"
   done
 }
-guard "global symlink" manifest-setup.local.md ln -s "$T/victim" "$T/oh/manifest-setup.local.md"
+guard "global symlink to nothing" manifest-setup.local.md ln -s "$T/nope" "$T/oh/manifest-setup.local.md"
+guard "global symlink to dir" manifest-setup.local.md bash -c 'mkdir "$1/adir"; ln -s "$1/adir" "$2/manifest-setup.local.md"' _ "$T" "$T/oh"
+guard "global symlink to fifo" manifest-setup.local.md bash -c 'mkfifo "$1/afifo"; ln -s "$1/afifo" "$2/manifest-setup.local.md"' _ "$T" "$T/oh"
+if [ "$(stat -f %u /etc/hosts 2>/dev/null || stat -c %u /etc/hosts)" != "$(id -u)" ]; then
+  guard "global symlink to another user's file" manifest-setup.local.md ln -s /etc/hosts "$T/oh/manifest-setup.local.md"
+fi
 guard "global .bak symlink" manifest-setup.local.md.bak ln -s "$T/victim" "$T/oh/manifest-setup.local.md.bak"
 guard "global .bak dir" manifest-setup.local.md.bak mkdir "$T/oh/manifest-setup.local.md.bak"
 guard "global .bak fifo" manifest-setup.local.md.bak mkfifo "$T/oh/manifest-setup.local.md.bak"
 guard "project symlink" manifest-setup.local.md ln -s "$T/victim" "$T/proj4/manifest-setup.local.md"
 guard "project .bak symlink" manifest-setup.local.md.bak ln -s "$T/victim" "$T/proj4/manifest-setup.local.md.bak"
+
+# --- the global setup file may be a symlink to a regular file of ours: written through, link kept ----------
+rm -rf "$T/oh" "$T/proj5" "$T/cfg"; mkdir -p "$T/oh" "$T/proj5" "$T/cfg"
+printf 'seed\n' > "$T/cfg/setup.md"; chmod 640 "$T/cfg/setup.md"
+ln -s "$T/cfg/setup.md" "$T/oh/manifest-setup.local.md"
+run sel apply "$T/pick.json" --project "$T/proj5"
+[ "$rc" = 0 ] || fail "global symlink: apply rc=$rc $out"
+[ -L "$T/oh/manifest-setup.local.md" ] && [ "$(readlink "$T/oh/manifest-setup.local.md")" = "$T/cfg/setup.md" ] || fail "global symlink was replaced"
+grep -q '^# AI 툴' "$T/cfg/setup.md" || fail "global symlink: target not written"
+[ "$(cat "$T/oh/manifest-setup.local.md.bak")" = seed ] && [ ! -L "$T/oh/manifest-setup.local.md.bak" ] || fail "global symlink: .bak is not a plain copy beside the link"
+[ "$(ls -A "$T/cfg")" = setup.md ] || fail "global symlink: stray file in the target folder: $(ls -A "$T/cfg")"
+[ "$(stat -f %Lp "$T/cfg/setup.md" 2>/dev/null || stat -c %a "$T/cfg/setup.md")" = 640 ] || fail "global symlink: target mode changed"
+[[ "$out" != *"$T/cfg"* ]] || fail "global symlink: output names the target: $out"
+run sel apply "$T/pick.json" --project "$T/proj5"; [ "$rc" = 0 ] && [ -L "$T/oh/manifest-setup.local.md" ] || fail "global symlink: second apply rc=$rc $out"
+# chained links resolve to the final file; the rule is one function
+ln -s "$T/cfg/setup.md" "$T/cfg/hop"; rm "$T/oh/manifest-setup.local.md"; ln -s "$T/cfg/hop" "$T/oh/manifest-setup.local.md"
+run sel apply "$T/pick.json" --project "$T/proj5"; [ "$rc" = 0 ] && [ -L "$T/cfg/hop" ] && [ -L "$T/oh/manifest-setup.local.md" ] || fail "global symlink chain: rc=$rc $out"
+# the checked target is the written target: a link that changes before the swap writes nothing
+run $PY - "$SEL" "$T/cfg" <<'PY'
+import importlib.util, os, sys
+spec = importlib.util.spec_from_file_location("selection", sys.argv[1]); m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+target = os.path.join(sys.argv[2], "setup.md"); before = open(target, "rb").read(); names = sorted(os.listdir(sys.argv[2]))
+try:
+    m.replace_with(target, b"changed", verify=lambda: False)
+except m.NotRegular:
+    pass
+else:
+    raise SystemExit("replace_with ignored verify")
+assert open(target, "rb").read() == before and sorted(os.listdir(sys.argv[2])) == names, "left something behind"
+# the rule itself: a link to a regular own file is accepted only as the global setup file of OPENSKILL_HOME
+os.environ["OPENSKILL_HOME"] = os.path.join(sys.argv[2], "h"); os.makedirs(os.environ["OPENSKILL_HOME"], exist_ok=True)
+for where in ("h", "p"):
+    os.makedirs(os.path.join(sys.argv[2], where), exist_ok=True)
+    link = os.path.join(sys.argv[2], where, "manifest-setup.local.md")
+    if not os.path.lexists(link): os.symlink(target, link)
+assert m.setup_file(os.path.join(sys.argv[2], "h", "manifest-setup.local.md")) == os.path.realpath(target)
+try:
+    m.setup_file(os.path.join(sys.argv[2], "p", "manifest-setup.local.md"))
+except m.NotRegular:
+    pass
+else:
+    raise SystemExit("a symlink outside OPENSKILL_HOME was accepted")
+print("ok")
+PY
+[ "$rc" = 0 ] && [ "$out" = ok ] || fail "verify guard: rc=$rc $out"
 
 # --- verdict: stop conditions and warnings from a log (AC4) --------------------------------------------
 cat > "$T/log.txt" <<'LOG'
