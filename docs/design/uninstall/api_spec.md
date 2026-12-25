@@ -25,6 +25,7 @@
 - 종료 코드: `FAILS`가 0이면 0, 아니면 1(`[ "$FAILS" = 0 ]`). 인자 오류는 1.
 - 실행 위치와 상관없이 같은 동작이다. 대상은 `install-links`에 적힌 전역과 모든 프로젝트다.
 - `--keep`은 링크 삭제(단계 1), 폴더 이동(2), 플러그인 해제(3), `--purge-store`(6), `--purge-outside`의 `~/.gstack`(7)에 모두 적용된다.
+- **잠금**: `--dry-run`이 아니면 옵션 해석 바로 뒤, 백업 폴더(`B`)를 만들기 전에 `$OPENSKILL_HOME/lock/`을 잡는다(L1). 잡혀 있으면 `ERROR: 다른 설치가 실행 중 (pid <N>)`을 stderr에 쓰고 종료 1이며, 백업 폴더도 만들지 않는다. `--dry-run`은 잡지 않는다(L5, AC-L5). 형식, 죽은 잠금 정리, 놓는 규칙(`EXIT` trap, `INT`·`TERM`·`HUP`을 `exit`로 바꿈)은 [F06 api_spec](../link-management/api_spec.md) 4.5절과 같다. `uninstall.sh`는 `lib/common.sh`를 불러오지 않으므로 같은 함수를 이 파일 안에 둔다. 지금 `uninstall.sh`에는 trap이 없다.
 
 ## 3. 환경변수와 내부 변수
 
@@ -143,6 +144,8 @@ dry-run에서 4단계는 남은 플러그인을 조회하지 않으므로(`remai
 |------|-----------|------|
 | `ERROR: --keep needs a repo name` (stderr) | 옵션 해석 | 1 |
 | `ERROR: Unknown option: <arg>` (stderr) | 옵션 해석 | 1 |
+| `ERROR: 다른 설치가 실행 중 (pid <N>)` (stderr) | 잠금(2절) | 1 |
+| `WARN: 죽은 잠금을 치움 (pid <N>)` (stderr) | 잠금(2절) | 계속 |
 | `# uninstall <시각> dry-run=<0\|1> keep=[<repo들>] store=<0\|1> uv=<0\|1> outside=<0\|1> setup=<0\|1>` | 시작 | |
 | `backup: <B>` | 시작 | |
 | `WARN: snapshot before failed`, `WARN: snapshot after failed` | 시작, after | 계속 |

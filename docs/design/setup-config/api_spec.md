@@ -4,6 +4,7 @@
 
 - **목적**: 전역·지역 설정 파일을 해석해 AI 툴 목록(`LINK_TOOLS`)과 `저장소|범위` 목록(`entries`)을 만들고, 파일마다 허용하는 범위를 검사한다. 프로젝트 위치(`--project`)도 정한다.
 - **근거 코드**: `install.sh`의 `parse_setup`, `parse_ai_tools`, `global_entries`, `project_entries`, 옵션 `--project`와 그 앞뒤의 변수 설정(`OPENSKILL_HOME`, `GLOBAL_SETUP`, `PROJECT_DIR`, `PROJECT_SETUP`, `LINK_TOOLS`, `entries`)
+- 공통 부품 `scripts/selection.py`. 선택 검증(`check`), 설정 파일 쓰기(`apply`), 멈춤 조건 줄 추출(`verdict`)을 한 곳에 둔다. 터미널 경로(에이전트)와 웹 경로([F09](../web-install/api_spec.md))가 함께 쓴다. 계약은 2.1·4.4·5.1절과 7절의 `selection.py` 행이다.
 - **규칙 원본**: [AGENTS.md](../../../AGENTS.md)의 "설치 원칙" 1번(설정 그대로 설치, 설정 파일, AI 툴, 전역, 지역), "설치 요청 처리 절차" 3~4단계(선택 확인과 설정 파일 생성), "Flow" 1단계. 이 문서는 규칙을 옮기지 않고 코드가 읽는 형식과 실패를 적는다.
 - **목록**: [feature_set.md](../feature_set.md)의 F04 행
 - **흐름**: [dataflow.md](dataflow.md)
@@ -19,7 +20,44 @@
 - `--project`에 값이 없으면 `ERROR: --project needs a directory`, 폴더가 없으면 `ERROR: project directory does not exist: <DIR>`, 둘 다 종료 1.
 - 값은 `cd "$PROJECT_DIR" && pwd`로 절대 경로가 된다. 지역 스킬의 링크 base와 `PROJECT_SETUP`(`<PROJECT_DIR>/manifest-setup.local.md`)이 이 값을 따른다.
 - 옵션 해석 루프 자체(`--dry-run` 등과 `Unknown option`)는 F05가 적는다.
-- 설정 파일은 사람이 직접 쓰지 않고 에이전트가 만든다. 만드는 절차(`cp -n`, `.bak` 백업, 체크 반영, `diff` 확인)는 코드가 아니라 [AGENTS.md](../../../AGENTS.md) "설치 요청 처리 절차" 4단계가 원본이다.
+- 설정 파일은 사람이 직접 쓰지 않고 에이전트가 만든다. 만드는 절차(`cp -n`, `.bak` 백업, 체크 반영, `diff` 확인)는 코드가 아니라 [AGENTS.md](../../../AGENTS.md) "설치 요청 처리 절차" 4단계가 원본이다. 구현 뒤에는 에이전트가 이 절차 대신 `selection.py apply`를 실행한다(2.1절).
+
+### 2.1 `scripts/selection.py`
+
+```text
+python3 <저장소>/scripts/selection.py check   <json> [--tools <툴,툴>]
+python3 <저장소>/scripts/selection.py apply   <json> [--tools <툴,툴>] [--project <폴더>]
+python3 <저장소>/scripts/selection.py verdict <log>
+```
+
+| 명령 | 입력 | 하는 일 | stdout(성공) | 종료 |
+|------|------|---------|--------------|------|
+| `check` | `picker-selection.json` 모양의 파일(4.4절) | 선택을 검증한다. 파일을 쓰지 않는다 | `OK <N> items (스킬 <a>, 도구 <b>), tools=<툴,툴>` | 0 통과, 1 검증 실패(stderr에 `ERROR:` 줄 전부), 2 인자 오류·파일을 열 수 없음 |
+| `apply` | 같음 | `check`와 같은 검증 → 프로젝트 확인 → 잠금(L4) → 두 설정 파일 백업·쓰기(4.4절) → 잠금 해제 | 파일마다 `wrote <파일> (backup: <파일>.bak)`, `wrote <파일> (new)`, `skip <파일> (지역 없음)` 중 하나 | 0 씀, 1 검증 실패·저장소 폴더·잠금 바쁨(아무것도 쓰지 않음), 2 인자 오류·파일을 열 수 없음 |
+| `verdict` | `install.sh`의 stdout·stderr를 합친 로그 파일 | 멈춤 조건 줄을 뽑는다(4.4절) | 줄마다 `stop<TAB><원문 줄>` 또는 `warn<TAB><원문 줄>`(로그 순서) | 0 `stop` 줄 없음, 1 `stop` 줄 있음, 2 인자 오류·파일을 열 수 없음 |
+
+- `--tools`: 쉼표로 이은 툴 이름. 터미널 경로에서 1단계(AI 툴 `유지`/`바꾸기`)로 정한 값을 넘긴다. 툴 결정 순서는 `--tools` → JSON의 `tools` → 전역 설정 파일의 "AI 툴 선택" 체크다. 셋 다 없으면 검증 실패다.
+- `--project`: 지역 설정 파일의 폴더. 기본은 현재 폴더. `apply`에만 있다. `check`는 전역 설정 파일만 본다.
+- 환경변수: `OPENSKILL_HOME`(전역 설정 파일과 잠금 위치, 3절), `HOME`. 샘플은 스크립트의 상위 폴더의 `manifest-setup.md`다.
+- `check`는 설치 여부(툴이 이 컴퓨터에 있는지)를 보지 않는다. 터미널 경로는 사용자가 "확인할 수 없음"인 툴을 확인해 줄 수 있기 때문이다([AGENTS.md](../../../AGENTS.md) "설치 요청 처리 절차" 1단계). 웹 경로는 `installed_tools()`로 따로 거부한다([F09](../web-install/api_spec.md) 2.3절).
+- 검증 실패 문구(stderr, 모두 `ERROR: `로 시작):
+
+  | 문구 | 조건 |
+  |------|------|
+  | `JSON을 읽을 수 없음: <파일> (<이유>)` | 파일이 JSON 객체가 아님(종료 1). 파일을 열 수 없으면 같은 문구로 종료 2 |
+  | `selections가 목록이 아님` | `selections`가 없거나 목록이 아님 |
+  | `샘플에 없는 항목: <이름>, ...` | 샘플 `manifest-setup.md`에 없는 이름 |
+  | `빠진 항목: <이름>, ...` | 샘플 항목이 `selections`에 없음. 선택 불가 항목도 `미설치`로 있어야 한다(AC19) |
+  | `중복 항목: <이름>, ...` | 같은 이름이 두 번 |
+  | `번호·종류가 샘플과 다름: <이름>` | `kind`·`number`가 있는데 샘플과 다름 |
+  | `허용되지 않은 값: <이름>=<값> (허용: <값>, ...)` | `choice`가 `allowed(kind, name, claude)`에 없음. 허용 값이 비면(보류, Claude를 고르지 않은 Claude 전용) `미설치`만 허용 |
+  | `selections 항목에 name과 choice 문자열이 필요함: <항목>` | `selections`의 항목이 객체가 아니거나 `name`·`choice`가 문자열이 아님 |
+  | `tools가 목록이 아님` | JSON의 `tools`가 목록이 아님 |
+  | `AI 툴을 하나 이상 골라야 함` | 툴 결정 결과가 빔 |
+  | `알 수 없는 AI 툴: <이름>` | `Claude`, `Codex`, `Cline`, `Gemini`, `Antigravity`, `Cursor`가 아님 |
+
+- `apply`의 다른 실패 문구: `ERROR: 저장소 폴더에는 설치하지 않는다: 프로젝트 폴더에서 실행한다`(`--project`가 저장소 자신이거나 저장소 아래), `ERROR: project directory does not exist: <폴더>`, `ERROR: 설정 파일이 일반 파일이 아님: <파일 이름>`(4.4절. 종료 1, 아무것도 쓰지 않음), 잠금 문구([F06](../link-management/api_spec.md) 6절의 `다른 설치가 실행 중`).
+- `generated`, `project` 등 그 밖의 키는 읽지 않는다.
 
 ## 3. 환경변수와 내부 변수
 
@@ -91,6 +129,38 @@
 
   지역 파일의 `unset`은 어떤 경고도 없이 버려진다.
 
+### 4.4 `selection.py`의 입력과 쓰는 내용
+
+**입력 JSON**: [F03 api_spec](../picker/api_spec.md) 4.3절의 `picker-selection.json` 모양이다. 읽는 키는 `selections`(필수. 항목마다 `name`, `choice` 필수, `kind`, `number`는 있으면 대조)와 `tools`(선택. 툴 이름 목록)뿐이다. `selections`는 샘플 항목 전부(지금 80개)를 담아야 한다.
+
+**허용 값**: `allowed(kind, name, claude)`. `build-picker.py`에 있던 `allowed`·`HOLD`·`CLAUDE_ONLY`·`SCOPE`를 이 파일로 옮겼다. `claude`는 결정된 툴에 `Claude`가 있는지다.
+
+**`apply`가 쓰는 두 파일**: 늘 샘플 `manifest-setup.md`에서 새로 만든다. 기존 파일의 설명 줄은 옮기지 않는다(설명 문구는 원래 샘플과 같아야 한다. [AGENTS.md](../../../AGENTS.md) "설치 요청 처리 절차" 4단계). 샘플이 바뀌어도 이름으로 체크를 옮기므로 "기존 설정 유지" 절차가 따로 필요 없다.
+
+| 줄 | 전역 파일 | 지역 파일 |
+|----|-----------|-----------|
+| `# AI 툴` 구역의 `- [ ] <툴>` | 결정된 툴이면 `[x]`, 아니면 `[ ]` | 모두 `[ ]` |
+| 항목의 `- [ ] 미설치\|전역\|지역\|설치` | 선택이 `전역`·`설치`이면 그 줄만 `[x]`. `지역`·`미설치`이면 `미설치` 줄만 `[x]` | 선택이 `지역`이면 그 줄만 `[x]`. 그 밖이면 `미설치` 줄만 `[x]` |
+| 그 밖의 줄 | 샘플 그대로 | 샘플 그대로 |
+
+- 체크 줄은 괄호 안만 바꾸고 라벨 뒤 글자는 그대로 둔다. 줄바꿈은 `\n`, 끝 줄바꿈은 샘플과 같다. 같은 입력이면 같은 바이트를 쓴다(AC-P1). `unset`은 생기지 않는다.
+- 결과는 `diff <저장소>/manifest-setup.md <파일>`에 체크 줄만 나온다.
+- 쓰기 전 검사(두 파일을 모두 쓰기 전에 한 번): 두 설정 파일과 두 `<파일>.bak` 가운데 있는 것은 모두 `os.lstat`으로 보고, symlink이거나 일반 파일이 아니면(폴더, FIFO 등) 아무것도 쓰지 않고 `ERROR: 설정 파일이 일반 파일이 아님: <파일 이름>`으로 멈춘다. symlink를 따라가 다른 파일(예: 셸 시작 파일)을 덮어쓰지 않게 하기 위해서다.
+- 쓰는 순서(파일마다): 있던 파일이면 `os.open(…, O_RDONLY | O_NOFOLLOW)`로 읽은 바이트를 같은 폴더의 임시 파일(`tempfile.mkstemp`)에 쓰고 `os.replace`로 `<파일>.bak`을 만든다(덮어씀) → 같은 폴더의 임시 파일에 새 내용 → `os.replace`로 `<파일>`. `.bak`에 직접 `open(…, "w")`하지 않는다. 전역 파일의 폴더(`OPENSKILL_HOME`)가 없으면 만든다. 검사와 쓰기 사이에 누가 symlink를 만들어도 `os.replace`는 링크를 따라가지 않고 그 이름을 바꾼다.
+- 지역 파일: `지역` 선택이 하나도 없고 파일도 없으면 만들지 않는다(`skip`). 파일이 있으면 늘 다시 쓴다(지난 `지역` 체크를 지워 `STALE`로 보이게 한다).
+- `write_setup`은 쓸 내용을 `setup_targets`로 정하고, 쓰기 전 바이트를 파일마다 돌려준다(없던 파일은 `None`). 웹 경로가 되돌리기에 쓴다([F09 api_spec](../web-install/api_spec.md) 5.4절). 되돌리기도 같은 규칙(검사, `O_NOFOLLOW` 읽기, 임시 파일 + `os.replace`)을 쓴다.
+
+**`verdict`가 뽑는 줄**: 멈춤 조건([AGENTS.md](../../../AGENTS.md) "설치 요청 처리 절차"의 공통 규칙)과 6단계에서 모으는 줄을 코드 문구로 옮긴 것이다. 문구 원본은 [F06 api_spec](../link-management/api_spec.md) 6절이다.
+
+| 수준 | 줄 |
+|------|----|
+| `stop` | `ERROR: `가 든 줄, `linked 0 source(s)`가 든 줄, `CONFLICT (linked by another source): <dest>` 중 `<dest>`의 끝 이름이 `skill-name-conflicts.md`에 **없는** 줄, `STALE (`가 든 줄, `WARN: BROKEN: `가 든 줄, `Broken links: `뒤 숫자가 1 이상인 줄 |
+| `warn` | 위에 들지 않는 `WARN: ` 줄(예: 결정이 기록된 이름의 `CONFLICT`, `SKIP (not a symlink)`, `체크된 옵션이 없어 미설치로 처리함`) |
+
+- 결정이 기록된 이름인지는 `lib/common.sh`의 `conflict_winner`와 같은 규칙(표의 둘째 칸이 `` `<이름>` ``인 행)으로 `<저장소>/skill-name-conflicts.md`를 읽어 정한다. 결정에서 진 쪽도 `CONFLICT` 줄을 내기 때문이다([F06 api_spec](../link-management/api_spec.md) 5.2절 `link_one`).
+
+- 종료 코드 ≠ 0과 툴 디렉토리 밖의 변경은 로그 줄로 알 수 없으므로 `verdict`가 보지 않는다. 앞의 것은 부르는 쪽이 종료 코드로, 뒤의 것은 snapshot 비교로 본다([F07](../snapshot-report/api_spec.md)).
+
 ## 5. 함수 계약
 
 모두 `install.sh` 안에 정의되어 있고 다른 스크립트에서 부르지 않는다.
@@ -112,6 +182,29 @@
 6. `entries`가 비면 멈춤. `conflict`가 있으면 멈춤. 그다음에 F06의 `stale_links`로 넘어간다.
 
 `log`·`warn`·`die`의 계약은 [F06 api_spec](../link-management/api_spec.md) 5.1절이다.
+
+### 5.1 `scripts/selection.py` 함수
+
+Python 표준 라이브러리만 쓴다. `build-picker.py`([F03](../picker/api_spec.md))와 `serve-picker.py`([F09](../web-install/api_spec.md))는 이 파일을 경로로 불러온다(`importlib.util.spec_from_file_location`. `python3 -I`에서는 스크립트 폴더가 `sys.path`에 없기 때문). 설정 해석과 선택 검증은 이 파일에만 둔다.
+
+| 이름 | 인자 → 반환 | 하는 일 |
+|------|-------------|---------|
+| `HEADING`, `CHECKED`, `CLAUDE_BOX`, `HOLD`, `CLAUDE_ONLY`, `SCOPE`, `TOOLS` | 상수 | `build-picker.py`에서 옮겼다. `TOOLS`는 허용 툴 6개. `CHECKED`는 `install.sh`의 `parse_setup`과 같은 문법(4.2절, AC18) |
+| `sections(text)` | 샘플 본문 → `[(kind, number, name, body)]` | `build-picker.py`에서 옮겼다 |
+| `checks_of(text)`, `conflicts_of(*checks)`, `status_for(kind, name, g, p)`, `allowed(kind, name, claude)` | | `build-picker.py`에서 옮겼다. 동작은 바꾸지 않았다 |
+| `tools_of(text)` | 전역 설정 본문 → 툴 이름 목록 | `parse_ai_tools`와 같은 규칙으로 "AI 툴 선택" 체크를 읽는다. 구역이 없거나 체크가 없으면 `[]` |
+| `installed_tools()` | → 툴 이름 집합 | [AGENTS.md](../../../AGENTS.md) "설치 요청 처리 절차" 1단계 표의 CLI·앱 확인을 한다(`shutil.which`, 경로를 하나씩 검사). `check`는 쓰지 않고 웹 경로만 쓴다 |
+| `check(data, tools=None)` | JSON 객체 → `(tools, choices)` | 2.1절 검증. 실패면 `SelectionError(문구 목록)` |
+| `setup_text(sample, choices, tools, which)` | → 문자열 | 4.4절 표. `which`는 `global` 또는 `project` |
+| `check_regular(paths)`, `replace_with(path, data, mode=0o644)`, `read_nofollow(path)` | | 쓰기 전 검사, 임시 파일 + `os.replace`(`mode`는 새 파일의 권한. 설정 파일은 기본 0644, 서버의 기록 파일은 0600), `O_NOFOLLOW` 읽기. 서버의 되돌리기와 기록 파일도 부른다([F09 api_spec](../web-install/api_spec.md) 5.4·5.9절) |
+| `setup_targets(choices, tools, project)` | → `[(경로, 텍스트)]` | `write_setup`이 쓸 파일과 내용. 지역 파일은 `지역` 선택이 없고 파일도 없으면 빠진다. `write_setup`과 서버(미리보기가 쓸 해시 계산)가 같은 텍스트를 쓰도록 한 곳에 둔다 |
+| `write_setup(choices, tools, project)` | → `{경로: 쓰기 전 바이트 또는 None}` | 4.4절 쓰기 전 검사와 쓰는 순서. 검사에 걸리면 `NotRegular(파일 이름)`. 잠금을 잡지 않는다(부르는 쪽이 잡는다) |
+| `plugin_repos()` | → 저장소 이름 집합 | `lib/repos.sh`의 `plugin_repo <repo> …` 호출 줄([F05 api_spec](../repo-install/api_spec.md) 4.5절 형식)에서 `<repo>`(= `install_repo`의 분기 이름 = 항목 이름)를 모으고, `plannotator@plannotator` 문자열이 있으면 `plannotator`를 더한다. `$`로 시작하는 인자는 건너뛴다. 웹 미리보기의 "훅 포함 플러그인" 표시에만 쓴다([F09](../web-install/api_spec.md) 4.5절) |
+| `digest(path)` | → sha256 hex 또는 `"absent"` | 웹 경로의 해시 비교 |
+| `take_lock(home)`, `drop_lock(home)` | | [F06 api_spec](../link-management/api_spec.md) 4.5절 형식. 잡혀 있으면 `Busy(pid)` |
+| `project_dir(path)` | → 절대 경로 | 폴더가 없거나 저장소 자신·저장소 아래이면 오류 |
+| `verdict(text, conflicts_doc)` | 로그 본문 → `[(level, line)]` | 4.4절 표 |
+| `main(argv)` | → 종료 코드 | 2.1절 명령 |
 
 ## 6. 출력 문구와 종료 코드
 
@@ -137,6 +230,7 @@
 - `warn`은 stderr에 `WARN: `을 붙이고 계속하고, `die`는 `ERROR: `를 붙여 종료 1이다.
 - `Nothing selected.`는 `미설치`만 체크한 설정(항목이 `entries`에 없음)에서도, 전역 파일에 `지역`만 있거나 지역 파일에 `전역`·`설치`만 있어 모든 줄이 무시된 설정에서도 나온다.
 - `unset` 항목은 건너뛰어도 처리 수에는 센다. `Processed N/N entries.` 검사는 F05다.
+- `selection.py`의 문구와 종료 코드는 2.1절 표에 있다.
 
 ## 7. 다른 feature와의 경계
 
@@ -150,6 +244,8 @@
 | `PROJECT_DIR`, `GLOBAL_SETUP`, `PROJECT_SETUP` | 변수 | F04가 정하고 F05·F06이 읽음 | 이 문서 3절 |
 | `OPENSKILL_HOME` | 환경변수 | F04가 소유. F01·F03·F05·F06·F07·F08이 읽음 | 이 문서 3절 |
 | `log`, `warn`, `die` | 함수 | F04가 F06 함수를 부름 | [F06 api_spec](../link-management/api_spec.md) 5.1절 |
+| `selection.py`의 명령과 함수 | 명령·함수 | 에이전트(터미널 경로)가 명령을 실행. F03(`build-picker.py`)과 F09(`serve-picker.py`)가 함수를 부름 | 이 문서 2.1·4.4·5.1절 |
+| `$OPENSKILL_HOME/lock/` | 파일 | `apply`가 쓰는 동안 잡음(L4) | [F06 api_spec](../link-management/api_spec.md) 4.5절 |
 
 ## 8. 불일치
 

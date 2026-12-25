@@ -5,7 +5,7 @@
 - **범위**: 에이전트가 `build-picker.py`로 `picker.html`을 만들고 브라우저로 연 뒤, 사용자가 고른 선택이 `picker-selection.json`으로 내려와 에이전트가 읽기까지.
 - **시작**: 에이전트가 설치 요청의 2단계에서 `scripts/build-picker.py`를 실행한다. **끝**: 에이전트가 `picker-selection.json`을 읽는 것(그 뒤 설정 파일에 옮기는 일은 F04).
 - 앞 흐름: 목록 문서 갱신은 [F02 dataflow](../manifest-catalog/dataflow.md). 뒤 흐름: 설정 파일 쓰기와 `install.sh` 해석은 [F04 dataflow](../setup-config/dataflow.md).
-- `serve-picker.py`는 이 흐름에 들어 있지 않다. 현재 화면이 서버를 부르지 않는다([api_spec](api_spec.md) 8절 N1).
+- `serve-picker.py`는 이 흐름에 들어 있지 않다. 서버로 화면을 열고 설치까지 하는 웹 경로는 [F09 dataflow](../web-install/dataflow.md)다. 이 문서는 파일로 연 화면(터미널 경로)의 흐름이다.
 - 계약(옵션, 형식, 문구)은 [api_spec.md](api_spec.md)에 있다. 이 문서는 순서와 분기만 적는다.
 
 ## 2. 흐름도
@@ -77,7 +77,6 @@ flowchart TD
 | 체크 문법이 `[ x]`·`[x ]` | 문구 없음 | `install.sh`와 picker 모두 체크로 읽는다 |
 | `picker-selection.json`이 없음 | 문구 없음(에이전트 절차) | 에이전트가 멈추고 다시 내려받으라고 안내한다([AGENTS.md](../../../AGENTS.md) "설치 요청 처리 절차" 2단계 4번) |
 | JSON의 값·이름·개수가 샘플과 다름 | 문구 없음(에이전트 절차) | 에이전트가 멈추고 원문을 보인다. `selections`는 항상 80개이므로 개수가 다르면 샘플이 바뀐 것이다 |
-| 서버 요청이 허용 밖(전역 설정 경로가 다름, 루트 밖 폴더) | HTTP 404 | 서버는 계속. 현재 화면은 서버를 부르지 않는다(N1) |
 
 ## 6. 사용자 승인 지점
 

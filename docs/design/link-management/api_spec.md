@@ -15,7 +15,7 @@ F06만의 실행 파일은 없다. `install.sh`의 옵션 하나를 소유하고
 | 옵션 | 소유 | F06에서 하는 일 |
 |------|------|-----------------|
 | `install.sh --prune` | F06 | `PRUNE=1`. `stale_links`가 STALE 링크 중 이 도구가 만든 symlink를 지우고 기록에서 뺀다(5.4절) |
-| `install.sh --dry-run` | [F05](../repo-install/api_spec.md) | `stale_links`는 보고만 하고 지우지 않는다. `link_sources`·`verify_links`는 실행되지 않는다. `migrate_state`는 병합하지 않고 `[dry-run] merge ...`만 출력한다 |
+| `install.sh --dry-run` | [F05](../repo-install/api_spec.md) | `stale_links`는 보고만 하고 지우지 않는다. `link_sources`·`verify_links`는 실행되지 않는다. `migrate_state`는 병합하지 않고 `[dry-run] merge ...`만 출력한다. 잠금(4.5절)을 잡지 않는다 |
 | `install.sh --link-only` | [F05](../repo-install/api_spec.md) | F06 동작은 바뀌지 않는다(설치 명령만 건너뛴다) |
 | `install.sh --project DIR` | [F04](../setup-config/api_spec.md) | `PROJECT_DIR`이 지역 링크 디렉토리의 base이자 `stale_links`의 지역 범위 기준이 된다 |
 
@@ -83,6 +83,21 @@ F06만의 실행 파일은 없다. `install.sh`의 옵션 하나를 소유하고
 | `skill_link_dirs` | 전역 | Cursor | `<base>/.cursor/skills` |
 | `skill_link_dirs` | 지역 | Claude 외 다섯 툴 중 하나 | `<base>/.agents/skills` |
 | `cursor_rule_dirs` | 지역만 | Cursor | `<base>/.cursor/rules` |
+
+### 4.5 설치 잠금 `$OPENSKILL_HOME/lock/`
+
+`install-links`를 두 프로세스가 동시에 다시 쓰면 한쪽 기록이 사라진다(`record_link`는 임시 파일을 만든 뒤 `mv`로 바꾼다). 웹 경로([F09](../web-install/api_spec.md))와 터미널 경로가 함께 있으므로 프로세스 사이 잠금을 둔다. 이 절이 잠금 형식의 원본이다.
+
+- **형식**: 폴더 `$OPENSKILL_HOME/lock/`과 그 안의 파일 `pid`(잡은 프로세스의 pid, 10진수 한 줄). macOS 기본 bash 3.2와 `flock`이 없는 환경을 위해 `mkdir`의 원자성을 쓴다.
+- **잡기**: `mkdir "$LOCK_DIR"`가 성공하면 `pid`를 쓰고 잡은 것으로 한다. 실패하면 `pid`를 읽는다.
+  - pid가 숫자이고 `kill -0 <pid>`가 실패하면(프로세스 없음) `WARN: 죽은 잠금을 치움 (pid <N>)`을 내고 폴더를 지운 뒤 `mkdir`을 한 번 더 한다. 그것도 실패하면 아래 오류다(L2).
+  - 그 밖(pid가 살아 있음, 또는 `pid` 파일이 없거나 숫자가 아님)이면 `ERROR: 다른 설치가 실행 중 (pid <N>)`로 종료 1이다. pid를 읽지 못하면 `<N>` 자리에 `?`를 쓰고 ` - 실행 중인 설치가 없으면 <LOCK_DIR>를 지운다`를 붙인다.
+  - Python(`selection.take_lock`)은 `os.kill(pid, 0)`이 `ProcessLookupError`일 때만 죽은 것으로 본다. `PermissionError`는 살아 있는 것이다.
+- **놓기**: `pid` 파일의 값이 자기 pid일 때만 폴더를 지운다.
+- **`install.sh`의 잡는 위치**: `--dry-run`이 아닐 때, 옵션 해석과 `GLOBAL_SETUP` 존재 확인, `mkdir -p "$OPENSKILL_HOME"` 뒤, `migrate_state` 앞(L1). `--dry-run`은 잡지 않는다(L5). 잠금 함수는 `lib/`가 아니라 `install.sh` 안에 둔다(요건이 바꿀 파일을 `install.sh`·`uninstall.sh`로 정했기 때문).
+- **놓는 시점**: `EXIT` trap 하나(`cleanup`)가 `SOURCES_FILE`을 지우고 잠금을 놓는다. `install.sh`는 `trap 'rm -f "$SOURCES_FILE"' EXIT`를 따로 두지 않고 이 `cleanup`만 쓴다. 따로 두면 뒤의 trap이 앞의 것을 덮어 잠금이 남는다. `INT`·`TERM`·`HUP`은 각각 `exit 130`·`exit 143`·`exit 129`로 끝나 `EXIT` trap이 돈다. `kill -9`면 잠금이 남고, 다음 실행이 위의 죽은 잠금 정리로 치운다(AC-L3).
+- **같은 잠금을 쓰는 곳**: `uninstall.sh`([F08 api_spec](../uninstall/api_spec.md) 2절), `selection.py apply`([F04 api_spec](../setup-config/api_spec.md) 2.1절), `serve-picker.py`의 미리보기·취소·만료([F09 api_spec](../web-install/api_spec.md) 5.3절). `bootstrap.sh`는 잠그지 않는다.
+- 남는 위험: bash의 `kill -0`은 다른 OS 사용자의 pid에도 권한 오류로 실패하므로, `install.sh`·`uninstall.sh`는 그 잠금을 죽은 것으로 보고 치울 수 있다(Python은 살아 있는 것으로 본다). `uninstall.sh`는 잠금을 위해 `OPENSKILL_HOME`이 없으면 `mkdir -p`로 만든다. 죽은 pid가 다른 프로세스에 다시 쓰이면 살아 있는 잠금으로 보인다. 두 프로세스가 같은 죽은 잠금을 동시에 치우면 둘 다 잡을 수 있다. `mkdir`과 `pid` 쓰기 사이에 죽으면 pid 없는 잠금이 남는다(문구가 지우는 방법을 안내한다).
 
 ## 5. 함수 계약
 
@@ -172,6 +187,8 @@ F06만의 실행 파일은 없다. `install.sh`의 옵션 하나를 소유하고
 | `WARN: BROKEN: <dest> (<repo>)` | stderr | `verify_links` | |
 | `Broken links: <B> / Conflicts: <C>` | stdout | `verify_links` | B가 1 이상이면 `install.sh` 종료 1(`set -e`) |
 | `  [dry-run] merge <저장소>/.install-links into <STATE_FILE>` | stdout | `migrate_state` | |
+| `ERROR: 다른 설치가 실행 중 (pid <N>)` | stderr | 잠금 잡기(4.5절) | 1 |
+| `WARN: 죽은 잠금을 치움 (pid <N>)` | stderr | 잠금 잡기(4.5절) | 계속 |
 
 [AGENTS.md](../../../AGENTS.md) "설치 요청 처리 절차"의 공통 규칙(멈춤 조건)과 6단계가 이 문구들(`Broken links`, `linked 0 source(s)`, `CONFLICT`, `SKIP`, `STALE`)로 판정한다.
 
@@ -184,6 +201,7 @@ F06만의 실행 파일은 없다. `install.sh`의 옵션 하나를 소유하고
 | `LINK_TOOLS`, `PROJECT_DIR`, entries | 변수 | F04가 정하고 F06이 읽음 | [F04 api_spec](../setup-config/api_spec.md) |
 | `link_one`, `migrate_state`, 로그 함수 | 함수 | F01·F04·F05가 F06 함수를 부름 | 이 문서 5.1·5.2절 |
 | `install-links` | 파일 | F06이 씀(F01도 `link_one`으로 씀). F07이 읽고, F08이 읽고 다시 씀 | 이 문서 4.1절 |
+| `$OPENSKILL_HOME/lock/` | 파일 | F06이 형식을 정함. `install.sh`(F06)·`uninstall.sh`(F08)·`selection.py apply`(F04)·`serve-picker.py`(F09)가 잡음 | 이 문서 4.5절 |
 | `skill-excludes.md`, `skill-name-conflicts.md` | 파일 | F02가 형식을 정하고 F06이 읽음 | [F02 api_spec](../manifest-catalog/api_spec.md) |
 | `--prune` 승인 | 절차 | 에이전트가 STALE 목록을 보이고 승인을 받음 | [F07 dataflow](../snapshot-report/dataflow.md) |
 

@@ -35,6 +35,35 @@ while [ $# -gt 0 ]; do
   shift
 done
 
+# Install lock shared with install.sh (docs/design/link-management/api_spec.md 4.5). This script
+# does not source lib/common.sh, so the functions live here too. --dry-run never locks.
+LOCK_DIR="$OPENSKILL_HOME/lock"
+LOCK_HELD=0
+take_lock() {
+  local pid
+  mkdir -p "$OPENSKILL_HOME"
+  if mkdir "$LOCK_DIR" 2>/dev/null; then printf '%s\n' "$$" > "$LOCK_DIR/pid"; LOCK_HELD=1; return 0; fi
+  pid="$(cat "$LOCK_DIR/pid" 2>/dev/null || true)"
+  # shortcut: a dead pid that is reused by another process looks alive, so the lock stays.
+  if [[ "$pid" =~ ^[0-9]+$ ]] && ! kill -0 "$pid" 2>/dev/null; then
+    echo "WARN: 죽은 잠금을 치움 (pid $pid)" >&2
+    rm -rf "$LOCK_DIR"
+    if mkdir "$LOCK_DIR" 2>/dev/null; then printf '%s\n' "$$" > "$LOCK_DIR/pid"; LOCK_HELD=1; return 0; fi
+    pid="$(cat "$LOCK_DIR/pid" 2>/dev/null || true)"
+  fi
+  if [[ "$pid" =~ ^[0-9]+$ ]]; then echo "ERROR: 다른 설치가 실행 중 (pid $pid)" >&2; exit 1; fi
+  echo "ERROR: 다른 설치가 실행 중 (pid ?) - 실행 중인 설치가 없으면 ${LOCK_DIR}를 지운다" >&2
+  exit 1
+}
+cleanup() {
+  if [ "$LOCK_HELD" = 1 ] && [ "$(cat "$LOCK_DIR/pid" 2>/dev/null || true)" = "$$" ]; then rm -rf "$LOCK_DIR"; fi
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+trap 'exit 129' HUP
+[ "$DRY_RUN" = 1 ] || take_lock
+
 B="${OPENSKILL_BACKUP:-$HOME/.openskill-backup}/$(date +%Y%m%d-%H%M%S)"
 if [ "$DRY_RUN" = 1 ]; then LOG=/dev/null; else mkdir -p "$B"; LOG="$B/uninstall.log"; fi
 
