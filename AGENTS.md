@@ -12,21 +12,23 @@
 | [manifest-skill-origin.md](manifest-skill-origin.md) | 설치할 스킬/플러그인 저장소(#1~50): 저장소 경로, 공식 설명, 선택 이유, 설치 시 장점·주의사항, 설치 방법 |
 | [manifest-tool-origin.md](manifest-tool-origin.md) | 스킬이 아닌 도구·마켓플레이스·참고 자료(#1~30): 같은 항목 구성. 스킬 링크 대상 아님 |
 | [manifest-by-purpose.md](manifest-by-purpose.md) | 위 두 파일의 80개 저장소를 용도별(개발 방법론, 메모리, 다이어그램, 코드 리뷰 등 17개)로 묶은 요약 안내. 고를 때 먼저 보고, 상세는 원본 항목을 본다 |
-| [picker.html](picker.html) | `/openskill-install`과 설치 요청이 여는 선택 화면. `scripts/build-picker.py`가 [manifest-setup.md](manifest-setup.md)와 두 설정 파일의 체크를 읽어 다시 만든다(지역 설정 파일 위치는 `OPENSKILL_PROJECT`, 기본값은 현재 폴더). 읽은 체크는 항목별 시작 선택으로만 넣고 설정 파일의 내용·경로는 HTML에 넣지 않는다. `이 선택으로 설치`가 내려받는 `picker-selection.json`은 git 제외 |
+| [picker.html](picker.html) | `/openskill-install`과 설치 요청이 여는 선택 화면. `scripts/build-picker.py`가 [manifest-setup.md](manifest-setup.md)와 두 설정 파일의 체크를 읽어 다시 만든다(지역 설정 파일 위치는 `OPENSKILL_PROJECT`, 기본값은 현재 폴더). 읽은 체크는 항목별 시작 선택으로만 넣고 설정 파일의 내용·경로는 HTML에 넣지 않는다. 파일로 열면 `이 선택으로 설치`가 `picker-selection.json`만 내려받는다(터미널 경로). `scripts/serve-picker.py`로 열면 화면에서 미리보기·설치까지 한다(웹 경로, [F09](docs/design/web-install/api_spec.md)). 내려받은 `picker-selection.json`은 git 제외 |
+| `scripts/serve-picker.py` | 웹 경로 서버. 프로젝트 폴더에서 `python3 <저장소>/scripts/serve-picker.py [--port N] [--project <폴더>]`로 띄우고, 시작 줄의 `open:` 뒤 열기 파일을 `open <파일>`로 연다. 토큰이 든 주소는 명령 인자로 넘기지 않는다. `127.0.0.1`에만 연다 |
+| `scripts/selection.py` | 선택 검증·설정 파일 쓰기·멈춤 조건 줄 추출: `check`/`apply`/`verdict`. 터미널 경로와 웹 경로가 함께 쓴다 |
 | [manifest-setup.md](manifest-setup.md) | 저장소 설명(경로·공식 설명·선택 이유·장점·주의·설치 방법)을 모두 담은 설치 선택 샘플. 설치할 AI 툴 선택(Claude 포함), 스킬은 미설치/전역/지역, 도구는 미설치/설치. 에이전트가 "설치 요청 처리 절차"로 이 샘플을 복사해 설정 파일 두 개를 만든다: 전역 `~/.openskill-install/manifest-setup.local.md`(AI 툴, 전역 스킬, 도구), 지역 `<프로젝트>/manifest-setup.local.md`(지역 스킬) |
 | `reports/<날짜>-<프로젝트>-run<N>/install-report.md` | 설치 후 에이전트가 작성하는 설치보고서 (git 제외) |
 | [skill-name-conflicts.md](skill-name-conflicts.md) | 같은 이름의 스킬을 여러 저장소가 제공할 때 다른 툴에 링크할 쪽의 현재 결정과 바꾸는 방법 |
 | [skill-excludes.md](skill-excludes.md) | 설치하는 저장소 안에서도 링크하지 않을 스킬 목록(현재 ECC 99개: Django, 기타 언어, 네트워크/홈랩, ML/벤치마크/리서치, 콘텐츠/마케팅/비즈니스, 산업 운영/의료/과학). `install.sh`가 읽는다 |
 | `bootstrap.sh` | 이 문서의 "설치 요청 처리 절차"·"초기화 절차"로 전역 스킬 `openskill-install`(`~/.openskill-install/skill/openskill-install/SKILL.md`)을 만들고, 설치된 AI 툴의 전역 스킬 디렉토리에 링크한다. 이 문서를 고치면 다시 실행한다 |
-| `install.sh`, `lib/` | 위 문서를 따라 설치·링크하는 스크립트. 프로젝트 폴더에서 `<저장소>/install.sh`로 실행한다. 옵션: `--dry-run`(명령만 출력), `--link-only`(설치 생략, 링크 재생성), `--update-clones`(기존 clone을 `git pull --ff-only`), `--prune`(선택에서 빠진 저장소의 링크 삭제, 없으면 `STALE`로 보고만 함), `--project <폴더>`(기본값 현재 폴더) |
-| `uninstall.sh` | 설치한 것을 지우는 스크립트("초기화 절차"). 링크·플러그인만 삭제하고 실제 파일은 백업으로 옮긴다 |
+| `install.sh`, `lib/` | 위 문서를 따라 설치·링크하는 스크립트. 프로젝트 폴더에서 `<저장소>/install.sh`로 실행한다. 옵션: `--dry-run`(명령만 출력), `--link-only`(설치 생략, 링크 재생성), `--update-clones`(기존 clone을 `git pull --ff-only`), `--prune`(선택에서 빠진 저장소의 링크 삭제, 없으면 `STALE`로 보고만 함), `--project <폴더>`(기본값 현재 폴더). `--dry-run`이 아니면 `$OPENSKILL_HOME/lock`을 잡고, 잡혀 있으면 `다른 설치가 실행 중`으로 멈춘다 |
+| `uninstall.sh` | 설치한 것을 지우는 스크립트("초기화 절차"). 링크·플러그인만 삭제하고 실제 파일은 백업으로 옮긴다. `--dry-run`이 아니면 `install.sh`와 같은 잠금을 잡는다 |
 | `snapshot.sh` | 설치 상태(링크, 플러그인, 툴 디렉토리, 훅 등)를 파일로 남긴다. 실행끼리 `diff -r`로 비교한다 |
-| `tests/` | 스크립트 동작을 임시 HOME에서 확인하는 시험(`tests/*_test.sh`). 파일마다 통과하면 `PASS ...`를 출력하고 종료 0이다. 실제 HOME을 건드리지 않는다 |
+| `tests/` | 스크립트 동작을 임시 HOME에서 확인하는 시험(`tests/*_test.sh`). 파일마다 통과하면 `PASS ...`를 출력하고 종료 0이다. 실제 HOME을 건드리지 않는다. 선택 계약은 `selection_test.sh`, 잠금은 `lock_test.sh`, 웹 서버는 `web_install_test.sh`가 확인한다 |
 | `reports/` | 실행 기록(보고서, 로그, 스냅샷). git 제외 |
 
 ## 설치 원칙
 
-1. **설정 그대로 설치한다.** 설정 파일 두 개의 체크를 그대로 따르고, `미설치`(기본값)인 항목은 건드리지 않는다. 설정은 에이전트가 임의로 정하지 않고 "설치 요청 처리 절차"에서 사용자가 고른 대로 만든다. `install.sh`는 도구를 설치하지 않으므로, 도구는 에이전트가 사용자 승인을 받고 설치 방법을 직접 실행한다.
+1. **설정 그대로 설치한다.** 설정 파일 두 개의 체크를 그대로 따르고, `미설치`(기본값)인 항목은 건드리지 않는다. 설정은 에이전트가 임의로 정하지 않고 사용자가 고른 대로 만든다. 고르는 경로는 터미널("설치 요청 처리 절차")과 웹("웹 설치 절차") 두 가지이며, 둘 다 `scripts/selection.py`로 검증·저장한다. `install.sh`는 도구를 설치하지 않으므로, 도구는 에이전트가 사용자 승인을 받고 설치 방법을 직접 실행한다.
    - **실행 위치**: 설치는 프로젝트 폴더(cwd)에서 한다. 저장소 위치는 상관없으며, 전역 스킬 `openskill-install`이 저장소 경로를 알려 준다.
    - **설정 파일**: 전역 `~/.openskill-install/manifest-setup.local.md`(`OPENSKILL_HOME`으로 변경 가능)는 AI 툴, 스킬의 `전역`, 도구의 `설치`를 기록한다. 지역 `<프로젝트>/manifest-setup.local.md`는 스킬의 `지역`만 기록한다. 각 파일의 다른 체크는 경고하고 무시한다.
    - **AI 툴**: 전역 파일의 "AI 툴 선택"에 체크한 툴에만 설치한다(모든 프로젝트가 같은 선택을 쓴다). Claude도 다른 툴과 같은 선택 대상이며, 하나 이상 골라야 한다. 설치되지 않은 툴은 선택할 수 없다.
@@ -56,8 +58,8 @@
 
 **공통 규칙**
 - 항목 선택(2단계)은 `picker.html`에서만 받는다. 에이전트가 기본값을 정하거나 대신 고르지 않는다. 자유 입력은 받지 않는다(지역은 지금 프로젝트로 정해진다). AI 툴 유지/바꾸기, clone 갱신, 설치 승인은 질문 도구로 받는다.
-- 승인 지점: ① 선택 확인(3단계) ② 기존 설정 파일 처리(4단계) ③ dry-run 뒤 설치(5단계) ④ 도구 설치(5단계) ⑤ 초기화("초기화 절차") ⑥ 토큰을 쓰는 실행 테스트. 승인 없이 다음으로 넘어가지 않는다. `picker.html`은 설정 파일을 쓰지 않고 `install.sh`를 실행하지 않는다. 설치는 사용자가 내려받은 `picker-selection.json`을 에이전트가 읽고, 그 안의 `미설치`·`전역`·`지역`·`설치`를 설정 파일에 반영한 뒤에만 한다.
-- 멈춤 조건: 명령이 0이 아닌 코드로 끝남, `Broken links`가 0이 아님, 선택한 스킬의 `linked 0 source(s)`, [skill-name-conflicts.md](skill-name-conflicts.md)에 없는 이름 충돌, 툴 스킬 디렉토리 밖에 생긴 파일(예: `~/.claude/CLAUDE.md`, `~/.claude/settings.json`의 훅). 원문을 보여 주고 계속할지 묻는다.
+- 승인 지점: ① 선택 확인(3단계) ② 기존 설정 파일 처리(4단계) ③ dry-run 뒤 설치(5단계) ④ 도구 설치(5단계) ⑤ 초기화("초기화 절차") ⑥ 토큰을 쓰는 실행 테스트. 승인 없이 다음으로 넘어가지 않는다. 경로마다 승인 지점이 있다. 터미널 경로는 질문 도구로 ①~⑥을 받는다. 웹 경로는 미리보기 확인 뒤 **이대로 설치** 버튼 1번이 ①②③을 대신하고, ④ 도구 설치·`--prune`·⑤ 초기화·⑥ 토큰 테스트는 하지 않는다. 파일로 연 `picker.html`은 설정 파일을 쓰지 않고 `install.sh`를 실행하지 않는다. 그때 설치는 에이전트가 `picker-selection.json`을 `selection.py apply`로 반영한 뒤에만 한다.
+- 멈춤 조건: 명령이 0이 아닌 코드로 끝남, `Broken links`가 0이 아님, 선택한 스킬의 `linked 0 source(s)`, [skill-name-conflicts.md](skill-name-conflicts.md)에 없는 이름 충돌, 툴 스킬 디렉토리 밖에 생긴 파일(예: `~/.claude/CLAUDE.md`, `~/.claude/settings.json`의 훅). 원문을 보여 주고 계속할지 묻는다. `selection.py verdict <log>`가 이 줄들을 뽑는다. 종료 코드와 툴 디렉토리 밖 변경은 따로 본다.
 - 실행 기록은 `<저장소>/reports/<YYYYMMDD>-<프로젝트 폴더 이름>-run<N>/`(git 제외)에 남긴다: `logs/`(모든 명령 출력), `snapshot/`(`<저장소>/snapshot.sh` 결과), 두 설정 파일 사본, `install-report.md`. 세션 임시 폴더에만 두지 않는다.
 
 0. **전역 스킬과 위치 확인.**
@@ -82,16 +84,14 @@
    - 같은 디렉토리를 함께 쓰는 툴이 있음을 알린다(전역 `~/.agents/skills` = Codex·Cline·Gemini, 지역 `.agents/skills` = Claude를 뺀 다섯 툴). 그래서 하나만 골라도 같은 디렉토리를 읽는 다른 툴에도 스킬이 보인다.
 2. **항목 선택.** `/openskill-install`은 1단계 표를 보여 준 뒤 질문 없이 이 단계로 와 picker를 연다. 설치 요청도 여기서 picker를 연다. 질문 도구로 스킬·도구 범위를 묻지 않는다.
    1. `<저장소>/scripts/build-picker.py`를 실행한다. 생성기는 [manifest-setup.md](manifest-setup.md)와 두 설정 파일의 체크를 읽고, 설정 파일은 쓰지 않는다. 파일이 없거나 체크가 없으면 미설치다.
-   2. 이 단계에서 `open <저장소>/picker.html`을 실행해 브라우저로 연다. 파일을 채팅에만 적고 열지 않으면 이 단계는 끝난 것이 아니다. 화면은 용도, 이름, 설치 상태 박스(`미설치` / `전역` / `지역` / `설치`), 세부 설명을 보여 준다. 보류 3개와, Claude를 고르지 않았을 때의 gstack·spec-kit·graphify·claude-kit는 선택 불가다. gstack·agentmemory는 전역/미설치, spec-kit은 지역/미설치만 고를 수 있다.
-   3. 사용자에게 박스에서 범위를 고른 뒤 **이 선택으로 설치**를 누르라고 한다. 그 버튼은 `picker-selection.json`만 내려받는다. 전역을 바꾸면 모든 프로젝트에 영향이 있다. 지역은 지금 프로젝트다. `미설치`는 그 항목을 설치하지 않고, 이미 링크가 있으면 5단계 뒤 `STALE`로 보고 `--prune` 승인을 따로 받는다.
+   2. 이 단계에서 `open <저장소>/picker.html`을 실행해 브라우저로 연다. 파일을 채팅에만 적고 열지 않으면 이 단계는 끝난 것이 아니다. 사용자가 웹 경로를 요청했으면 이 단계부터 5단계 대신 "웹 설치 절차"를 따른다. 화면은 용도, 이름, 설치 상태 박스(`미설치` / `전역` / `지역` / `설치`), 세부 설명을 보여 준다. 보류 3개와, Claude를 고르지 않았을 때의 gstack·spec-kit·graphify·claude-kit는 선택 불가다. gstack·agentmemory는 전역/미설치, spec-kit은 지역/미설치만 고를 수 있다.
+   3. 사용자에게 박스에서 범위를 고른 뒤 **이 선택으로 설치**를 누르라고 한다. 파일로 연 화면에서 그 버튼은 `picker-selection.json`만 내려받는다. 전역을 바꾸면 모든 프로젝트에 영향이 있다. 지역은 지금 프로젝트다. `미설치`는 그 항목을 설치하지 않고, 이미 링크가 있으면 5단계 뒤 `STALE`로 보고 `--prune` 승인을 따로 받는다.
    4. 내려받은 파일을 읽는다. 다운로드 폴더의 `picker-selection.json`과 프로젝트의 같은 이름 파일 중 더 새로운 것을 쓴다. 파일이 없으면 멈추고, 다시 내려받으라고 한다. 에이전트가 선택을 채우지 않는다.
-   5. JSON의 `selections[].choice`만 선택으로 쓴다. 허용 값은 스킬 `미설치`·`전역`·`지역`, 도구 `미설치`·`설치`다. 이름·개수가 샘플과 다르거나 허용되지 않은 값이면 멈추고 원문을 보여 준다.
+   5. JSON의 `selections[].choice`만 선택으로 쓴다. 허용 값은 스킬 `미설치`·`전역`·`지역`, 도구 `미설치`·`설치`다. `python3 <저장소>/scripts/selection.py check <json> --tools <1단계 툴>`이 종료 0이면 진행한다. 0이 아니면 멈추고 `ERROR:` 줄을 보여 준다. JSON의 `tools`는 1단계 질문의 기본값으로만 쓴다.
    3. **도구 설치 방식.** `설치`를 고른 도구의 방식이 여러 가지면(예: pip / uv / GitHub Action) 3단계 확인 전에 질문 도구로 묻는다. 설치 방법이 대화형이거나 상시 서버를 띄우면(예: `npx e2e init`, `paperclipai onboard`) 그 사실과 "수동 필요"가 될 수 있음을 함께 알린다.
    4. **clone 갱신.** 고른 저장소 중 `<저장소>/works/<repo>`에 이미 받은 것이 있으면 목록을 보여 주고 `갱신`(`--update-clones`, `git pull --ff-only`) / `그대로`를 묻는다. 없는 것은 새로 clone한다.
 3. **선택 확인.** picker JSON의 스킬 50·도구 30(`selections` 80개 전부. 선택 불가 항목은 `미설치`)과 1단계에서 정한 AI 툴을 하나의 표(항목 | 선택 | 기록할 파일 | 방식)로 보여 주고, clone 갱신 여부도 함께 승인을 받는다. 승인 전에는 설정 파일을 만들지 않는다. 선택 파일이 없거나 항목이 샘플과 다르면 멈춘다.
-4. **설정 파일 생성.** 승인한 picker JSON으로 두 파일을 쓴다. 스킬 `전역`과 도구 `설치`는 `~/.openskill-install/manifest-setup.local.md`에, 스킬 `지역`은 `<프로젝트>/manifest-setup.local.md`에 체크한다. `미설치`는 그 파일에서 미설치로 둔다. 한 파일에서 `전역`인 스킬은 다른 파일에서 `미설치`로 둔다.
-   - 파일이 없으면 `cp -n <저장소>/manifest-setup.md <파일>`로 복사한 뒤 체크를 반영한다.
-   - 파일이 있으면 먼저 `<파일>.bak`으로 백업한다. `일부 수정`은 바뀐 항목의 체크만 고치고, `처음부터 다시 선택`은 샘플에서 새로 만든다(2단계에서 고른 방식이므로 다시 묻지 않는다). 샘플이 바뀌었다면 [manifest-setup.md](manifest-setup.md)의 "기존 설정 유지" 절차로 옮긴다.
+4. **설정 파일 생성.** 승인한 picker JSON을 프로젝트 폴더에서 `python3 <저장소>/scripts/selection.py apply <json> --tools <툴>`로 반영한다. 스킬 `전역`과 도구 `설치`는 `~/.openskill-install/manifest-setup.local.md`에, 스킬 `지역`은 `<프로젝트>/manifest-setup.local.md`에 체크하고, `미설치`는 그 파일에서 미설치로 둔다. 한 파일에서 `전역`인 스킬은 다른 파일에서 `미설치`로 둔다. 스크립트가 잠금 안에서 이미 있는 파일을 `<파일>.bak`으로 백업하고 샘플에서 두 파일을 새로 만든다(체크는 JSON 기준이라 일부 수정과 처음부터 다시 선택의 결과가 같다).
    - 바꾸는 줄은 "AI 툴 선택"의 체크(전역 파일만)와 항목별 `설치 선택`의 체크뿐이다. 설명 문구는 바꾸지 않는다.
    - 확인: `diff <저장소>/manifest-setup.md <파일>`에 이 줄들만 나와야 한다.
 5. **설치.** 프로젝트 폴더에서 `<저장소>/install.sh --dry-run [--update-clones]` 결과(대상 항목, 범위, `Link tools`)를 보여 주고 승인을 받은 뒤 같은 옵션으로 `<저장소>/install.sh`를 실행한다. 출력은 `logs/install.log`에 저장한다. `설치`로 고른 도구는 승인한 방식으로 [manifest-tool-origin.md](manifest-tool-origin.md)의 설치 방법을 실행하고 출력은 `logs/tools.log`에 저장한다. 수동 단계(예: agentmemory 메모리 서버, context-mode의 Claude 외 툴 MCP 등록)는 manifest-setup.md 항목의 `>` 안내대로 실행 방법을 보여 주고, 툴 설정 파일을 바꾸는 단계는 사용자 승인을 받고 백업한 뒤 실행한다. 하지 않았으면 보고서에 "수동 필요"로 적는다.
@@ -122,6 +122,21 @@
    - 추정으로 **맞음**을 쓰지 않는다. 명령이 성공으로 끝났다는 것만으로 로드됐다고 쓰지 않는다.
    - 비교 기준 표(`snapshot/summary.txt`), 이전 실행과의 차이, 툴 디렉토리 밖에 생긴 변경
    - 건너뛴 항목, 충돌, 경고 원문, 결정이 필요한 항목(새 이름 충돌 등), 수동으로 할 일
+
+## 웹 설치 절차
+
+사용자가 웹으로 설치하겠다고 하면 쓴다. "설치 요청 처리 절차"의 0~1단계(전역 스킬, AI 툴 확인)는 먼저 거치고, 2~5단계는 화면이 대신한다. 멈춤 조건과 실행 기록은 그 절의 공통 규칙을 따른다. 상세 계약은 [F09](docs/design/web-install/api_spec.md)다.
+
+1. **서버 시작.** 프로젝트 폴더에서 `python3 <저장소>/scripts/serve-picker.py [--port N] [--project <폴더>]`를 실행한다(기본 포트 8765, `127.0.0.1`에만 연다). 시작 줄 `http://127.0.0.1:<port>/ (project: <폴더 이름>) open: <열기 파일>`이 나온다.
+2. **화면 열기.** `open <열기 파일>`로 연다. 열기 파일(`$OPENSKILL_HOME/open-<port>.html`, 권한 0600)에만 토큰이 있고, 서버가 끝나면 지워진다. 토큰이 든 `http://…#t=` 주소는 명령 인자로 넘기지 않는다(다른 OS 사용자가 `ps`로 읽는다). 새 탭이거나 "토큰이 맞지 않는다" 안내가 나오면 같은 파일을 다시 연다.
+3. **선택과 미리보기.** 화면에서 AI 툴과 항목을 고르고 **미리보기**를 누른다. 서버가 설정 파일을 백업하고 쓴 뒤 `install.sh --dry-run`을 실행해 바뀌는 항목 표를 보여 준다. 취소, 15분 만료, 서버 종료는 설정 파일을 미리보기 전으로 되돌린다.
+4. **설치.** 표를 확인하고 **이대로 설치**를 누른다. 서버가 `install.sh`와 `snapshot.sh`를 실행하고 `reports/` 아래에 기록한 뒤 결과(성공 / 확인 필요 / 실패)를 보여 준다.
+5. **끝내기.** 서버를 띄운 터미널에서 Ctrl-C를 누른다.
+
+- **승인**: 3단계의 미리보기 확인과 4단계의 **이대로 설치** 버튼이 승인이며, 사용자가 직접 누른다. 에이전트는 브라우저 자동화로도 화면의 선택, 미리보기, 설치 버튼을 대신 누르지 않는다.
+- **강제 종료**: 서버가 강제로 꺼졌으면(SIGKILL, 정전) 다시 켤 때 설정 파일이 미리보기 전으로 돌아간다.
+- **웹에서 하지 않는 것**(터미널 경로로 넘긴다): Claude 전용 설치 도구 gstack·spec-kit·graphify(서버가 `terminal_only`로 거절), 도구 설치(`설치` 체크는 기록하고 "수동 필요"로 표시), `--update-clones`, `--prune`(`STALE` 줄만 보여 줌), 초기화, 토큰을 쓰는 로드 테스트, `install-report.md`.
+- **동시 실행**: 웹과 터미널 어느 쪽이든 설치 중이면 잠금 때문에 다른 쪽은 `다른 설치가 실행 중`으로 멈춘다.
 
 ## 초기화 절차
 
@@ -213,6 +228,8 @@
  ├── bootstrap.sh                  # 전역 스킬 openskill-install 생성·설치
  ├── install.sh                    # 프로젝트 폴더에서 실행
  ├── scripts/build-picker.py       # manifest-setup.md로 picker.html을 다시 만든다
+ ├── scripts/selection.py          # 선택 검증·설정 파일 쓰기·멈춤 조건 줄 추출 (두 경로 공용)
+ ├── scripts/serve-picker.py       # 웹 경로 서버
  ├── picker.html                   # 설치 요청 2단계 선택 화면 (생성 결과)
  ├── uninstall.sh                  # 초기화 (백업 후 제거)
  ├── snapshot.sh                   # 설치 상태 기록
@@ -224,6 +241,8 @@
 ~/.openskill-install/              # OPENSKILL_HOME으로 변경 가능
  ├── manifest-setup.local.md       # 전역 설정: AI 툴, 전역 스킬, 도구
  ├── install-links                 # 링크 소유 정보 (전역·모든 프로젝트)
+ ├── lock/                         # 설치 잠금 (install.sh, uninstall.sh, selection.py apply, 서버. 실행 중만)
+ ├── open-<port>.html              # 웹 경로 열기 파일 (서버 실행 중만, 0600)
  ├── repo                          # 저장소 절대 경로 (bootstrap.sh 기록)
  └── skill/openskill-install/SKILL.md  # bootstrap.sh가 이 문서로 생성
 <프로젝트>/manifest-setup.local.md # 지역 설정: 지역 스킬

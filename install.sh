@@ -43,6 +43,37 @@ PROJECT_SETUP="${PROJECT_DIR}/manifest-setup.local.md"
 [ -f "$GLOBAL_SETUP" ] || die "전역 설정 파일이 없음: $GLOBAL_SETUP (AGENTS.md 설치 요청 처리 절차로 만든다)"
 
 mkdir -p "$OPENSKILL_HOME"
+
+# Install lock (docs/design/link-management/api_spec.md 4.5): one mkdir-based lock shared
+# with uninstall.sh and selection.py apply. --dry-run changes nothing, so it never locks.
+LOCK_DIR="$OPENSKILL_HOME/lock"
+LOCK_HELD=0
+SOURCES_FILE=""
+take_lock() {
+  local pid
+  if mkdir "$LOCK_DIR" 2>/dev/null; then printf '%s\n' "$$" > "$LOCK_DIR/pid"; LOCK_HELD=1; return 0; fi
+  pid="$(cat "$LOCK_DIR/pid" 2>/dev/null || true)"
+  # shortcut: a dead pid that is reused by another process looks alive, so the lock stays.
+  if [[ "$pid" =~ ^[0-9]+$ ]] && ! kill -0 "$pid" 2>/dev/null; then
+    warn "죽은 잠금을 치움 (pid $pid)"
+    rm -rf "$LOCK_DIR"
+    if mkdir "$LOCK_DIR" 2>/dev/null; then printf '%s\n' "$$" > "$LOCK_DIR/pid"; LOCK_HELD=1; return 0; fi
+    pid="$(cat "$LOCK_DIR/pid" 2>/dev/null || true)"
+  fi
+  if [[ "$pid" =~ ^[0-9]+$ ]]; then die "다른 설치가 실행 중 (pid $pid)"; fi
+  die "다른 설치가 실행 중 (pid ?) - 실행 중인 설치가 없으면 ${LOCK_DIR}를 지운다"
+}
+# One EXIT trap: a second `trap ... EXIT` later would replace this one and leave the lock behind.
+cleanup() {
+  [ -z "$SOURCES_FILE" ] || rm -f "$SOURCES_FILE"
+  if [ "$LOCK_HELD" = 1 ] && [ "$(cat "$LOCK_DIR/pid" 2>/dev/null || true)" = "$$" ]; then rm -rf "$LOCK_DIR"; fi
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+trap 'exit 129' HUP
+[ "$DRY_RUN" = 1 ] || take_lock
+
 migrate_state
 skill_md="$OPENSKILL_HOME/skill/openskill-install/SKILL.md"
 if [ -f "$skill_md" ] && [ "$REPO_ROOT/AGENTS.md" -nt "$skill_md" ]; then
@@ -137,7 +168,6 @@ stale_links "$(printf '%s\n' "$entries" | awk -F'|' '$2 == "global" || $2 == "to
 
 installed_bases=()
 SOURCES_FILE="$(mktemp)"
-trap 'rm -f "$SOURCES_FILE"' EXIT
 
 expected="$(printf '%s\n' "$entries" | wc -l | tr -d ' ')"
 processed=0

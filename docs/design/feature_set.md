@@ -2,7 +2,7 @@
 
 이 문서는 openskill-install 설계 문서의 목록이다. feature마다 폴더 하나를 두고, 폴더 안에 `api_spec.md`(명령·옵션·환경변수·입출력 파일·종료 코드·함수 계약)와 `dataflow.md`(흐름도, 단계별 입력·처리·출력, 실패 경로, 승인 지점)를 둔다.
 
-- 설계 문서는 **현재 코드의 동작**을 적는다. 새 기능은 설계하지 않는다.
+- 설계 문서는 **현재 코드의 동작**을 적는다. 새 기능은 설계하지 않는다. 예외: 상태가 "초안"인 feature와 다른 문서의 "구현 예정" 표시 부분은 아직 없는 계약을 적는다. 구현이 끝나면 코드 기준으로 다시 쓴다. 지금은 "초안"인 feature가 없다.
 - 설치 원칙, 설치 요청 처리 절차, 초기화 절차, 도구별 경로 같은 규칙의 원본은 [AGENTS.md](../../AGENTS.md)다. 설계 문서는 규칙을 옮겨 적지 않고 AGENTS.md의 절 이름으로 링크한다.
 - 코드는 줄 번호 대신 파일과 함수 이름으로 가리킨다.
 - 코드와 AGENTS.md가 다르면 설계 문서에서 고치지 않는다. 차이는 "불일치"로 따로 보고한다.
@@ -13,26 +13,28 @@
 |----|------|------|------|-----------|--------------|------|------|
 | F01 | 전역 스킬 부트스트랩 | `bootstrap` | AGENTS.md에서 전역 스킬 `openskill-install`을 만들고 설치된 AI 툴의 전역 스킬 디렉토리에 링크하며, 스킬이 AGENTS.md보다 오래됐는지 알린다 | `bootstrap.sh`(`tool_dirs`, `render_skill`), `install.sh`(AGENTS.md와 SKILL.md의 시각 비교), `tests/bootstrap_conflicts_test.sh` | F06 | 확정 | [api_spec](bootstrap/api_spec.md) · [dataflow](bootstrap/dataflow.md) |
 | F02 | 목록 문서(카탈로그) | `manifest-catalog` | 스킬·도구 목록 문서의 항목 형식, 번호·개수 규칙, 제외 목록과 이름 충돌 결정 문서의 형식을 정한다 | `manifest-skill-origin.md`, `manifest-tool-origin.md`, `manifest-by-purpose.md`, `manifest-setup.md`, `skill-excludes.md`, `skill-name-conflicts.md`, `tests/discrepancy2_test.sh`(문서 문구 검사) | 없음 | 확정 | [api_spec](manifest-catalog/api_spec.md) · [dataflow](manifest-catalog/dataflow.md) |
-| F03 | 선택 화면 | `picker` | 목록 문서와 설정 파일의 체크로 `picker.html`을 만들고, 브라우저에서 고른 결과를 `picker-selection.json`으로 내보낸다. 로컬 HTTP 서버도 포함한다 | `scripts/build-picker.py`, `scripts/serve-picker.py`, `picker.html`, `tests/picker_build_test.sh` | F02, F04, F05 | 확정 | [api_spec](picker/api_spec.md) · [dataflow](picker/dataflow.md) |
-| F04 | 설정 파일 | `setup-config` | 전역·지역 설정 파일을 해석해 AI 툴 목록과 `저장소\|범위` 목록을 만들고, 파일별로 허용하는 범위를 검사한다 | `install.sh`(`parse_setup`, `parse_ai_tools`, `global_entries`, `project_entries`, `--project`), `tests/discrepancy2_test.sh` | F02, F03, F06 | 확정 | [api_spec](setup-config/api_spec.md) · [dataflow](setup-config/dataflow.md) |
+| F03 | 선택 화면 | `picker` | 목록 문서와 설정 파일의 체크로 `picker.html`을 만들고, 브라우저에서 고른 결과를 `picker-selection.json`으로 내보낸다 | `scripts/build-picker.py`, `picker.html`, `tests/picker_build_test.sh` | F02, F04, F05 | 확정 | [api_spec](picker/api_spec.md) · [dataflow](picker/dataflow.md) |
+| F04 | 설정 파일 | `setup-config` | 전역·지역 설정 파일을 해석해 AI 툴 목록과 `저장소\|범위` 목록을 만들고, 파일별로 허용하는 범위를 검사한다 | `install.sh`(`parse_setup`, `parse_ai_tools`, `global_entries`, `project_entries`, `--project`), `scripts/selection.py`, `tests/selection_test.sh`, `tests/discrepancy2_test.sh` | F02, F03, F06 | 확정 | [api_spec](setup-config/api_spec.md) · [dataflow](setup-config/dataflow.md) |
 | F05 | 저장소 설치 | `repo-install` | 저장소를 clone·갱신하고, 유형별(플러그인, 스킬 폴더, Claude 전용 설치 도구, 보류, 도구)로 설치한 뒤 링크할 스킬 폴더 목록을 넘긴다 | `lib/repos.sh`, `lib/common.sh`(`run_in`, `run`, `emit_source`), `install.sh`(항목 반복과 처리 수 검사), `tests/ensure_clone_test.sh`, `tests/plannotator_link_test.sh` | F02, F04, F06 | 확정 | [api_spec](repo-install/api_spec.md) · [dataflow](repo-install/dataflow.md) |
-| F06 | 링크 관리 | `link-management` | 스킬 폴더를 툴 디렉토리에 링크하고 소유를 기록하며, 충돌·제외·STALE·prune·깨진 링크를 처리한다 | `lib/common.sh`(로그 함수, 링크 소유 함수), `lib/targets.sh`, `tests/stale_links_test.sh`, `tests/stale_links_nested_test.sh`, `tests/plannotator_link_test.sh` | F02, F04, F05 | 확정 | [api_spec](link-management/api_spec.md) · [dataflow](link-management/dataflow.md) |
+| F06 | 링크 관리 | `link-management` | 스킬 폴더를 툴 디렉토리에 링크하고 소유를 기록하며, 충돌·제외·STALE·prune·깨진 링크를 처리한다 | `lib/common.sh`(로그 함수, 링크 소유 함수), `lib/targets.sh`, `tests/stale_links_test.sh`, `tests/stale_links_nested_test.sh`, `tests/plannotator_link_test.sh`, `install.sh`(설치 잠금 `take_lock`, `cleanup`), `tests/lock_test.sh` | F02, F04, F05 | 확정 | [api_spec](link-management/api_spec.md) · [dataflow](link-management/dataflow.md) |
 | F07 | 상태 기록과 보고 | `snapshot-report` | 설치 상태를 파일로 남겨 실행끼리 비교하고, 그 결과로 설치보고서를 쓴다 | `snapshot.sh`, `tests/discrepancy2_test.sh`, AGENTS.md "설치 요청 처리 절차" 6~7단계 | F05, F06 | 확정 | [api_spec](snapshot-report/api_spec.md) · [dataflow](snapshot-report/dataflow.md) |
-| F08 | 초기화 | `uninstall` | 설치한 링크·플러그인·마켓플레이스를 지우고 실제 파일은 백업으로 옮기며, 되돌릴 기록을 남긴다 | `uninstall.sh`, `tests/uninstall_safety_test.sh`, `tests/plugin_names_test.sh` | F05, F06, F07 | 확정 | [api_spec](uninstall/api_spec.md) · [dataflow](uninstall/dataflow.md) |
+| F08 | 초기화 | `uninstall` | 설치한 링크·플러그인·마켓플레이스를 지우고 실제 파일은 백업으로 옮기며, 되돌릴 기록을 남긴다 | `uninstall.sh`, `tests/uninstall_safety_test.sh`, `tests/plugin_names_test.sh`, `tests/lock_test.sh` | F05, F06, F07 | 확정 | [api_spec](uninstall/api_spec.md) · [dataflow](uninstall/dataflow.md) |
+| F09 | 웹 설치 | `web-install` | 프로젝트 폴더에서 띄운 로컬 서버가 선택 화면을 내고, 화면에서 미리보기(`install.sh --dry-run`)·확인·설치·결과 확인까지 한다. 터미널 경로와 같은 설정 파일·`selection.py`·`install.sh`·잠금을 쓴다 | `scripts/serve-picker.py`, `tests/web_install_test.sh` | F03, F04, F05, F06, F07 | 확정 | [api_spec](web-install/api_spec.md) · [dataflow](web-install/dataflow.md) |
 
 의존 feature는 "이 feature가 읽거나 부르는 것을 가진 feature"다. F05와 F06은 서로 의존한다: F05가 `emit_source`로 링크할 폴더 목록 파일을 쓰고 F06이 그 파일을 읽어 링크한다. F05는 F06의 `tool_on`으로 선택된 툴을 확인한다. 각 옵션·환경변수·함수·파일은 한 feature의 `api_spec.md`에만 계약으로 적고, 그것을 쓰는 다른 feature는 링크한다.
 
 - F03 ↔ F04는 파일 두 개가 반대 방향으로 간다. F03(`build-picker.py`)이 F04의 설정 파일을 읽고, F04(에이전트)가 F03의 `picker-selection.json`을 읽는다. 함수 호출은 없다.
 - F03이 F05에 의존하는 이유는 `<OPENSKILL_STORE>/<이름>/README.md`(기본 `<저장소>/works/<이름>/`)를 읽기 때문이다(clone 읽기이며 함수 호출이 아니다).
+- F09는 F03의 화면 생성(`build_payload`, `render`)과 F04의 `selection.py`를 불러 쓰고, F05의 `install.sh`와 F07의 `snapshot.sh`를 실행하며, F06이 형식을 정한 잠금을 잡는다. F04의 `selection.py apply`도 같은 잠금을 잡는다.
 - F04가 F06에 의존하는 이유는 `parse_ai_tools` 검사와 `global_entries`·`project_entries`가 F06의 `die`·`warn`을 쓰기 때문이다.
 
 ## 불일치 목록
 
-코드와 AGENTS.md, 문서끼리 다른 곳이다. 설계 문서에서는 고치지 않고 표시만 한다. 상태는 `남음`(아직 안 고쳐짐), `해결 (#8)`(1차 수정, main에 머지됨), `해결 (#9)`(2차 수정과 문서 정리), `해결 (#10)`(CRLF 수정)다. 해결된 항목은 상세 문서 8절에서 뺐고 이 표에만 남긴다. 남은 항목의 상세는 링크한 문서 8절에 있다. 새 불일치를 찾으면 다음 번호(N26부터)를 붙이고 이 표와 해당 문서 8절에 함께 적는다.
+코드와 AGENTS.md, 문서끼리 다른 곳이다. 설계 문서에서는 고치지 않고 표시만 한다. 상태는 `남음`(아직 안 고쳐짐), `해결 (#8)`(1차 수정, main에 머지됨), `해결 (#9)`(2차 수정과 문서 정리), `해결 (#10)`(CRLF 수정), `해결 (#1)`(웹 설치 구현)다. 해결된 항목은 상세 문서 8절에서 뺐고 이 표에만 남긴다. 남은 항목의 상세는 링크한 문서 8절에 있다. 새 불일치를 찾으면 다음 번호(N26부터)를 붙이고 이 표와 해당 문서 8절에 함께 적는다.
 
 | 번호 | 한 줄 요약 | 상태 | 상세 |
 |------|-----------|------|------|
-| N1 | `serve-picker.py`가 AGENTS.md·README.md에 없고 현재 `picker.html`이 부르지 않는다. docstring과 `near_root`도 다르다 | 남음 | [F03](picker/api_spec.md) |
+| N1 | `serve-picker.py`가 AGENTS.md·README.md에 없고 현재 `picker.html`이 부르지 않는다. docstring과 `near_root`도 다르다 | 해결 (#1) | [F09](web-install/api_spec.md) |
 | N2 | 환경변수 `OPENSKILL_PROJECT`가 AGENTS.md에 없다 | 해결 (#9) | [F03](picker/api_spec.md) |
 | N3 | `build-picker.py`가 clone README를 `works/<이름>`에서만 읽어 `OPENSKILL_STORE`를 무시한다 | 해결 (#9) | [F03](picker/api_spec.md) |
 | N4 | 체크 문법의 구현이 세 곳에서 다르다(`[ x]` 처리, 마지막 체크 사용, 우선순위) | 해결 (#9) | [F03](picker/api_spec.md), [F04](setup-config/api_spec.md) |

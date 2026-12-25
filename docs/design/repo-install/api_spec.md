@@ -101,7 +101,7 @@ F05는 `install.sh`의 옵션 해석을 소유한다. `--prune`은 [F06](../link
 plugin_repo <repo> <github-path> <plugin-name> <marketplace-source|""> <plugin-id> <scope> <base>
 ```
 
-**이 줄 형식(단어 순서, 줄 시작이 `plugin_repo`, 줄 이음 `\`)과 `for pack in ...; do` 줄, `plannotator@plannotator` 문자열을 바꾸면 F08이 플러그인을 못 찾는다.** 새 플러그인 호출을 만들 때는 F08의 `plugin_names`(F08 [api_spec](../uninstall/api_spec.md))가 읽을 수 있는 형태로 쓴다.
+**이 줄 형식(단어 순서, 줄 시작이 `plugin_repo`, 줄 이음 `\`)과 `for pack in ...; do` 줄, `plannotator@plannotator` 문자열을 바꾸면 F08이 플러그인을 못 찾고, F04 `selection.plugin_repos()`(웹 미리보기의 "훅 포함 플러그인" 표시)도 틀린다.** 새 플러그인 호출을 만들 때는 F08의 `plugin_names`(F08 [api_spec](../uninstall/api_spec.md))가 읽을 수 있는 형태로 쓴다.
 
 ## 5. 함수 계약
 

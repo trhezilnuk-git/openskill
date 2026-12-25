@@ -122,4 +122,32 @@ set +e; out="$(build "$T/conflict.html")"; rc=$?; set -e
 [ "$rc" != 0 ] || fail "N4 conflict: build exited 0"
 [[ "$out" == *caveman* ]] || fail "N4 conflict: item name missing: $out"
 
-echo "PASS picker_build N3 N4 N8 N9 N15"
+# --- L4: esc() escapes quotes too (node runs the template's own esc) ---
+node -e '
+const html = require("fs").readFileSync(process.argv[1], "utf8");
+const m = /function esc\(s\) \{[\s\S]*?\n\}/.exec(html);
+if (!m) { console.error("esc not found"); process.exit(1); }
+const esc = new Function(m[0] + "; return esc;")();
+const got = esc("<b a=\"x\" b=\x27y\x27>&");
+if (got !== "&lt;b a=&quot;x&quot; b=&#39;y&#39;&gt;&amp;") { console.error("esc gave " + got); process.exit(1); }
+' "$T/picker.html" || fail "L4 esc does not escape quotes"
+
+# --- file page has no server panel; server page has it and puts the nonce on the one executing script ---
+python3 -I -B - "$REPO_ROOT" <<'PY' || fail "server panel render"
+import importlib.util, sys
+spec = importlib.util.spec_from_file_location("bp", sys.argv[1] + "/scripts/build-picker.py")
+bp = importlib.util.module_from_spec(spec); spec.loader.exec_module(bp)
+payload = bp.build_payload(None, None, claude_selected=True)
+page = bp.render(payload)
+for bad in ('id="srv"', 'id="dlg"', "fetch(", "location.hash", "sessionStorage", "nonce="):
+    assert bad not in page, "file page has " + bad
+payload["server"] = True
+srv = bp.render(payload, "N0nce_-x")
+assert srv.count('<script nonce="N0nce_-x">') == 1 and srv.count("<script>") == 0, "nonce script tag"
+for need in ('id="srv"', 'id="dlg"', "textContent", 'role="alert"', 'role="status"'):
+    assert need in srv, "server page lacks " + need
+assert "innerHTML" not in srv.split("// ---- server panel")[1], "server panel uses innerHTML"
+assert "onclick=" not in srv, "inline handler (CSP)"
+PY
+
+echo "PASS picker_build N3 N4 N8 N9 N15 L4 panel"

@@ -2,8 +2,9 @@
 
 ## 1. 개요
 
-- **목적**: 목록 문서와 설정 파일의 체크로 `picker.html`을 만들고, 브라우저에서 고른 결과를 `picker-selection.json`으로 내려받게 한다. 로컬 HTTP 서버(`serve-picker.py`)도 이 feature에 속한다.
-- **근거 코드**: `scripts/build-picker.py`(전체), `scripts/serve-picker.py`(전체), `picker.html`(생성 결과. 안의 JavaScript는 `build-picker.py`의 `render`가 만든다)
+- **목적**: 목록 문서와 설정 파일의 체크로 `picker.html`을 만들고, 브라우저에서 고른 결과를 `picker-selection.json`으로 내려받게 한다. 로컬 HTTP 서버 `scripts/serve-picker.py`는 [F09 웹 설치](../web-install/api_spec.md)로 옮겼다(CEO 결정 Q2=A).
+- **근거 코드**: `scripts/build-picker.py`(전체), `picker.html`(생성 결과. 안의 JavaScript는 `build-picker.py`의 `render`가 만든다)
+- 설정 해석·허용 값 함수(`sections`, `checks_of`, `conflicts_of`, `status_for`, `allowed`, `HOLD`, `CLAUDE_ONLY`, `SCOPE`, `CHECKED`, `CLAUDE_BOX`)는 `scripts/selection.py`에 있고 `build-picker.py`는 그것을 파일 경로로 불러 쓴다([F04 api_spec](../setup-config/api_spec.md) 5.1절). `main`은 `build_payload`와 쓰기로 나뉘어 있고, payload에는 `server`·`claudeOnly`가, 서버 화면의 내려받기 JSON에는 `tools`가 더 있다(4.2·4.3·5.1절).
 - **규칙 원본**: [AGENTS.md](../../../AGENTS.md)의 "설치 요청 처리 절차" 2단계(picker를 열고 선택을 받음)와 3단계(선택 확인), "문서" 표의 `picker.html` 행. 이 문서는 규칙을 옮기지 않고 코드가 실제로 하는 일을 적는다.
 - **목록**: [feature_set.md](../feature_set.md)의 F03 행
 - **흐름**: [dataflow.md](dataflow.md)
@@ -19,27 +20,7 @@
 
 ### 2.2 `scripts/serve-picker.py`
 
-| 옵션 | 소유 | 하는 일 |
-|------|------|---------|
-| `--port <정수>` | F03 | 대기 포트. 기본 `8765` |
-| `--directory <경로>` | F03 | 서버가 파일을 내주는 루트. 기본은 저장소 루트. `resolve()`한 값을 쓴다 |
-
-- 바인드 주소는 `127.0.0.1` 고정이다. 시작하면 `http://127.0.0.1:<port>/picker.html root=<루트>`를 stdout에 한 줄 쓰고 계속 실행한다(`serve_forever`).
-- 값 검사는 `argparse`에 맡긴다. 정수가 아닌 `--port`는 `argparse`가 종료 2로 끝낸다.
-
-### 2.3 HTTP 엔드포인트 (`serve-picker.py`)
-
-모든 응답에 `Cache-Control: no-store`가 붙는다. `do_GET`만 정의하며 파일을 쓰지 않는다.
-
-| 요청 | 처리 | 성공 응답 | 404 조건 |
-|------|------|-----------|----------|
-| `GET /openskill-manifest?path=<경로>` | `serve_named` | 200, `text/markdown; charset=utf-8`, 파일 내용 | `global_setup()`이 `None`이거나, `path`(`~` 확장 후)가 `global_setup()` 값과 같지 않거나, 그 파일이 없음 |
-| `GET <경로>/manifest-setup.local.md` (경로 끝 이름이 이 파일 이름) | `serve_relative` | 200, `text/markdown; charset=utf-8`, 파일 내용 | `루트/경로`를 `resolve()`한 파일의 폴더가 루트도 루트 아래도 아님, 이름이 다름, 파일이 없음 |
-| 그 밖의 `GET` | 표준 `SimpleHTTPRequestHandler`가 루트 아래 정적 파일을 내줌 | 200 | 파일 없음(표준 404) |
-
-- `global_setup()`은 루트의 `picker.html`(없으면 `루트/openskill-install/picker.html`)에서 `"globalSetup": "`로 시작하는 문자열 값을 찾아 경로로 돌려준다. 파일이나 그 값이 없으면 `None`이다.
-- `translate_path`는 이름이 `/manifest-setup.local.md`로 끝나는 경로를 `루트/missing-manifest`로 바꾼다. 위 두 번째 행의 `do_GET`이 먼저 가로채므로 정적 경로로는 이 파일이 나가지 않는다.
-- 이 서버는 현재 `picker.html`이 부르지 않는다(8절 N1).
+[F09 api_spec](../web-install/api_spec.md)로 옮겼다. 지금 코드의 옵션·엔드포인트는 그 문서 2.4절, N1은 그 문서 8절에 있다.
 
 ## 3. 환경변수와 내부 변수
 
@@ -49,7 +30,7 @@
 | `OPENSKILL_PROJECT` | 환경변수 | 현재 폴더(`os.getcwd()`) | F03 | `build-picker.py`가 지역 설정 파일 `<프로젝트>/manifest-setup.local.md`를 찾는 위치. 이 스크립트만 읽는다([AGENTS.md](../../../AGENTS.md)에 적혀 있다) |
 | `HOME` | 환경변수 | | [F04](../setup-config/api_spec.md) | `OPENSKILL_HOME` 기본값의 `~` 확장 |
 | `OPENSKILL_STORE` | 환경변수 | `<저장소>/works` | [F05](../repo-install/api_spec.md) | `repo_copy`가 README 발췌를 `<OPENSKILL_STORE>/<이름>`에서 읽는 위치 |
-| `ROOT` | 내부 | `scripts/`의 상위 폴더 | F03 | 두 스크립트의 파일 기준. `serve-picker.py`는 `--directory`로 바꾼다 |
+| `ROOT` | 내부 | `scripts/`의 상위 폴더 | F03 | 파일 기준 |
 | `SAMPLE`, `PURPOSE`, `OUT` | 내부 | `ROOT`의 `manifest-setup.md`, `manifest-by-purpose.md`, `picker.html` | F03 | 읽는 샘플, 읽는 용도별 문서, 쓰는 화면 |
 | `CHECKED`, `CLAUDE_BOX` | 내부 | 정규식 | F03 | 체크 줄(`- [<공백·x>] <값>`)과 `- [x] Claude` 줄을 찾는다 |
 | `HOLD` | 내부 | `knowledge-work-plugins`, `billion-context`, `Continuous-Claude-v3` | F03 | 설치 보류 3개. 선택 불가 |
@@ -88,7 +69,10 @@
 - `items[]` 필드: `kind`(`skill`/`tool`), `number`, `name`, `categoryId`, `category`, `reason`, `why`, `gain`, `benefit`, `caution`, `install`, `official`, `repo`, `github`, `slug`, `license`, `note`, `current`, `choices`, `locked`, `recommended`.
   - `choices`: 고를 수 있는 값. `allowed`가 정한다(5절). 빈 배열이면 선택 불가이며 `current`는 `선택 불가`다.
   - `current`: 파이썬이 `status_for`로 정한 시작 값이다. `choices`에 없는 값이면 `main`이 `미설치`로 바꾼다. 화면은 이 값을 그대로 쓰고 다시 계산하지 않는다.
-- 화면 JavaScript는 `Google Fonts` 스타일시트 한 개를 네트워크에서 가져온다. 화면 데이터를 가져오는 `fetch(` 호출은 없다(8절 N1). 저장 위치 안내용 `SETUP_FILE`은 고정 표기(`~/.openskill-install/manifest-setup.local.md`, `<프로젝트>/manifest-setup.local.md`)다.
+- payload 필드 `server`(파일로 쓸 때는 `null`, 서버 화면은 `true`. [F09 api_spec](../web-install/api_spec.md) 4.3절)와 항목 필드 `claudeOnly`(`CLAUDE_ONLY`에 드는지)가 있다. `server`가 `null`이면 화면은 지금처럼 내려받기만 한다(AC-P5). 토큰·툴 감지·작업 id는 payload에 넣지 않는다. 서버 화면은 그 값을 토큰이 필요한 `GET /api/state`로 받는다.
+- (보안) `render(data, nonce=None)`. `nonce`가 있으면 두 `<script>` 태그(데이터 JSON, 화면 코드)에 `nonce="<값>"`을 넣는다. 서버는 CSP 헤더의 `script-src 'nonce-<값>'`과 같은 값을 준다. 파일로 쓸 때(`main`)는 `nonce`가 없어 속성을 넣지 않고, file://에는 CSP 헤더가 없으므로 화면은 지금처럼 돈다. 인라인 이벤트 속성(`onclick=` 등)을 템플릿에 더하지 않는다(CSP가 막는다). `style=` 속성은 CSP의 `style-src 'unsafe-inline'`이 허용하므로 막히지 않는다.
+- (보안) 화면 JavaScript의 `esc`가 `&`·`<`·`>`에 더해 `"`·`'`도 바꾼다. 따옴표를 바꿔 두면 `innerHTML`의 속성 자리(`href`, `data-choice`)에 나중에 다른 값을 넣어도 속성을 벗어나지 못한다(지금은 추적 파일의 값만 들어간다). 서버에서 온 문자열(로그 등)은 `esc`+`innerHTML`이 아니라 `textContent`로 넣는다([F09](../web-install/api_spec.md) 4.3절).
+- 화면 JavaScript는 `Google Fonts` 스타일시트 한 개를 네트워크에서 가져온다. 화면 데이터를 가져오는 `fetch(` 호출은 없다([F09](../web-install/api_spec.md) 8절 N1). 저장 위치 안내용 `SETUP_FILE`은 고정 표기(`~/.openskill-install/manifest-setup.local.md`, `<프로젝트>/manifest-setup.local.md`)다.
 - 읽는 곳: 브라우저(file:// 또는 서버).
 
 ### 4.3 `picker-selection.json` (W, 브라우저)
@@ -110,6 +94,7 @@
 - `selections[]`는 항목 80개(스킬 50, 도구 30)를 모두 담는다. `choices`가 비어 있는 항목(보류 3개와, Claude를 고르지 않았을 때의 Claude 전용 4개)은 `choice`가 `미설치`다. AI 툴은 JSON에 없다. 에이전트가 1단계에서 정한 값을 확인 표에 넣는다.
 - `choice` 값: 스킬 `미설치`·`전역`·`지역`, 도구 `미설치`·`설치`. 시작 값은 `main`이 `choices`로 거른 `current`이므로 허용 밖 값은 나가지 않는다.
 - 읽는 곳: 에이전트(F04의 3~4단계). 다운로드 폴더와 프로젝트 폴더의 같은 이름 파일 중 새것을 쓰고, 설정 파일에 옮기는 규칙은 [F04 api_spec](../setup-config/api_spec.md)가 원본이다. 이 파일을 읽는 스크립트는 없다.
+- 서버 화면에서 내려받으면 화면에서 체크한 AI 툴 목록 `tools`를 더한다(파일로 연 화면은 넣지 않는다. [F09 api_spec](../web-install/api_spec.md) 4.4절). 이 파일을 `scripts/selection.py check`·`apply`가 읽는다([F04 api_spec](../setup-config/api_spec.md) 2.1절).
 
 ## 5. 함수 계약
 
@@ -132,23 +117,13 @@
 | `status_for(kind, name, global_checks, project_checks)` | → `설치`·`전역`·`지역`·`미설치` | 도구는 전역 `설치`만. 스킬은 전역의 `전역`이 먼저, 그다음 지역의 `지역` |
 | `allowed(kind, name, claude_selected)` | → 고를 수 있는 값 목록 | `HOLD`이거나 `CLAUDE_ONLY`인데 Claude 미선택이면 `[]`. 도구는 `[미설치, 설치]`. 스킬은 `SCOPE`에 있으면 그 값, 없으면 `[미설치, 전역, 지역]` |
 | `locked_reason(name, claude_selected)` | → 문자열 | 보류·Claude 미선택·범위 제한 항목의 안내 문구. 일반 항목은 `""` |
-| `render(data)` | payload → HTML 문자열 | `picker.html` 전체를 만든다. 화면 JavaScript(`buildCats`, `matchesQuery`, `draw`, 저장 버튼)가 여기에 들어 있다. 설정 파일을 읽는 코드는 없다 |
+| `render(data, nonce=None)` | payload → HTML 문자열 | `picker.html` 전체를 만든다. `nonce`는 4.2절. 화면 JavaScript(`buildCats`, `matchesQuery`, `draw`, 저장 버튼)가 여기에 들어 있다. 설정 파일을 읽는 코드는 없다 |
+| `build_payload(home, project, claude_selected=None)` | → payload | `main`의 체크 읽기·항목 만들기·누락 검사를 떼어 낸 것. `claude_selected`가 `None`이면 전역 설정 파일의 `CLAUDE_BOX`로 정한다. `home`·`project`가 `None`이면 설정 파일을 읽지 않고 모든 `current`가 `미설치`(선택 불가는 `선택 불가`)다. 충돌·누락이면 예외(문구는 6절과 같다). [F09](../web-install/api_spec.md)가 `build_payload(None, None, claude_selected=True)`로 부른다 |
 | `main()` | 없음 → 종료 코드 | 환경변수 읽기 → 체크 충돌 검사 → 항목 만들기 → `purpose에 없는 항목` 검사 → payload 만들기 → 쓰기. 성공 0, 충돌·누락 1 |
 
 ### 5.2 `scripts/serve-picker.py`
 
-| 함수·메서드 | 하는 일 |
-|-------------|---------|
-| `global_setup()` | 2.3절. `picker.html`에 박힌 전역 설정 경로를 `Path`로 돌려주고, 못 찾으면 `None`. 지금 `picker.html`에는 `globalSetup`이 없어 항상 `None`이다(8절 N1) |
-| `Handler.__init__` | `directory=str(ROOT)`로 표준 핸들러를 초기화 |
-| `Handler.translate_path(path)` | 2.3절. 설정 파일 이름으로 끝나는 경로를 `루트/missing-manifest`로 바꿈 |
-| `Handler.root()` | 현재 `ROOT`를 돌려줌 |
-| `Handler.end_headers()` | `Cache-Control: no-store`를 더한다 |
-| `Handler.do_GET()` | `/openskill-manifest` → `serve_named`, 설정 파일 이름으로 끝남 → `serve_relative`, 그 밖 → 표준 정적 처리 |
-| `Handler.serve_relative(url_path)` | 2.3절 두 번째 행 |
-| `Handler.near_root(folder)` | `folder`가 루트이거나 루트 아래이면 참(8절 N1) |
-| `Handler.serve_named(raw)` | 2.3절 첫 번째 행 |
-| `main()` | 옵션을 읽고 `ROOT`를 정하고 `127.0.0.1`에서 대기 |
+[F09 api_spec](../web-install/api_spec.md) 2.4·5.1절로 옮겼다.
 
 ## 6. 출력 문구와 종료 코드
 
@@ -157,8 +132,6 @@
 | `wrote <OUT> (<N> items, claude=<yes\|no>)` | stdout | `main` (`build-picker.py`) | 0 |
 | `<이름> <이름>: 미설치와 다른 옵션이 함께 체크됨` | stderr | `main` (`build-picker.py`) | 1. `picker.html`은 쓰지 않음 |
 | `purpose에 없는 항목: <이름>, <이름>` | stderr | `main` (`build-picker.py`) | 1. `picker.html`은 쓰지 않음 |
-| `http://127.0.0.1:<port>/picker.html root=<루트>` | stdout | `main` (`serve-picker.py`) | 계속(서버 실행 중) |
-| HTTP 404 | 응답 | `serve_relative`, `serve_named`, 표준 핸들러 | 서버는 계속 |
 
 - 화면 안의 안내 문구(예: `picker-selection.json을 내려받았다. ...`, `선택을 미설치로 되돌렸다. 파일은 아직 내려받지 않았다.`)는 JavaScript가 화면에 쓰며 종료 코드와 무관하다.
 - 읽을 수 없는 파일이나 쓰기 권한 오류는 따로 처리하지 않는다. 파이썬이 예외를 내고 종료 1이다.
@@ -172,29 +145,28 @@
 | `picker-selection.json` | 파일 | F03(브라우저)이 씀. F04의 에이전트가 읽어 설정 파일에 옮김 | 이 문서 4.3절(형식), [F04 api_spec](../setup-config/api_spec.md)(옮기는 규칙) |
 | `<OPENSKILL_STORE>/<이름>/README.md` | 파일 | F05가 clone한 것을 F03이 읽음(함수 호출 아님) | [F05 api_spec](../repo-install/api_spec.md) |
 | `OPENSKILL_HOME`, `OPENSKILL_STORE` | 환경변수 | F04·F05가 정함. F03이 읽음 | [F04 api_spec](../setup-config/api_spec.md) |
-| `picker.html` | 파일 | F03(`build-picker.py`)이 씀. `serve-picker.py`와 브라우저가 읽음 | 이 문서 4.2절 |
+| `picker.html` | 파일 | F03(`build-picker.py`)이 씀. 브라우저가 읽음 | 이 문서 4.2절 |
+| `build_payload`, `render`, `selection.py` 함수 | 함수 | F09(`serve-picker.py`)가 F03의 `build_payload`·`render`를 불러 서버 화면을 메모리에서 만듦. F03은 F04의 `selection.py` 함수를 부름 | [F09 api_spec](../web-install/api_spec.md) 4.3절, [F04 api_spec](../setup-config/api_spec.md) 5.1절 |
 | picker를 열고 선택을 받는 절차 | 절차 | 에이전트 | [AGENTS.md](../../../AGENTS.md) "설치 요청 처리 절차" 2·3단계 |
 
 ## 8. 불일치
 
-고치지 않고 표시만 한다. 번호는 [feature_set.md](../feature_set.md)의 "불일치 목록"을 따른다. 해결된 불일치(N2·N3·N4·N8·N9·N15)는 이 절에서 뺐고 목록에 상태만 남겼다.
+고치지 않고 표시만 한다. 번호는 [feature_set.md](../feature_set.md)의 "불일치 목록"을 따른다. 해결된 불일치(N2·N3·N4·N8·N9·N15)는 이 절에서 뺐고 목록에 상태만 남겼다. N1은 `serve-picker.py`와 함께 [F09](../web-install/api_spec.md) 8절로 옮겼다. 지금 이 feature에 남은 불일치는 없다.
 
 | ID | 내용 | 근거 |
 |----|------|------|
-| N1 | `scripts/serve-picker.py`가 AGENTS.md·README.md에 없다. 게다가 현재 `picker.html`에는 `fetch(` 호출이 0개라 서버의 두 엔드포인트(`*/manifest-setup.local.md`, `/openskill-manifest`)를 쓰는 쪽이 없다. 화면은 데이터를 HTML에 넣어 file://로 동작한다. `picker.html`에 `globalSetup`이 없어져 `global_setup()`은 항상 `None`이고 `/openskill-manifest`는 늘 404다. 이 서버의 `serve-picker.py` 머리 주석(docstring)은 설정 파일을 "served folder or a parent of it"에서 답한다고 쓰지만, `near_root`는 폴더가 루트이거나 **루트 아래**일 때만 참이다(루트의 상위 폴더는 404) | `grep -c 'fetch(' picker.html` = 0, `grep -n 'serve-picker' AGENTS.md README.md` 결과 없음, `build-picker.py` 머리 주석, `grep -c globalSetup picker.html` = 0, `near_root`의 `root in folder.parents`. 임시 폴더에서 `--directory`를 하위 폴더로 정하고 `curl --path-as-is http://127.0.0.1:<port>/../manifest-setup.local.md`를 요청하면 404
 
 ## 9. 확인 방법
 
 ```sh
 # 함수 목록 대조: 출력이 없으면 통과
 for n in read sections flush fields_of checks_of conflicts_of purpose_of readme_text prose_bits repo_copy github license_of note_of \
-         status_for allowed locked_reason render main global_setup Handler translate_path root \
-         end_headers do_GET serve_relative near_root serve_named; do
+         status_for allowed locked_reason render main; do
   grep -qw "$n" docs/design/picker/api_spec.md || echo "MISSING $n"; done
 # 옵션·환경변수·문구가 코드에 있는지: 출력이 없으면 통과
-for s in '"--port"' '"--directory"' "OPENSKILL_HOME" "OPENSKILL_PROJECT" "OPENSKILL_STORE" "purpose에 없는 항목: " "미설치와 다른 옵션이 함께 체크됨" "wrote " "root=" "no-store"; do
-  grep -qF -- "$s" scripts/build-picker.py scripts/serve-picker.py || echo "NOT IN CODE: $s"; done
-# N1·해결 항목의 근거: 모두 0
+for s in "OPENSKILL_HOME" "OPENSKILL_PROJECT" "OPENSKILL_STORE" "purpose에 없는 항목: " "미설치와 다른 옵션이 함께 체크됨" "wrote "; do
+  grep -qF -- "$s" scripts/build-picker.py || echo "NOT IN CODE: $s"; done
+# 해결 항목(N9)과 F09 N1의 근거: 모두 0
 grep -c 'fetch(' picker.html
 grep -c 'globalSetup' picker.html
 grep -c "$HOME" picker.html
@@ -211,6 +183,4 @@ printf '# AI 툴 선택\n- [x] Claude\n# 스킬\n## 1. superpowers\n- [x] 전역
 OPENSKILL_HOME=$T/oh OPENSKILL_PROJECT=$T/proj python3 -I $T/repo/scripts/build-picker.py   # wrote ... (80 items, claude=yes)
 printf '# AI 툴 선택\n- [x] Claude\n# 스킬\n## 1. superpowers\n- [x] 미설치\n- [x] 전역\n' > $T/oh/manifest-setup.local.md
 OPENSKILL_HOME=$T/oh OPENSKILL_PROJECT=$T/proj python3 -I $T/repo/scripts/build-picker.py   # superpowers: 미설치와 다른 옵션이 함께 체크됨, 종료 1
-python3 -I $T/repo/scripts/serve-picker.py --port 18765 &                                      # 확인 뒤 kill
-curl -si http://127.0.0.1:18765/manifest-setup.local.md | head -1                              # 404 (사본 루트에 설정 파일이 없음)
 ```
