@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Generates the global "openskill-install" skill from AGENTS.md and links it into
+# Generates the global "openskill" skill from AGENTS.md and links it into
 # the global skill dir of every installed AI tool. Rerun after editing AGENTS.md.
 # Usage: ./bootstrap.sh [--dry-run]
 set -euo pipefail
@@ -7,7 +7,11 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 OPENSKILL_HOME="${OPENSKILL_HOME:-$HOME/.openskill-install}"
 STATE_FILE="${OPENSKILL_HOME}/install-links"
-SKILL_DIR="${OPENSKILL_HOME}/skill/openskill-install"
+SKILL_NAME=openskill
+SKILL_DIR="${OPENSKILL_HOME}/skill/${SKILL_NAME}"
+# The skill used to be called openskill-install; its links, record and folder are moved away below.
+OLD_SKILL_NAME=openskill-install
+OLD_SKILL_DIR="${OPENSKILL_HOME}/skill/${OLD_SKILL_NAME}"
 
 # shellcheck source=lib/common.sh
 source "${REPO_ROOT}/lib/common.sh"
@@ -37,11 +41,11 @@ tool_dirs() {
 render_skill() {
   cat <<EOF
 ---
-name: openskill-install
-description: 외부 AI 스킬·도구를 고른 AI 툴(Claude, Codex, Gemini, Antigravity, Cursor, Cline)에 설치하거나 초기화한다. "/openskill-install", "스킬 설치해줘", "스킬 골라서 설치해줘", "스킬 초기화해줘", "install skills"처럼 스킬 설치·변경·제거를 요청할 때 쓴다. /openskill-install은 picker.html을 열고, 내려받은 picker-selection.json의 미설치·전역·지역·설치를 설치에 쓴다.
+name: ${SKILL_NAME}
+description: 외부 AI 스킬·도구를 고른 AI 툴(Claude, Codex, Gemini, Antigravity, Cursor, Cline)에 설치하거나 초기화한다. "/openskill", "스킬 설치해줘", "스킬 골라서 설치해줘", "스킬 초기화해줘", "install skills"처럼 스킬 설치·변경·제거를 요청할 때 쓴다. /openskill은 picker.html을 열고, 내려받은 picker-selection.json의 미설치·전역·지역·설치를 설치에 쓴다.
 ---
 
-# openskill-install
+# ${SKILL_NAME}
 
 이 스킬은 \`$REPO_ROOT/bootstrap.sh\`가 \`$REPO_ROOT/AGENTS.md\`에서 만들었다. 내용이 다르면 AGENTS.md가 기준이다.
 
@@ -60,19 +64,85 @@ grep -q '^## 설치 요청 처리 절차' "$REPO_ROOT/AGENTS.md" || die "AGENTS.
 dirs="$(tool_dirs)"
 [ -n "$dirs" ] || die "설치된 AI 툴을 찾지 못함"
 
+# Old-name links this script made and may remove. All three must hold: a symlink,
+# recorded in STATE_FILE as ours, pointing at the old skill folder. Candidates are
+# the links in the current tool dirs plus every recorded one (tool dirs that are
+# gone from tool_dirs); anything else is only reported by old_link_state.
+old_candidates() {
+  { while IFS= read -r d; do printf '%s\n' "$d/$OLD_SKILL_NAME"; done <<< "$dirs"
+    [ -f "$STATE_FILE" ] && awk -F'\t' -v o="$OLD_SKILL_NAME" '$2 == o {print $1}' "$STATE_FILE"
+  } | sort -u
+}
+is_our_old_link() {
+  [ -L "$1" ] && [ "$(link_owner "$1")" = "$OLD_SKILL_NAME" ] && [ "$(readlink "$1")" = "$OLD_SKILL_DIR" ]
+}
+
+# True when the new name at <dest> belongs to someone else (link_one would not take it).
+new_link_blocked() {
+  local dest="$1"
+  if [ -L "$dest" ]; then
+    [ "$(readlink "$dest")" = "$SKILL_DIR" ] && return 1
+    [ ! -e "$dest" ] || [ "$(link_owner "$dest")" = "$SKILL_NAME" ] || [ "$(conflict_winner "$SKILL_NAME")" = "$SKILL_NAME" ] && return 1
+    return 0
+  fi
+  [ -e "$dest" ]
+}
+
+blocked=0
+while IFS= read -r d; do
+  if new_link_blocked "$d/$SKILL_NAME"; then
+    warn "CONFLICT (linked by another source): $d/$SKILL_NAME"; blocked=$((blocked + 1))
+  fi
+done <<< "$dirs"
+
 if [ "$DRY_RUN" = 1 ]; then
   log "  [dry-run] write $OPENSKILL_HOME/repo, $SKILL_DIR/SKILL.md ($(render_skill | wc -l | tr -d ' ') lines)"
-  while IFS= read -r d; do log "  [dry-run] link $d/openskill-install -> $SKILL_DIR"; done <<< "$dirs"
+  [ "$blocked" = 0 ] || die "$SKILL_NAME 링크 충돌 ${blocked}건 - 위 CONFLICT 줄 확인 (옛 링크는 그대로 둠)"
+  while IFS= read -r old; do
+    if is_our_old_link "$old"; then log "  [dry-run] remove old link $old"
+    elif [ -L "$old" ] || [ -e "$old" ]; then log "  [dry-run] keep $old (not ours: not a recorded symlink to $OLD_SKILL_DIR)"; fi
+  done <<< "$(old_candidates)"
+  [ ! -e "$OLD_SKILL_DIR" ] || log "  [dry-run] remove old skill file $OLD_SKILL_DIR/SKILL.md (folder only if empty)"
+  while IFS= read -r d; do log "  [dry-run] link $d/$SKILL_NAME -> $SKILL_DIR"; done <<< "$dirs"
   exit 0
 fi
+
+# A conflict on the new name stops here, before any old link goes: never end up with no install skill.
+[ "$blocked" = 0 ] || die "$SKILL_NAME 링크 충돌 ${blocked}건 - 위 CONFLICT 줄 확인 (옛 링크는 그대로 둠)"
 
 mkdir -p "$SKILL_DIR"
 migrate_state
 printf '%s\n' "$REPO_ROOT" > "$OPENSKILL_HOME/repo"
 render_skill > "$SKILL_DIR/SKILL.md"
 log "wrote $SKILL_DIR/SKILL.md"
+
+# Move off the old name: new SKILL.md is already written, so the new link has a target.
+old_still_linked=0
+while IFS= read -r old; do
+  [ -n "$old" ] || continue
+  if is_our_old_link "$old"; then
+    rm "$old"; log "removed old link $old"
+    tmp="$(mktemp)"; awk -F'\t' -v d="$old" -v o="$OLD_SKILL_NAME" '!($1 == d && $2 == o)' "$STATE_FILE" > "$tmp" && mv "$tmp" "$STATE_FILE"
+  elif [ -L "$old" ] || [ -e "$old" ]; then
+    warn "kept $old: not a symlink we recorded to $OLD_SKILL_DIR"
+    [ "$(readlink "$old" 2>/dev/null)" != "$OLD_SKILL_DIR" ] || old_still_linked=1
+  else
+    # Record only; nothing is on disk any more.
+    tmp="$(mktemp)"; awk -F'\t' -v d="$old" -v o="$OLD_SKILL_NAME" '!($1 == d && $2 == o)' "$STATE_FILE" > "$tmp" && mv "$tmp" "$STATE_FILE"
+  fi
+done <<< "$(old_candidates)"
+if [ -e "$OLD_SKILL_DIR" ] || [ -L "$OLD_SKILL_DIR" ]; then
+  if [ "$old_still_linked" = 1 ]; then
+    warn "kept $OLD_SKILL_DIR: a link we did not remove still points at it"
+  else
+    rm -f "$OLD_SKILL_DIR/SKILL.md"
+    rmdir "$OLD_SKILL_DIR" 2>/dev/null && log "removed old skill folder $OLD_SKILL_DIR" \
+      || warn "kept $OLD_SKILL_DIR: other files are in it"
+  fi
+fi
+
 while IFS= read -r d; do
-  link_one "$SKILL_DIR" "$d/openskill-install" openskill-install
-  log "linked $d/openskill-install"
+  link_one "$SKILL_DIR" "$d/$SKILL_NAME" "$SKILL_NAME"
+  log "linked $d/$SKILL_NAME"
 done <<< "$dirs"
-[ "$CONFLICTS" = 0 ] || die "openskill-install 링크 충돌 ${CONFLICTS}건 - 위 CONFLICT 줄 확인"
+[ "$CONFLICTS" = 0 ] || die "$SKILL_NAME 링크 충돌 ${CONFLICTS}건 - 위 CONFLICT 줄 확인"

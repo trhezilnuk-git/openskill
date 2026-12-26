@@ -85,6 +85,8 @@ PY
 }
 
 # Marker so a later --update-clones can put the rule back after git pull.
+# Marker keeps the old repo name on purpose: clones already hold blocks with it, so renaming it
+# would leave them undeleted and add a second block on the next --update-clones.
 REPLY_LANG_BEGIN="<!-- openskill-install:reply-language -->"
 REPLY_LANG_END="<!-- /openskill-install:reply-language -->"
 

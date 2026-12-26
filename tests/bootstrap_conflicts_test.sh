@@ -7,8 +7,8 @@ T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
 HOME="$T/home"
 OPENSKILL_HOME="$T/osh"
 mkdir -p "$HOME/.claude/skills" "$T/bin" "$T/other-skill" "$T/osh"
-ln -s "$T/other-skill" "$HOME/.claude/skills/openskill-install"
-printf '%s\t%s\n' "$HOME/.claude/skills/openskill-install" foreign > "$T/osh/install-links"
+ln -s "$T/other-skill" "$HOME/.claude/skills/openskill"
+printf '%s\t%s\n' "$HOME/.claude/skills/openskill" foreign > "$T/osh/install-links"
 printf '%s\n' '#!/bin/sh' 'exit 0' > "$T/bin/claude"
 chmod +x "$T/bin/claude"
 export HOME OPENSKILL_HOME

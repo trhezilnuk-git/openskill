@@ -75,9 +75,13 @@ trap 'exit 129' HUP
 [ "$DRY_RUN" = 1 ] || take_lock
 
 migrate_state
-skill_md="$OPENSKILL_HOME/skill/openskill-install/SKILL.md"
+skill_md="$OPENSKILL_HOME/skill/openskill/SKILL.md"
 if [ -f "$skill_md" ] && [ "$REPO_ROOT/AGENTS.md" -nt "$skill_md" ]; then
-  warn "AGENTS.md가 openskill-install 스킬보다 새로움 - $REPO_ROOT/bootstrap.sh 재실행"
+  warn "AGENTS.md가 openskill 스킬보다 새로움 - $REPO_ROOT/bootstrap.sh 재실행"
+fi
+# The skill used to be openskill-install. Its links stay until bootstrap.sh moves them (never pruned here).
+if [ -f "$STATE_FILE" ] && awk -F'\t' '$2 == "openskill-install" {f = 1} END {exit !f}' "$STATE_FILE"; then
+  warn "옛 이름 openskill-install 링크가 남아 있음 - $REPO_ROOT/bootstrap.sh 를 다시 실행해 openskill 로 옮김 (STALE 로 보지 않고 --prune 도 지우지 않음)"
 fi
 
 # <file> : emits "repo|scope" for every selected option. scope: global | local |
@@ -162,8 +166,10 @@ conflicted="$(printf '%s\n' "$entries" | awk -F'|' '$2 == "conflict" {print $1}'
 [ -z "$conflicted" ] || die "$(printf '%s ' $conflicted): 미설치와 다른 옵션이 함께 체크됨"
 
 # Pruned before linking, so a conflict winner can take the freed name this run.
-# openskill-install's own skill comes from bootstrap.sh, not from a selection.
+# The install skill (openskill, and its old name openskill-install) comes from
+# bootstrap.sh, not from a selection.
 stale_links "$(printf '%s\n' "$entries" | awk -F'|' '$2 == "global" || $2 == "tool" {print "global|" $1} $2 == "local" {print "local|" $1}'
+               echo "global|openskill"
                echo "global|openskill-install")"
 
 installed_bases=()
