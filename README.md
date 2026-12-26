@@ -56,7 +56,7 @@ AI는 다음 순서로 진행합니다. 중요한 단계마다 승인을 받으�
 
 고른 내용은 파일 두 개에 저장되므로, 다음에 설치할 때 다시 고르지 않아도 됩니다.
 
-- 전역 선택(AI 툴, 전역 스킬, 도구): `~/.openskill-install/manifest-setup.local.md`
+- 전역 선택(AI 툴, 전역 스킬, 도구): `~/.openskill/manifest-setup.local.md`
 - 지역 선택(이 프로젝트의 스킬): `<프로젝트>/manifest-setup.local.md`
 
 ### 웹으로 설치하기 (AI 없이)
@@ -67,10 +67,10 @@ AI 없이 브라우저 화면에서 미리 보고 설치까지 할 수도 있습
    ```bash
    python3 /path/to/openskill/scripts/serve-picker.py
    ```
-   `http://127.0.0.1:8765/ (project: ...) open: ~/.openskill-install/open-8765.html` 같은 줄이 나옵니다. 포트를 바꾸려면 `--port N`을 붙입니다.
+   `http://127.0.0.1:8765/ (project: ...) open: ~/.openskill/open-8765.html` 같은 줄이 나옵니다. 포트를 바꾸려면 `--port N`을 붙입니다.
 2. 줄 끝의 파일을 엽니다.
    ```bash
-   open ~/.openskill-install/open-8765.html
+   open ~/.openskill/open-8765.html
    ```
    브라우저에 고르는 화면이 뜹니다. 토큰이 든 주소는 이 파일에만 있으니, 주소를 직접 복사해 붙이지 말고 이 파일을 다시 여세요.
 3. AI 툴과 스킬을 고르고 **미리보기**를 누릅니다. 설정 파일을 저장하고, 무엇이 바뀌는지 표로 보여 줍니다(아직 설치하지 않습니다). 마음에 안 들면 취소합니다. 취소하면 설정 파일이 미리보기 전으로 돌아갑니다.
@@ -88,7 +88,7 @@ AI에게 **"스킬 초기화해줘"** 라고 말합니다. 무엇을 남길지 �
 ```bash
 R=/path/to/openskill
 $R/bootstrap.sh                                         # 설치 도우미 스킬 넣기 (처음 한 번)
-cp -n $R/manifest-setup.md ~/.openskill-install/manifest-setup.local.md  # 전역 선택 파일 만들고 체크
+cp -n $R/manifest-setup.md ~/.openskill/manifest-setup.local.md  # 전역 선택 파일 만들고 체크
 cd <프로젝트>
 cp -n $R/manifest-setup.md manifest-setup.local.md      # 지역 선택 파일 만들고 체크
 $R/install.sh --dry-run                  # 실행할 명령만 미리 보기
@@ -103,6 +103,7 @@ $R/uninstall.sh --dry-run --keep herdr --keep openskill   # 초기화 미리 보
 - 스킬 원본은 이 저장소의 `works/` 폴더에 받습니다. **이 저장소를 옮기거나 지우면 링크가 끊어집니다.** 옮겼다면 `bootstrap.sh`와 `install.sh --link-only`를 다시 실행하세요.
 - 필요한 프로그램: `bash`, `git`, `python3`. 일부 항목은 `uv`나 Node.js도 필요합니다.
 - Claude는 일부 스킬을 `claude plugin`으로 설치합니다. `claude` 명령이 없으면 스킬 파일만 연결하고, 훅·에이전트·명령은 빠집니다.
+- 상태 폴더 이름이 `~/.openskill-install`에서 `~/.openskill`로 바뀌었습니다. 이미 쓰던 컴퓨터는 저장소를 갱신한 뒤 `./bootstrap.sh`를 한 번 다시 실행하면 파일과 링크가 함께 옮겨집니다.
 - 이 저장소의 안내 문서(AGENTS.md)를 고친 뒤에는 `./bootstrap.sh`를 다시 실행해야 설치 도우미에 반영됩니다.
 
 ## 설치할 수 있는 스킬 (52개)

@@ -4,7 +4,9 @@
 set -uo pipefail
 [ $# -eq 1 ] || { echo "Usage: $0 <out-dir>" >&2; exit 1; }
 OUT="$1"; REPO="$(cd "$(dirname "$0")" && pwd)"
-STATE_FILE="${OPENSKILL_HOME:-$HOME/.openskill-install}/install-links"
+# shellcheck source=lib/home.sh
+source "$REPO/lib/home.sh"
+STATE_FILE="$OPENSKILL_HOME/install-links"
 mkdir -p "$OUT"
 # Paths are written relative to $HOME so snapshots from different runs diff cleanly.
 rel() { sed "s#$HOME#~#g"; }

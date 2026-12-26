@@ -5,13 +5,17 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-OPENSKILL_HOME="${OPENSKILL_HOME:-$HOME/.openskill-install}"
-STATE_FILE="${OPENSKILL_HOME}/install-links"
+# shellcheck source=lib/home.sh
+source "${REPO_ROOT}/lib/home.sh"
 SKILL_NAME=openskill
-SKILL_DIR="${OPENSKILL_HOME}/skill/${SKILL_NAME}"
 # The skill used to be called openskill-install; its links, record and folder are moved away below.
 OLD_SKILL_NAME=openskill-install
-OLD_SKILL_DIR="${OPENSKILL_HOME}/skill/${OLD_SKILL_NAME}"
+set_paths() {
+  STATE_FILE="${OPENSKILL_HOME}/install-links"
+  SKILL_DIR="${OPENSKILL_HOME}/skill/${SKILL_NAME}"
+  OLD_SKILL_DIR="${OPENSKILL_HOME}/skill/${OLD_SKILL_NAME}"
+}
+set_paths
 
 # shellcheck source=lib/common.sh
 source "${REPO_ROOT}/lib/common.sh"
@@ -95,7 +99,34 @@ while IFS= read -r d; do
   fi
 done <<< "$dirs"
 
+# Moves the old state folder into ~/.openskill, which may already hold other files.
+# "repo" goes last: lib/home.sh keeps using the old folder until it is there, so a rerun
+# finishes an interrupted move.
+move_home() {
+  local from="$OLD_OPENSKILL_HOME" to="$NEW_OPENSKILL_HOME" path name dest target
+  while IFS= read -r path; do
+    name="${path##*/}"
+    if [ -e "$to/$name" ] || [ -L "$to/$name" ]; then die "$to/$name 이 이미 있어 $from 을 옮기지 않음 - 두 파일을 확인하고 하나를 치운 뒤 다시 실행"; fi
+  done < <(find "$from" -mindepth 1 -maxdepth 1 ! -name lock)
+  mkdir "$from/lock" 2>/dev/null || die "다른 설치가 실행 중 (pid $(cat "$from/lock/pid" 2>/dev/null || echo '?')) - 실행 중인 설치가 없으면 $from/lock 을 지운다"
+  trap 'rmdir "$OLD_OPENSKILL_HOME/lock" 2>/dev/null || true' EXIT
+  mkdir -p "$to"
+  while IFS= read -r path; do mv "$path" "$to/"; done < <(find "$from" -mindepth 1 -maxdepth 1 ! -name lock ! -name repo)
+  # Our links into the old folder, also in tool dirs that tool_dirs no longer reports.
+  if [ -f "$to/install-links" ]; then
+    while IFS=$'\t' read -r dest _; do
+      target="$(readlink "$dest" 2>/dev/null || true)"
+      case "$target" in "$from"/*) rm "$dest"; ln -s "$to/${target#"$from"/}" "$dest" ;; esac
+    done < "$to/install-links"
+  fi
+  [ ! -e "$from/repo" ] || mv "$from/repo" "$to/"
+  rmdir "$from/lock" "$from"
+  OPENSKILL_HOME="$to"; set_paths
+  log "moved $from -> $to"
+}
+
 if [ "$DRY_RUN" = 1 ]; then
+  [ "$OPENSKILL_HOME" != "$OLD_OPENSKILL_HOME" ] || log "  [dry-run] move $OLD_OPENSKILL_HOME -> $NEW_OPENSKILL_HOME (아래 경로도 새 폴더로 바뀜)"
   log "  [dry-run] write $OPENSKILL_HOME/repo, $SKILL_DIR/SKILL.md ($(render_skill | wc -l | tr -d ' ') lines)"
   [ "$blocked" = 0 ] || die "$SKILL_NAME 링크 충돌 ${blocked}건 - 위 CONFLICT 줄 확인 (옛 링크는 그대로 둠)"
   while IFS= read -r old; do
@@ -110,6 +141,7 @@ fi
 # A conflict on the new name stops here, before any old link goes: never end up with no install skill.
 [ "$blocked" = 0 ] || die "$SKILL_NAME 링크 충돌 ${blocked}건 - 위 CONFLICT 줄 확인 (옛 링크는 그대로 둠)"
 
+[ "$OPENSKILL_HOME" != "$OLD_OPENSKILL_HOME" ] || move_home
 mkdir -p "$SKILL_DIR"
 migrate_state
 printf '%s\n' "$REPO_ROOT" > "$OPENSKILL_HOME/repo"

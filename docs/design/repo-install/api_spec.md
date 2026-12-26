@@ -36,7 +36,7 @@ F05는 `install.sh`의 옵션 해석을 소유한다. `--prune`은 [F06](../link
 |------|------|--------|------|----------------|
 | `OPENSKILL_STORE` | 환경변수 | `<저장소>/works` | F05 | `STORE_DIR`의 값. 바꾸면 clone 위치가 바뀐다. `build-picker.py`도 같은 값으로 README를 읽는다([F03](../picker/api_spec.md) 3절) |
 | `STORE_DIR` | 내부 | `${OPENSKILL_STORE:-$REPO_ROOT/works}` (`install.sh`) | F05 | clone 위치 `<STORE_DIR>/<repo>`. F06이 링크 원본·prune 판정에, F07이 읽고 F08이 옮긴다 |
-| `OPENSKILL_HOME` | 환경변수 | `~/.openskill-install` | [F04](../setup-config/api_spec.md) | F05는 쓰지 않는다. `install.sh`가 설정 파일과 `install-links` 위치를 정할 때 쓴다 |
+| `OPENSKILL_HOME` | 환경변수 | `~/.openskill` | [F04](../setup-config/api_spec.md) | F05는 쓰지 않는다. `install.sh`가 설정 파일과 `install-links` 위치를 정할 때 쓴다 |
 | `DRY_RUN` | 내부 | `0` (`lib/common.sh`) | F05 | `--dry-run`이면 `1`. `run_in`, `note`, `stamp_reply_language_file`, `ensure_clone`, `repo_graphify`가 읽는다. F06도 읽는다 |
 | `LINK_ONLY` | 내부 | `0` (`lib/common.sh`) | F05 | `--link-only`이면 `1`. `run_in`만 읽는다 |
 | `UPDATE_CLONES` | 내부 | `0` (`lib/common.sh`) | F05 | `--update-clones`이면 `1`. `ensure_clone`만 읽는다 |

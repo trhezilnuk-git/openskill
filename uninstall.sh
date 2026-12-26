@@ -14,7 +14,8 @@
 set -uo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-OPENSKILL_HOME="${OPENSKILL_HOME:-$HOME/.openskill-install}"
+# shellcheck source=lib/home.sh
+source "${REPO_ROOT}/lib/home.sh"
 STORE_DIR="${OPENSKILL_STORE:-$REPO_ROOT/works}"
 STATE_FILE="${OPENSKILL_HOME}/install-links"
 KEEP_MARKETPLACE="claude-plugins-official"

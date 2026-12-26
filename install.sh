@@ -13,7 +13,8 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-OPENSKILL_HOME="${OPENSKILL_HOME:-$HOME/.openskill-install}"
+# shellcheck source=lib/home.sh
+source "${REPO_ROOT}/lib/home.sh"
 # Origin of every linked skill; links break if it moves.
 STORE_DIR="${OPENSKILL_STORE:-$REPO_ROOT/works}"
 STATE_FILE="${OPENSKILL_HOME}/install-links"
@@ -79,6 +80,7 @@ skill_md="$OPENSKILL_HOME/skill/openskill/SKILL.md"
 if [ -f "$skill_md" ] && [ "$REPO_ROOT/AGENTS.md" -nt "$skill_md" ]; then
   warn "AGENTS.md가 openskill 스킬보다 새로움 - $REPO_ROOT/bootstrap.sh 재실행"
 fi
+[ "$OPENSKILL_HOME" != "$OLD_OPENSKILL_HOME" ] || warn "상태 폴더가 아직 옛 위치($OLD_OPENSKILL_HOME)에 있음 - $REPO_ROOT/bootstrap.sh 를 다시 실행해 $NEW_OPENSKILL_HOME 로 옮김"
 # The skill used to be openskill-install. Its links stay until bootstrap.sh moves them (never pruned here).
 if [ -f "$STATE_FILE" ] && awk -F'\t' '$2 == "openskill-install" {f = 1} END {exit !f}' "$STATE_FILE"; then
   warn "옛 이름 openskill-install 링크가 남아 있음 - $REPO_ROOT/bootstrap.sh 를 다시 실행해 openskill 로 옮김 (STALE 로 보지 않고 --prune 도 지우지 않음)"

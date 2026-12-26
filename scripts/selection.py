@@ -80,7 +80,11 @@ def read(path):
 
 
 def home():
-    return Path(os.environ.get("OPENSKILL_HOME") or Path.home() / ".openskill-install")
+    """OPENSKILL_HOME, else ~/.openskill. Same rule as lib/home.sh: ~/.openskill-install until bootstrap.sh moves it."""
+    if os.environ.get("OPENSKILL_HOME"):
+        return Path(os.environ["OPENSKILL_HOME"])
+    new, old = Path.home() / ".openskill", Path.home() / ".openskill-install"
+    return old if old.is_dir() and not (new / "repo").exists() else new
 
 
 # --- sample and setup file parsing --------------------------------------------------------------

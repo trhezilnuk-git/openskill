@@ -4,7 +4,7 @@
 
 | 설정 파일 | 읽는 체크 | 만드는 명령 |
 |-----------|-----------|-------------|
-| 전역 `~/.openskill-install/manifest-setup.local.md` | "AI 툴 선택", 스킬의 `전역`, 도구의 `설치` | `cp -n <저장소>/manifest-setup.md ~/.openskill-install/manifest-setup.local.md` |
+| 전역 `~/.openskill/manifest-setup.local.md` | "AI 툴 선택", 스킬의 `전역`, 도구의 `설치` | `cp -n <저장소>/manifest-setup.md ~/.openskill/manifest-setup.local.md` |
 | 지역 `<프로젝트>/manifest-setup.local.md` | 스킬의 `지역` | `cp -n <저장소>/manifest-setup.md <프로젝트>/manifest-setup.local.md` |
 
 - `install.sh`는 프로젝트 폴더에서 실행하며, 각 파일에서 위 표의 체크만 읽는다. 다른 체크(예: 지역 파일의 `전역`)는 경고하고 무시한다. 나머지 설명은 읽지 않는다. 보통은 에이전트가 [AGENTS.md](AGENTS.md)의 "설치 요청 처리 절차"로 사용자에게 물어 두 파일을 만든다(`-n`: 이미 있으면 덮어쓰지 않는다).

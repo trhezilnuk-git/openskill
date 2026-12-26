@@ -63,7 +63,7 @@ python3 <저장소>/scripts/selection.py verdict <log>
 
 | 이름 | 종류 | 기본값 | 소유 | 쓰임 |
 |------|------|--------|------|------|
-| `OPENSKILL_HOME` | 환경변수 | `$HOME/.openskill-install` | F04 | 전역 설정 파일과 소유 기록, 생성 스킬이 있는 폴더. `install.sh`, `bootstrap.sh`, `uninstall.sh`, `snapshot.sh`, `build-picker.py`가 모두 읽는다([F01](../bootstrap/api_spec.md), [F03](../picker/api_spec.md), [F06](../link-management/api_spec.md), [F07](../snapshot-report/api_spec.md), [F08](../uninstall/api_spec.md)) |
+| `OPENSKILL_HOME` | 환경변수 | `$HOME/.openskill` | F04 | 전역 설정 파일과 소유 기록, 생성 스킬이 있는 폴더. `install.sh`, `bootstrap.sh`, `uninstall.sh`, `snapshot.sh`, `build-picker.py`가 모두 읽는다([F01](../bootstrap/api_spec.md), [F03](../picker/api_spec.md), [F06](../link-management/api_spec.md), [F07](../snapshot-report/api_spec.md), [F08](../uninstall/api_spec.md)) |
 | `HOME` | 환경변수 | | F04 | 전역 범위의 base(`global`·`tool` 항목) |
 | `PWD` | 환경변수 | 현재 폴더 | F04 | `PROJECT_DIR`의 기본값 |
 | `GLOBAL_SETUP` | 내부 | `$OPENSKILL_HOME/manifest-setup.local.md` | F04 | 전역 설정 파일 경로 |
