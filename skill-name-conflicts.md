@@ -11,14 +11,32 @@
 | 스킬 이름 | 같은 이름을 가진 저장소 | 링크된 쪽 (결정) | 건너뛴 쪽 |
 |-----------|-------------------------|------------------|-----------|
 | `accessibility` | ECC, agent-harness | **ECC** | agent-harness (2026-12-26 이전 결정 복원. 내용은 같지 않다: agent-harness 쪽이 `Design Token Check` 절을 더한 변형본이다. Claude에는 agent-harness 쪽이 `accessibility`로, ECC 쪽이 `ecc:accessibility`로 따로 로드됨) |
+| `agent-security-hardening` | ECC, agent-harness | **ECC** | agent-harness (SKILL.md가 ECC와 같음, 2026-12-26 결정) |
+| `angular-developer` | ECC, agent-harness | **ECC** | agent-harness (SKILL.md가 ECC와 같음, 2026-12-26 결정) |
+| `architecture-decision-records` | ECC, agent-harness | **ECC** | agent-harness (SKILL.md가 ECC와 같음, 2026-12-26 결정) |
 | `benchmark` | ECC, gstack | **gstack** | ECC (2026-10-25 [skill-excludes.md](skill-excludes.md)로 제외) |
+| `change-impact` | ECC, agent-harness | **ECC** | agent-harness (SKILL.md가 ECC와 같음, 2026-12-26 결정) |
+| `contract-first` | ECC, agent-harness | **ECC** | agent-harness (SKILL.md가 ECC와 같음, 2026-12-26 결정) |
+| `e2e-testing` | ECC, agent-harness | **ECC** | agent-harness (SKILL.md가 ECC와 같음, 2026-12-26 결정) |
+| `frontend-a11y` | ECC, agent-harness | **ECC** | agent-harness (SKILL.md가 ECC와 같음, 2026-12-26 결정) |
+| `frontend-patterns` | ECC, agent-harness | **ECC** | agent-harness (SKILL.md가 ECC와 같음, 2026-12-26 결정) |
 | `handoff` | mattpocock-skills, agentmemory | **agentmemory** | mattpocock-skills |
+| `make-interfaces-feel-better` | ECC, agent-harness | **ECC** | agent-harness (SKILL.md가 ECC와 같음, 2026-12-26 결정) |
+| `mcp-dependency-review` | ECC, agent-harness | **ECC** | agent-harness (SKILL.md가 ECC와 같음, 2026-12-26 결정) |
+| `nextjs-turbopack` | ECC, agent-harness | **ECC** | agent-harness (SKILL.md가 ECC와 같음, 2026-12-26 결정) |
+| `nuxt4-patterns` | ECC, agent-harness | **ECC** | agent-harness (SKILL.md가 ECC와 같음, 2026-12-26 결정) |
 | `prototype` | mattpocock-skills, emilkowalski-skills | **emilkowalski-skills** | mattpocock-skills |
+| `react-native-patterns` | ECC, agent-harness | **ECC** | agent-harness (SKILL.md가 ECC와 같음, 2026-12-26 결정) |
+| `react-patterns` | ECC, agent-harness | **ECC** | agent-harness (SKILL.md가 ECC와 같음, 2026-12-26 결정) |
+| `react-performance` | ECC, agent-harness | **ECC** | agent-harness (SKILL.md가 ECC와 같음, 2026-12-26 결정) |
+| `react-testing` | ECC, agent-harness | **ECC** | agent-harness (SKILL.md가 ECC와 같음, 2026-12-26 결정) |
 | `recall` | pstack, agentmemory | **agentmemory** | pstack |
 | `retro` | mattpocock-skills, gstack | **mattpocock-skills** | gstack |
 | `tdd` | mattpocock-skills, pstack | **mattpocock-skills** | pstack |
 | `teach` | mattpocock-skills, pstack | **mattpocock-skills** | pstack |
 | `unslop` | pstack, unslop | **pstack** | unslop (2026-12-18. Claude 플러그인은 `unslop:unslop`으로 따로 로드됨) |
+| `vite-patterns` | ECC, agent-harness | **ECC** | agent-harness (SKILL.md가 ECC와 같음, 2026-12-26 결정) |
+| `vue-patterns` | ECC, agent-harness | **ECC** | agent-harness (SKILL.md가 ECC와 같음, 2026-12-26 결정) |
 
 - 같은 범위(전역끼리, 같은 프로젝트의 지역끼리)에 둘 다 설치했을 때만 충돌한다. 예: pstack을 지역으로 설치하면 전역의 `recall`·`tdd`·`teach`와는 충돌하지 않는다.
 - 미정: `design-system`(ECC, ui-ux-pro-max-skill). 둘 다 전역이면 먼저 링크된 쪽이 남는다. 둘 다 같은 범위에 설치할 때 정한다.
