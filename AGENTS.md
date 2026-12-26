@@ -1,6 +1,6 @@
 # openskill
 
-외부 AI Skill/Rule 저장소를 `<저장소>/works/<repo>`에 받고, 사용자가 고른 AI 툴(Claude, Codex, Gemini, Antigravity, Cline, Cursor)에 심볼릭 링크(`ln -s`)로 적용한다. 이 저장소는 어디에 clone해도 된다. clone한 저장소 폴더에서 처음 설치를 요청하면 `bootstrap.sh`가 전역 스킬 `openskill-install`을 설치하고 사용법을 안내한다. 스킬 설치는 **각 프로젝트 폴더에서** 그 스킬로 설치한다. 전역은 `$HOME` 아래 각 툴의 디렉토리에, 지역은 그 프로젝트에만 설치한다. 원본을 수정하면 링크된 모든 툴에 즉시 반영된다. Claude는 플러그인 저장소를 `claude plugin`으로 설치하므로 예외다(설치 원칙 3).
+외부 AI Skill/Rule 저장소를 `<저장소>/works/<repo>`에 받고, 사용자가 고른 AI 툴(Claude, Codex, Gemini, Antigravity, Cline, Cursor)에 심볼릭 링크(`ln -s`)로 적용한다. 이 저장소는 어디에 clone해도 된다. clone한 저장소 폴더에서 처음 설치를 요청하면 `bootstrap.sh`가 전역 스킬 `openskill`을 설치하고 사용법을 안내한다. 스킬 설치는 **각 프로젝트 폴더에서** 그 스킬로 설치한다. 전역은 `$HOME` 아래 각 툴의 디렉토리에, 지역은 그 프로젝트에만 설치한다. 원본을 수정하면 링크된 모든 툴에 즉시 반영된다. Claude는 플러그인 저장소를 `claude plugin`으로 설치하므로 예외다(설치 원칙 3).
 
 ## 문서
 
@@ -12,14 +12,14 @@
 | [manifest-skill-origin.md](manifest-skill-origin.md) | 설치할 스킬/플러그인 저장소(#1~52): 저장소 경로, 공식 설명, 선택 이유, 설치 시 장점·주의사항, 설치 방법 |
 | [manifest-tool-origin.md](manifest-tool-origin.md) | 스킬이 아닌 도구·마켓플레이스·참고 자료(#1~30): 같은 항목 구성. 스킬 링크 대상 아님 |
 | [manifest-by-purpose.md](manifest-by-purpose.md) | 위 두 파일의 82개 저장소를 용도별(개발 방법론, 메모리, 다이어그램, 코드 리뷰 등 17개)로 묶은 요약 안내. 고를 때 먼저 보고, 상세는 원본 항목을 본다 |
-| [picker.html](picker.html) | `/openskill-install`과 설치 요청이 여는 선택 화면. `scripts/build-picker.py`가 [manifest-setup.md](manifest-setup.md)와 두 설정 파일의 체크를 읽어 다시 만든다(지역 설정 파일 위치는 `OPENSKILL_PROJECT`, 기본값은 현재 폴더). 읽은 체크는 항목별 시작 선택으로만 넣고 설정 파일의 내용·경로는 HTML에 넣지 않는다. 파일로 열면 `이 선택으로 설치`가 `picker-selection.json`만 내려받는다(터미널 경로). `scripts/serve-picker.py`로 열면 화면에서 미리보기·설치까지 한다(웹 경로, [F09](docs/design/web-install/api_spec.md)). 내려받은 `picker-selection.json`은 git 제외 |
+| [picker.html](picker.html) | `/openskill`과 설치 요청이 여는 선택 화면. `scripts/build-picker.py`가 [manifest-setup.md](manifest-setup.md)와 두 설정 파일의 체크를 읽어 다시 만든다(지역 설정 파일 위치는 `OPENSKILL_PROJECT`, 기본값은 현재 폴더). 읽은 체크는 항목별 시작 선택으로만 넣고 설정 파일의 내용·경로는 HTML에 넣지 않는다. 파일로 열면 `이 선택으로 설치`가 `picker-selection.json`만 내려받는다(터미널 경로). `scripts/serve-picker.py`로 열면 화면에서 미리보기·설치까지 한다(웹 경로, [F09](docs/design/web-install/api_spec.md)). 내려받은 `picker-selection.json`은 git 제외 |
 | `scripts/serve-picker.py` | 웹 경로 서버. 프로젝트 폴더에서 `python3 <저장소>/scripts/serve-picker.py [--port N] [--project <폴더>]`로 띄우고, 시작 줄의 `open:` 뒤 열기 파일을 `open <파일>`로 연다. 토큰이 든 주소는 명령 인자로 넘기지 않는다. `127.0.0.1`에만 연다 |
 | `scripts/selection.py` | 선택 검증·설정 파일 쓰기·멈춤 조건 줄 추출: `check`/`apply`/`verdict`. 터미널 경로와 웹 경로가 함께 쓴다 |
 | [manifest-setup.md](manifest-setup.md) | 저장소 설명(경로·공식 설명·선택 이유·장점·주의·설치 방법)을 모두 담은 설치 선택 샘플. 설치할 AI 툴 선택(Claude 포함), 스킬은 미설치/전역/지역, 도구는 미설치/설치. 에이전트가 "설치 요청 처리 절차"로 이 샘플을 복사해 설정 파일 두 개를 만든다: 전역 `~/.openskill-install/manifest-setup.local.md`(AI 툴, 전역 스킬, 도구), 지역 `<프로젝트>/manifest-setup.local.md`(지역 스킬) |
 | `reports/<날짜>-<프로젝트>-run<N>/install-report.md` | 설치 후 에이전트가 작성하는 설치보고서 (git 제외) |
 | [skill-name-conflicts.md](skill-name-conflicts.md) | 같은 이름의 스킬을 여러 저장소가 제공할 때 다른 툴에 링크할 쪽의 현재 결정과 바꾸는 방법 |
 | [skill-excludes.md](skill-excludes.md) | 설치하는 저장소 안에서도 링크하지 않을 스킬 목록(현재 ECC 99개: Django, 기타 언어, 네트워크/홈랩, ML/벤치마크/리서치, 콘텐츠/마케팅/비즈니스, 산업 운영/의료/과학). `install.sh`가 읽는다 |
-| `bootstrap.sh` | 이 문서의 "설치 요청 처리 절차"·"초기화 절차"로 전역 스킬 `openskill-install`(`~/.openskill-install/skill/openskill-install/SKILL.md`)을 만들고, 설치된 AI 툴의 전역 스킬 디렉토리에 링크한다. 이 문서를 고치면 다시 실행한다 |
+| `bootstrap.sh` | 이 문서의 "설치 요청 처리 절차"·"초기화 절차"로 전역 스킬 `openskill`(`~/.openskill-install/skill/openskill/SKILL.md`)을 만들고, 설치된 AI 툴의 전역 스킬 디렉토리에 링크한다. 옛 이름 `openskill-install`의 링크·기록·폴더가 있으면 우리 것만 지우고 옮긴다. 이 문서를 고치면 다시 실행한다 |
 | `install.sh`, `lib/` | 위 문서를 따라 설치·링크하는 스크립트. 프로젝트 폴더에서 `<저장소>/install.sh`로 실행한다. 옵션: `--dry-run`(명령만 출력), `--link-only`(설치 생략, 링크 재생성), `--update-clones`(기존 clone을 `git pull --ff-only`), `--prune`(선택에서 빠진 저장소의 링크 삭제, 없으면 `STALE`로 보고만 함), `--project <폴더>`(기본값 현재 폴더). `--dry-run`이 아니면 `$OPENSKILL_HOME/lock`을 잡고, 잡혀 있으면 `다른 설치가 실행 중`으로 멈춘다 |
 | `uninstall.sh` | 설치한 것을 지우는 스크립트("초기화 절차"). 링크·플러그인만 삭제하고 실제 파일은 백업으로 옮긴다. `--dry-run`이 아니면 `install.sh`와 같은 잠금을 잡는다 |
 | `snapshot.sh` | 설치 상태(링크, 플러그인, 툴 디렉토리, 훅 등)를 파일로 남긴다. 실행끼리 `diff -r`로 비교한다 |
@@ -29,7 +29,7 @@
 ## 설치 원칙
 
 1. **설정 그대로 설치한다.** 설정 파일 두 개의 체크를 그대로 따르고, `미설치`(기본값)인 항목은 건드리지 않는다. 설정은 에이전트가 임의로 정하지 않고 사용자가 고른 대로 만든다. 고르는 경로는 터미널("설치 요청 처리 절차")과 웹("웹 설치 절차") 두 가지이며, 둘 다 `scripts/selection.py`로 검증·저장한다. `install.sh`는 도구를 설치하지 않으므로, 도구는 에이전트가 사용자 승인을 받고 설치 방법을 직접 실행한다.
-   - **실행 위치**: 설치는 프로젝트 폴더(cwd)에서 한다. 저장소 위치는 상관없으며, 전역 스킬 `openskill-install`이 저장소 경로를 알려 준다.
+   - **실행 위치**: 설치는 프로젝트 폴더(cwd)에서 한다. 저장소 위치는 상관없으며, 전역 스킬 `openskill`이 저장소 경로를 알려 준다.
    - **설정 파일**: 전역 `~/.openskill-install/manifest-setup.local.md`(`OPENSKILL_HOME`으로 변경 가능)는 AI 툴, 스킬의 `전역`, 도구의 `설치`를 기록한다. 지역 `<프로젝트>/manifest-setup.local.md`는 스킬의 `지역`만 기록한다. 각 파일의 다른 체크는 경고하고 무시한다.
    - **AI 툴**: 전역 파일의 "AI 툴 선택"에 체크한 툴에만 설치한다(모든 프로젝트가 같은 선택을 쓴다). Claude도 다른 툴과 같은 선택 대상이며, 하나 이상 골라야 한다. 설치되지 않은 툴은 선택할 수 없다.
    - **전역**: 계정 루트(`$HOME`)에 있는 각 툴의 디렉토리에 바로 링크한다. 예: `~/.claude/skills/`, `~/.agents/skills/`. Claude 명령은 `--scope user`로 실행한다.
@@ -54,7 +54,7 @@
 
 ## 설치 요청 처리 절차
 
-사용자가 `/openskill-install`, "스킬 설치해줘", "스킬 골라서 설치해줘"처럼 설치를 요청하면 이 순서를 따른다. `/openskill-install`은 질문으로 범위를 다시 묻지 않고 바로 picker를 연다.
+사용자가 `/openskill`, "스킬 설치해줘", "스킬 골라서 설치해줘"처럼 설치를 요청하면 이 순서를 따른다. `/openskill`은 질문으로 범위를 다시 묻지 않고 바로 picker를 연다.
 
 **공통 규칙**
 - 항목 선택(2단계)은 `picker.html`에서만 받는다. 에이전트가 기본값을 정하거나 대신 고르지 않는다. 자유 입력은 받지 않는다(지역은 지금 프로젝트로 정해진다). AI 툴 유지/바꾸기, clone 갱신, 설치 승인은 질문 도구로 받는다.
@@ -63,10 +63,10 @@
 - 실행 기록은 `<저장소>/reports/<YYYYMMDD>-<프로젝트 폴더 이름>-run<N>/`(git 제외)에 남긴다: `logs/`(모든 명령 출력), `snapshot/`(`<저장소>/snapshot.sh` 결과), 두 설정 파일 사본, `install-report.md`. 세션 임시 폴더에만 두지 않는다.
 
 0. **전역 스킬과 위치 확인.**
-   - **`/openskill-install`이면** cwd가 저장소 폴더여도 스킬 설치를 하지 않고 끝내지 않는다. 전역 스킬이 없거나 AGENTS.md보다 오래됐으면 `./bootstrap.sh --dry-run` 결과를 보여 주고 승인을 받아 `./bootstrap.sh`를 실행한 뒤 1단계로 간다.
-   - **저장소 폴더에서 `스킬 설치해줘`처럼 말했으면** 스킬 설치는 하지 않는다. `~/.openskill-install/skill/openskill-install/SKILL.md`가 없거나 AGENTS.md보다 오래됐으면 `./bootstrap.sh --dry-run` 결과를 보여 주고 승인을 받아 `./bootstrap.sh`를 실행한다. 그다음 사용법을 안내하고 끝낸다. 안내 내용: 링크된 툴 디렉토리 목록, "스킬을 설치할 프로젝트 폴더로 이동해 AI 툴을 열고 `/openskill-install` 또는 `스킬 설치해줘`라고 요청", 그때 진행되는 순서(1~7단계 요약), 전역/지역/미설치의 뜻, 초기화는 `스킬 초기화해줘`.
+   - **`/openskill`이면** cwd가 저장소 폴더여도 스킬 설치를 하지 않고 끝내지 않는다. 전역 스킬이 없거나 AGENTS.md보다 오래됐으면 `./bootstrap.sh --dry-run` 결과를 보여 주고 승인을 받아 `./bootstrap.sh`를 실행한 뒤 1단계로 간다.
+   - **저장소 폴더에서 `스킬 설치해줘`처럼 말했으면** 스킬 설치는 하지 않는다. `~/.openskill-install/skill/openskill/SKILL.md`가 없거나 AGENTS.md보다 오래됐으면 `./bootstrap.sh --dry-run` 결과를 보여 주고 승인을 받아 `./bootstrap.sh`를 실행한다. 그다음 사용법을 안내하고 끝낸다. 안내 내용: 링크된 툴 디렉토리 목록, "스킬을 설치할 프로젝트 폴더로 이동해 AI 툴을 열고 `/openskill` 또는 `스킬 설치해줘`라고 요청", 그때 진행되는 순서(1~7단계 요약), 전역/지역/미설치의 뜻, 초기화는 `스킬 초기화해줘`.
    - **프로젝트 폴더에서 요청했으면** 1단계부터 진행한다. 이때 전역 스킬이 없으면(저장소 경로를 알려 주고 요청한 경우) 위처럼 저장소에서 `bootstrap.sh`를 먼저 실행한 뒤 이어 간다.
-   - `install.sh`가 `AGENTS.md가 openskill-install 스킬보다 새로움` 경고를 내면 `bootstrap.sh`를 다시 실행한다.
+   - `install.sh`가 `AGENTS.md가 openskill 스킬보다 새로움` 경고나 `옛 이름 openskill-install 링크가 남아 있음` 경고를 내면 `bootstrap.sh`를 다시 실행한다. 옛 이름(`openskill-install`) 링크는 `bootstrap.sh`가 우리 링크일 때만 지우고 새 이름으로 옮긴다.
 1. **AI 툴 확인 (CLI 모드 포함).** 툴마다 CLI와 앱/확장을 따로 확인하고 결과를 표로 보여 준다. CLI 모드는 반드시 확인한다. CLI로만 로드 테스트(6단계)를 할 수 있기 때문이다. 전역 설정 파일에 "AI 툴 선택"이 이미 있으면 확인 결과와 함께 현재 선택을 보여 주고 `유지` / `바꾸기`만 묻는다.
 
    | 툴 | CLI 확인 | 앱/확장 확인 | 스킬 경로(CLI도 같음) | 로드 테스트 (6단계) |
@@ -82,7 +82,7 @@
    - Claude도 다른 툴과 같은 선택지다. 지금 이 절차를 실행하는 툴이 무엇이든 상관없이, 설치된 툴만 선택지로 보여 준다. 사용자가 설치되지 않은 툴을 요청하면 "<툴>이 설치되어 있지 않아 설치할 수 없습니다"라고 안내하고 그 툴은 선택에서 뺀다. CLI가 없고 앱/확장만 있으면 "<툴> CLI가 설치되어 있지 않아 CLI 모드로는 설치·테스트할 수 없습니다"라고 안내한다. 선택은 받되 로드는 "모름"이 된다.
    - 확인 결과가 분명하지 않으면(예: 다른 위치에 설치됨) "확인할 수 없음"이라고 알리고, 사용자가 설치를 확인해 준 경우에만 선택지에 넣는다.
    - 같은 디렉토리를 함께 쓰는 툴이 있음을 알린다(전역 `~/.agents/skills` = Codex·Cline·Gemini, 지역 `.agents/skills` = Claude를 뺀 다섯 툴). 그래서 하나만 골라도 같은 디렉토리를 읽는 다른 툴에도 스킬이 보인다.
-2. **항목 선택.** `/openskill-install`은 1단계 표를 보여 준 뒤 질문 없이 이 단계로 와 picker를 연다. 설치 요청도 여기서 picker를 연다. 질문 도구로 스킬·도구 범위를 묻지 않는다.
+2. **항목 선택.** `/openskill`은 1단계 표를 보여 준 뒤 질문 없이 이 단계로 와 picker를 연다. 설치 요청도 여기서 picker를 연다. 질문 도구로 스킬·도구 범위를 묻지 않는다.
    1. `<저장소>/scripts/build-picker.py`를 실행한다. 생성기는 [manifest-setup.md](manifest-setup.md)와 두 설정 파일의 체크를 읽고, 설정 파일은 쓰지 않는다. 파일이 없거나 체크가 없으면 미설치다.
    2. 이 단계에서 `open <저장소>/picker.html`을 실행해 브라우저로 연다. 파일을 채팅에만 적고 열지 않으면 이 단계는 끝난 것이 아니다. 사용자가 웹 경로를 요청했으면 이 단계부터 5단계 대신 "웹 설치 절차"를 따른다. 화면은 용도, 이름, 설치 상태 박스(`미설치` / `전역` / `지역` / `설치`), 세부 설명을 보여 준다. 보류 3개와, Claude를 고르지 않았을 때의 gstack·spec-kit·graphify·claude-kit는 선택 불가다. gstack·agentmemory는 전역/미설치, spec-kit은 지역/미설치만 고를 수 있다.
    3. 사용자에게 박스에서 범위를 고른 뒤 **이 선택으로 설치**를 누르라고 한다. 파일로 연 화면에서 그 버튼은 `picker-selection.json`만 내려받는다. 전역을 바꾸면 모든 프로젝트에 영향이 있다. 지역은 지금 프로젝트다. `미설치`는 그 항목을 설치하지 않고, 이미 링크가 있으면 5단계 뒤 `STALE`로 보고 `--prune` 승인을 따로 받는다.
@@ -142,7 +142,7 @@
 
 사용자가 설치한 스킬을 모두 지우거나 처음부터 다시 설치하려고 하면 이 순서를 따른다. `<저장소>/uninstall.sh`가 실행하며, 지우기 전에 반드시 승인을 받는다. 전역과 모든 프로젝트의 링크가 대상이다(`~/.openskill-install/install-links` 기준).
 
-1. **범위를 묻는다.** 남길 저장소(예: herdr, 전역 스킬 `openskill-install`)를 묻는다. 다음 네 가지도 각각 `제거` / `유지`로 묻는다.
+1. **범위를 묻는다.** 남길 저장소(예: herdr, 전역 스킬 `openskill`)를 묻는다. 다음 네 가지도 각각 `제거` / `유지`로 묻는다.
    - clone `<저장소>/works` (`--purge-store`): 유지하면 다음 설치에서 clone을 다시 받지 않는다(갱신은 `--update-clones`). 남길 저장소로 고른 clone은 `제거`를 골라도 옮기지 않는다.
    - 설치 도구가 추가한 uv 도구 graphifyy, specify-cli, pr-agent (`--purge-uv-tools`)
    - 툴 스킬 디렉토리 밖에 생긴 파일 `~/.claude/CLAUDE.md`, `~/.gstack`, `<프로젝트>/CLAUDE.md` (`--purge-outside`). gstack을 남길 저장소로 고르면 `~/.gstack`은 옮기지 않는다.
@@ -225,7 +225,7 @@
  ├── manifest-setup.md             # 샘플 (git 포함)
  ├── skill-name-conflicts.md      # 이름 충돌 결정 기록
  ├── skill-excludes.md            # 링크하지 않을 스킬 목록
- ├── bootstrap.sh                  # 전역 스킬 openskill-install 생성·설치
+ ├── bootstrap.sh                  # 전역 스킬 openskill 생성·설치
  ├── install.sh                    # 프로젝트 폴더에서 실행
  ├── scripts/build-picker.py       # manifest-setup.md로 picker.html을 다시 만든다
  ├── scripts/selection.py          # 선택 검증·설정 파일 쓰기·멈춤 조건 줄 추출 (두 경로 공용)
@@ -244,7 +244,7 @@
  ├── lock/                         # 설치 잠금 (install.sh, uninstall.sh, selection.py apply, 서버. 실행 중만)
  ├── open-<port>.html              # 웹 경로 열기 파일 (서버 실행 중만, 0600)
  ├── repo                          # 저장소 절대 경로 (bootstrap.sh 기록)
- └── skill/openskill-install/SKILL.md  # bootstrap.sh가 이 문서로 생성
+ └── skill/openskill/SKILL.md  # bootstrap.sh가 이 문서로 생성
 <프로젝트>/manifest-setup.local.md # 지역 설정: 지역 스킬
 ~/.openskill-backup/<시각>/        # uninstall.sh 백업 (OPENSKILL_BACKUP로 변경 가능)
 ```

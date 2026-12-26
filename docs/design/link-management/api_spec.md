@@ -47,7 +47,7 @@ F06만의 실행 파일은 없다. `install.sh`의 옵션 하나를 소유하고
 
 ### 4.1 링크 소유 기록 `$OPENSKILL_HOME/install-links` (R/W)
 
-- 형식: 한 줄에 `dest<TAB>repo`. `dest`는 링크의 절대 경로, `repo`는 저장소 이름(`install_repo`의 분기 이름. `bootstrap.sh`는 `openskill-install`).
+- 형식: 한 줄에 `dest<TAB>repo`. `dest`는 링크의 절대 경로, `repo`는 저장소 이름(`install_repo`의 분기 이름. `bootstrap.sh`는 `openskill`. 옛 이름 `openskill-install` 줄은 `bootstrap.sh`가 다시 실행될 때 지운다).
 - `dest`당 한 줄이다. `record_link`가 같은 `dest`의 옛 줄을 지우고 새 줄을 끝에 붙인다(mktemp에 쓴 뒤 `mv`).
 - 전역과 모든 프로젝트의 링크가 한 파일에 있다. 프로젝트 구분은 `dest` 경로로만 한다.
 - 쓰는 곳: `record_link`(F06. `link_one`에서 부름), `stale_links`(F06, `--prune` 때 다시 씀), `uninstall.sh`([F08](../uninstall/api_spec.md), 남긴 저장소의 줄만 남김). 읽는 곳: `snapshot.sh`([F07](../snapshot-report/api_spec.md), `herdr` 줄 제외), `uninstall.sh`.
@@ -152,7 +152,7 @@ F06만의 실행 파일은 없다. `install.sh`의 옵션 하나를 소유하고
 
 ### 5.4 `stale_links <selected>`
 
-- **입력**: `<selected>`는 `global|<repo>`, `local|<repo>` 줄이다. `install.sh`가 F04의 entries에서 만든다: `global`·`tool` 범위 → `global|<repo>`, `local` → `local|<repo>`. 그리고 `global|openskill-install`을 늘 더한다(전역 스킬은 선택이 아니라 `bootstrap.sh`가 만든다).
+- **입력**: `<selected>`는 `global|<repo>`, `local|<repo>` 줄이다. `install.sh`가 F04의 entries에서 만든다: `global`·`tool` 범위 → `global|<repo>`, `local` → `local|<repo>`. 그리고 `global|openskill`과 `global|openskill-install`을 늘 더한다(전역 스킬은 선택이 아니라 `bootstrap.sh`가 만든다. 옛 이름 줄은 STALE로 보고하지도 `--prune`으로 지우지도 않는다. 옛 줄이 남아 있으면 `install.sh`가 `bootstrap.sh`를 다시 실행하라고 경고한다).
 - **범위 판정** (`dest` 경로로):
   - `$HOME/.claude/skills/*`, `$HOME/.agents/skills/*`, `$HOME/.gemini/antigravity/skills/*`, `$HOME/.cursor/skills/*` → 전역
   - `$PROJECT_DIR/.claude/skills/*`, `$PROJECT_DIR/.agents/skills/*`, `$PROJECT_DIR/.cursor/skills/*`, `$PROJECT_DIR/.cursor/rules/*` → 지역 (이 프로젝트 루트 바로 아래만. `$PROJECT_DIR/sub/.agents/skills/*`처럼 하위 폴더는 다른 프로젝트로 보고 판정하지 않는다)

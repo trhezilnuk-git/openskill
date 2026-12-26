@@ -25,7 +25,10 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --dry-run)        DRY_RUN=1 ;;
     --keep)           [ $# -ge 2 ] || { echo "ERROR: --keep needs a repo name" >&2; exit 1; }
-                      KEEP="$KEEP$2 "; shift ;;
+                      KEEP="$KEEP$2 "
+                      # The install skill is recorded as openskill, or as openskill-install by older versions.
+                      case "$2" in openskill|openskill-install) KEEP="${KEEP}openskill openskill-install " ;; esac
+                      shift ;;
     --purge-store)    PURGE_STORE=1 ;;
     --purge-uv-tools) PURGE_UV=1 ;;
     --purge-outside)  PURGE_OUTSIDE=1 ;;

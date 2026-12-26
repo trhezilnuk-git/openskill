@@ -4,7 +4,7 @@
 
 ## 1. 개요
 
-- **목적**: 프로젝트 폴더에서 띄운 로컬 서버가 선택 화면을 내고, 그 화면에서 AI 툴·항목 선택 → 미리보기(`install.sh --dry-run`) → 확인 → 설치(`install.sh`) → 결과 확인까지 하게 한다. 터미널 경로(채팅의 `/openskill-install`, `install.sh` 직접 실행)는 그대로 정식 경로로 남는다. 두 경로는 같은 설정 파일, 같은 선택 검증·저장(`scripts/selection.py`), 같은 `install.sh`와 같은 잠금을 쓴다. 웹 쪽에 설치 로직을 따로 만들지 않는다.
+- **목적**: 프로젝트 폴더에서 띄운 로컬 서버가 선택 화면을 내고, 그 화면에서 AI 툴·항목 선택 → 미리보기(`install.sh --dry-run`) → 확인 → 설치(`install.sh`) → 결과 확인까지 하게 한다. 터미널 경로(채팅의 `/openskill`, `install.sh` 직접 실행)는 그대로 정식 경로로 남는다. 두 경로는 같은 설정 파일, 같은 선택 검증·저장(`scripts/selection.py`), 같은 `install.sh`와 같은 잠금을 쓴다. 웹 쪽에 설치 로직을 따로 만들지 않는다.
 - **근거 코드**: `scripts/serve-picker.py`(넓힘. 새 서버 파일은 만들지 않는다). 함께 쓰는 것: `scripts/selection.py`([F04 api_spec](../setup-config/api_spec.md) 2.1절), `scripts/build-picker.py`의 화면 생성([F03 api_spec](../picker/api_spec.md)), `install.sh`·`uninstall.sh`의 잠금([F06 api_spec](../link-management/api_spec.md) 4.5절, [F08 api_spec](../uninstall/api_spec.md)), `snapshot.sh`([F07 api_spec](../snapshot-report/api_spec.md)).
 - **규칙 원본**: [AGENTS.md](../../../AGENTS.md)의 "설치 원칙", "설치 요청 처리 절차", "웹 설치 절차"(웹 경로의 승인 지점).
 - **목록**: [feature_set.md](../feature_set.md)의 F09 행

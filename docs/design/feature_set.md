@@ -1,6 +1,6 @@
 # feature 목록 (feature_set)
 
-이 문서는 openskill-install 설계 문서의 목록이다. feature마다 폴더 하나를 두고, 폴더 안에 `api_spec.md`(명령·옵션·환경변수·입출력 파일·종료 코드·함수 계약)와 `dataflow.md`(흐름도, 단계별 입력·처리·출력, 실패 경로, 승인 지점)를 둔다.
+이 문서는 openskill 설계 문서의 목록이다. feature마다 폴더 하나를 두고, 폴더 안에 `api_spec.md`(명령·옵션·환경변수·입출력 파일·종료 코드·함수 계약)와 `dataflow.md`(흐름도, 단계별 입력·처리·출력, 실패 경로, 승인 지점)를 둔다.
 
 - 설계 문서는 **현재 코드의 동작**을 적는다. 새 기능은 설계하지 않는다. 예외: 상태가 "초안"인 feature와 다른 문서의 "구현 예정" 표시 부분은 아직 없는 계약을 적는다. 구현이 끝나면 코드 기준으로 다시 쓴다. 지금은 "초안"인 feature가 없다.
 - 설치 원칙, 설치 요청 처리 절차, 초기화 절차, 도구별 경로 같은 규칙의 원본은 [AGENTS.md](../../AGENTS.md)다. 설계 문서는 규칙을 옮겨 적지 않고 AGENTS.md의 절 이름으로 링크한다.
@@ -11,7 +11,7 @@
 
 | ID | 이름 | 폴더 | 목적 | 근거 코드 | 의존 feature | 상태 | 문서 |
 |----|------|------|------|-----------|--------------|------|------|
-| F01 | 전역 스킬 부트스트랩 | `bootstrap` | AGENTS.md에서 전역 스킬 `openskill-install`을 만들고 설치된 AI 툴의 전역 스킬 디렉토리에 링크하며, 스킬이 AGENTS.md보다 오래됐는지 알린다 | `bootstrap.sh`(`tool_dirs`, `render_skill`), `install.sh`(AGENTS.md와 SKILL.md의 시각 비교), `tests/bootstrap_conflicts_test.sh` | F06 | 확정 | [api_spec](bootstrap/api_spec.md) · [dataflow](bootstrap/dataflow.md) |
+| F01 | 전역 스킬 부트스트랩 | `bootstrap` | AGENTS.md에서 전역 스킬 `openskill`을 만들고 설치된 AI 툴의 전역 스킬 디렉토리에 링크하며, 스킬이 AGENTS.md보다 오래됐는지 알린다. 옛 이름 `openskill-install`의 링크·기록·폴더는 우리 것만 지우고 옮긴다 | `bootstrap.sh`(`tool_dirs`, `render_skill`), `install.sh`(AGENTS.md와 SKILL.md의 시각 비교), `tests/bootstrap_conflicts_test.sh`, `tests/bootstrap_rename_test.sh` | F06 | 확정 | [api_spec](bootstrap/api_spec.md) · [dataflow](bootstrap/dataflow.md) |
 | F02 | 목록 문서(카탈로그) | `manifest-catalog` | 스킬·도구 목록 문서의 항목 형식, 번호·개수 규칙, 제외 목록과 이름 충돌 결정 문서의 형식을 정한다 | `manifest-skill-origin.md`, `manifest-tool-origin.md`, `manifest-by-purpose.md`, `manifest-setup.md`, `skill-excludes.md`, `skill-name-conflicts.md`, `tests/discrepancy2_test.sh`(문서 문구 검사) | 없음 | 확정 | [api_spec](manifest-catalog/api_spec.md) · [dataflow](manifest-catalog/dataflow.md) |
 | F03 | 선택 화면 | `picker` | 목록 문서와 설정 파일의 체크로 `picker.html`을 만들고, 브라우저에서 고른 결과를 `picker-selection.json`으로 내보낸다 | `scripts/build-picker.py`, `picker.html`, `tests/picker_build_test.sh` | F02, F04, F05 | 확정 | [api_spec](picker/api_spec.md) · [dataflow](picker/dataflow.md) |
 | F04 | 설정 파일 | `setup-config` | 전역·지역 설정 파일을 해석해 AI 툴 목록과 `저장소\|범위` 목록을 만들고, 파일별로 허용하는 범위를 검사한다 | `install.sh`(`parse_setup`, `parse_ai_tools`, `global_entries`, `project_entries`, `--project`), `scripts/selection.py`, `tests/selection_test.sh`, `tests/discrepancy2_test.sh` | F02, F03, F06 | 확정 | [api_spec](setup-config/api_spec.md) · [dataflow](setup-config/dataflow.md) |

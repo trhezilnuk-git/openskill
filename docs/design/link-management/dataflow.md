@@ -43,7 +43,7 @@ flowchart TD
 | 단계 | 입력 | 처리 (함수) | 출력 |
 |------|------|-------------|------|
 | 1. 기록 병합 | `<저장소>/.install-links`(있으면), `install-links` | `migrate_state`. dry-run이면 출력만 | 병합된 `install-links`, 옛 파일 삭제 |
-| 2. STALE 처리 | `install-links`, 선택 목록(`global\|repo`, `local\|repo`, `global\|openskill-install`), `HOME`, `PROJECT_DIR`, `STORE_DIR`, `PRUNE`, `DRY_RUN` | `stale_links` (api_spec 5.4절) | STALE 경고, `Stale links: S (pruned P)`. prune이면 링크 삭제와 `install-links` 재작성 |
+| 2. STALE 처리 | `install-links`, 선택 목록(`global\|repo`, `local\|repo`, `global\|openskill`, `global\|openskill-install`), `HOME`, `PROJECT_DIR`, `STORE_DIR`, `PRUNE`, `DRY_RUN` | `stale_links` (api_spec 5.4절) | STALE 경고, `Stale links: S (pruned P)`. prune이면 링크 삭제와 `install-links` 재작성 |
 | 3. 링크 대상 수집 | 저장소 하나, 범위, base | F05 `install_repo` → `emit_source` | `SOURCES_FILE` (`kind<TAB>repo<TAB>path<TAB>link-name`) |
 | 4. 제외 | `SOURCES_FILE` 한 줄, `skill-excludes.md` | `skill_excluded` (`cursor-rule`은 보지 않음) | 건너뛸지 여부, 제외 수 |
 | 5. 디렉토리 결정 | 범위, base, `kind`, `LINK_TOOLS` | `skill_link_dirs`(`skill`=1, `skill-nonclaude`=0), `cursor_rule_dirs` | 디렉토리 목록(없으면 그 줄은 세지 않음) |

@@ -15,7 +15,7 @@
 | 옵션 | 소유 | 하는 일 |
 |------|------|---------|
 | `--dry-run` | F08 | 아무것도 바꾸지 않는다. 백업 폴더도 만들지 않고, 로그 파일 대신 `/dev/null`에 쓰며, 스냅샷도 찍지 않는다. 각 단계가 할 일은 `[dry-run] ...`로 출력한다 |
-| `--keep <repo>` (반복) | F08 | 그 저장소의 링크·폴더·플러그인과, `--purge-store`일 때 그 clone, `--purge-outside`일 때 `gstack`의 `~/.gstack`을 건드리지 않는다. `install_repo`의 분기 이름을 쓴다(예 `herdr`, 전역 스킬은 `openskill-install`). 값이 없으면 `ERROR: --keep needs a repo name`, 종료 1 |
+| `--keep <repo>` (반복) | F08 | 그 저장소의 링크·폴더·플러그인과, `--purge-store`일 때 그 clone, `--purge-outside`일 때 `gstack`의 `~/.gstack`을 건드리지 않는다. `install_repo`의 분기 이름을 쓴다(예 `herdr`, 전역 스킬은 `openskill`. `--keep openskill`과 `--keep openskill-install`은 둘 다 새 이름과 옛 이름 기록을 함께 남긴다). 값이 없으면 `ERROR: --keep needs a repo name`, 종료 1 |
 | `--purge-store` | F08(대상은 [F05](../repo-install/api_spec.md) 4.1절) | 단계 6: clone 폴더 `<STORE_DIR>`를 백업으로 옮긴다. `--keep`한 저장소의 clone이 있으면 폴더 전체 대신 나머지 항목(숨김 항목 포함)만 하나씩 옮긴다. `<STORE_DIR>` 자체가 symlink이면 `stash`가 건너뛴다 |
 | `--purge-uv-tools` | F08(대상은 F05 4.4절) | 단계 5: `UV_TOOLS`의 uv 도구를 `uv tool uninstall` |
 | `--purge-outside` | F08(대상은 F05 4.4절) | 단계 7: 툴 스킬 디렉토리 밖 파일(`~/.claude/CLAUDE.md`, `~/.gstack`, `<프로젝트>/CLAUDE.md`)을 옮긴다 |

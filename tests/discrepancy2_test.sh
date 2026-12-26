@@ -18,7 +18,7 @@ set +e; out="$(PATH="$T/bin:$PATH" /bin/bash "$REPO_ROOT/install.sh" --dry-run -
 # --- N18: Cline extension under ~/.cursor/extensions makes bootstrap list ~/.agents/skills ---
 mkdir -p "$T/home/.cursor/extensions/saoudrizwan.claude-dev-3.0.0"
 out="$(PATH="/usr/bin:/bin" /bin/bash "$REPO_ROOT/bootstrap.sh" --dry-run 2>&1 || true)"
-[[ "$out" == *"link $T/home/.agents/skills/openskill-install"* ]] || fail "N18 Cline in ~/.cursor/extensions not detected: $(printf '%s\n' "$out" | tail -n 2)"
+[[ "$out" == *"link $T/home/.agents/skills/openskill"* ]] || fail "N18 Cline in ~/.cursor/extensions not detected: $(printf '%s\n' "$out" | tail -n 2)"
 
 # --- N21 + N19: snapshot summary counts links only; hook filter follows OPENSKILL_STORE ---
 mkdir -p "$T/home/.agents/skills/realdir" "$T/linkdst/nolink" "$T/linkdst/okskill" "$T/home/.claude"
