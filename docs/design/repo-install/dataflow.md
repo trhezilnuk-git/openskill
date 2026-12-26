@@ -20,7 +20,7 @@ flowchart TD
   E -->|"보류 3개"| E1["repo_on_hold 경고"]
   E -->|"도구 30개"| E2["repo_tool_unsupported 경고"]
   E -->|"목록에 없음"| E3["ERROR Unknown repo, 종료 1"]
-  E -->|"스킬 폴더 17개"| S["store_skills"]
+  E -->|"스킬 폴더 19개"| S["store_skills"]
   E -->|"플러그인 26개"| P["plugin_repo"]
   E -->|plannotator| PL["plugin_install 뒤 non-Claude 소스만 emit_source"]
   E -->|"gstack, spec-kit, graphify"| CO{"claude_required"}

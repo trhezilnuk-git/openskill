@@ -1,6 +1,6 @@
 # Manifest by Purpose
 
-[manifest-skill-origin.md](manifest-skill-origin.md)(스킬 #1~50)와 [manifest-tool-origin.md](manifest-tool-origin.md)(도구 #1~30)의 80개 저장소를 **용도별로** 다시 묶은 안내 문서다. 무엇을 설치할지 고를 때 먼저 이 문서로 범위를 좁히고, 자세한 설명·주의·설치 명령은 원본 항목을 본다. 실제 선택은 [manifest-setup.md](manifest-setup.md)를 복사한 `manifest-setup.local.md`에서 한다.
+[manifest-skill-origin.md](manifest-skill-origin.md)(스킬 #1~52)와 [manifest-tool-origin.md](manifest-tool-origin.md)(도구 #1~30)의 82개 저장소를 **용도별로** 다시 묶은 안내 문서다. 무엇을 설치할지 고를 때 먼저 이 문서로 범위를 좁히고, 자세한 설명·주의·설치 명령은 원본 항목을 본다. 실제 선택은 [manifest-setup.md](manifest-setup.md)를 복사한 `manifest-setup.local.md`에서 한다.
 
 - **구분**: `스킬 #N` = manifest-skill-origin.md의 N번, `도구 #N` = manifest-tool-origin.md의 N번.
 - **설치 방식**: `플러그인` = `claude plugin install`, `skills CLI` = `npx skills add … -a claude-code --copy`, `수동` = 원본 문서의 설치 방법을 직접 실행.
@@ -11,7 +11,7 @@
 
 | 용도 | 항목 | 이런 때 고른다 |
 |------|------|----------------|
-| [1. 개발 방법론·워크플로](#1-개발-방법론워크플로) | superpowers, ECC, mattpocock-skills, pstack, gstack, spec-kit, rust-anything | 기획→계획→TDD→리뷰 같은 개발 절차를 에이전트에 일관되게 적용하고 싶을 때 |
+| [1. 개발 방법론·워크플로](#1-개발-방법론워크플로) | superpowers, ECC, mattpocock-skills, pstack, gstack, spec-kit, rust-anything, pctf-prompt | 기획→계획→TDD→리뷰 같은 개발 절차를 에이전트에 일관되게 적용하고 싶을 때 |
 | [2. 코딩 지침](#2-코딩-지침) | andrej-karpathy-skills, modern-web-guidance | 잘못된 가정, 과한 복잡도, 필요 이상의 코드, 옛 웹 패턴 같은 LLM 코딩 실수를 줄이고 싶을 때 |
 | [3. 코드 이해·분석](#3-코드-이해분석) | Understand-Anything, graphify, serena, rea | 낯선 코드베이스나 바이너리를 파악하거나, 파일 전체 대신 심볼 단위로 찾고 고치게 하고 싶을 때 |
 | [4. 메모리·지식 축적](#4-메모리지식-축적) | claude-mem, agentmemory, Continuous-Claude-v3, llm-wiki, onyx, last30days-skill | 세션이 바뀌어도 이전 작업 맥락을 이어 가거나, 사내 지식 베이스를 검색하거나, 최신 30일 여론을 모으고 싶을 때 |
@@ -22,7 +22,7 @@
 | [9. 코드 리뷰](#9-코드-리뷰) | pr-agent, open-code-review, security-guidance | PR이나 변경 코드를 자동으로 리뷰하고 싶을 때 |
 | [10. 테스트·브라우저 자동화](#10-테스트브라우저-자동화) | tester-army-e2e, jev-ultrafast, chrome-devtools-mcp, playwright | E2E 테스트, 웹 화면 조작, 라이브 Chrome 디버깅을 에이전트에 맡길 때 |
 | [11. 배포](#11-배포) | openship | 셀프 호스트로 빌드·배포·TLS까지 처리하고 싶을 때 |
-| [12. 에이전트 실행 환경](#12-에이전트-실행-환경) | discord, herdr, paperclip, claude-kit, ag-ui, plannotator, openworker, orca, magnitude, basalt, strata, omlx, infisical, unsloth, hermes-agent, langbot | 에이전트를 터미널 pane·작업 트리에서 돌리거나, 로컬 모델 엔진에 붙이거나, 시크릿을 프록시로 붙이거나, 계획에 메모를 달아 되돌리고 싶을 때 |
+| [12. 에이전트 실행 환경](#12-에이전트-실행-환경) | discord, herdr, paperclip, claude-kit, ag-ui, plannotator, openworker, orca, agent-harness, magnitude, basalt, strata, omlx, infisical, unsloth, hermes-agent, langbot | 에이전트를 터미널 pane·작업 트리에서 돌리거나, 로컬 모델 엔진에 붙이거나, 시크릿을 프록시로 붙이거나, 계획에 메모를 달아 되돌리고 싶을 때 |
 | [13. 스킬·플러그인 배포 인프라](#13-스킬플러그인-배포-인프라) | claude-plugins-official, vercel-labs-skills, find-skills, claude-code-setup, skill-creator, openai-plugins | 다른 항목을 설치하는 통로, 필요한 스킬을 찾아 주는 스킬, 코드베이스에 맞는 Claude Code 자동화를 추천받는 스킬 |
 | [14. 학습 자료](#14-학습-자료) | system-design-notes, claude-code-best-practice | 시스템 설계 개념을 복습하거나 Claude Code 기능별 사용법을 찾아볼 때 |
 | [15. 글쓰기·문서 품질](#15-글쓰기문서-품질) | asd-ste100-skill, pptx | 다른 에이전트가 읽는 영어를 모호하지 않게 다시 쓰거나, `.pptx`·`.potx`를 만들고 읽고 고치고 싶을 때 |
@@ -40,7 +40,9 @@
 | gstack | 스킬 #2 | CEO·디자이너·엔지니어링 매니저·QA 같은 역할별 슬래시 스킬로 기획부터 배포까지 이어 간다 | clone + `./setup` | 전역만 |
 | spec-kit | 스킬 #3 | 구현 전에 스펙을 정의하는 SDD 절차(`speckit-*` 스킬)를 프로젝트에 만든다 | `specify init` | 지역만 |
 | rust-anything | 스킬 #50 | 앱을 한 조각씩 Rust로 옮기고 단계마다 원본과 결과를 비교한다. 옮길 가치가 있는지 먼저 잰다 | 플러그인(MCP 포함). CLI는 수동 | 자동 (CLI·Claude 외 MCP는 수동) |
+| pctf-prompt | 스킬 #51 | 요청을 단순·계획 작업으로 나눠, 계획 작업은 PCTF(역할·맥락·작업·형식)로 재구성하고 12단계 중 필요한 것만 골라 계획 파일·산출물·완료 리포트까지 자율로 진행한다. 프롬프트 작성·개선에도 쓴다 | skills 폴더 링크 | 자동 |
 
+- pctf-prompt는 설명이 "가장 먼저 적용한다"여서 모든 작업 요청에 먼저 걸린다. 코드·문서를 만드는 계획 작업에서는 새 GitHub 저장소 생성과 푸시를 절차로 적고 있어(원본 #51의 주의), 푸시를 원치 않는 프로젝트에는 전역보다 지역이 맞다.
 - superpowers와 ECC는 TDD·리뷰·디버깅 스킬이 겹친다. 둘 다 설치하면 비슷한 스킬이 두 벌이 된다.
 - 가볍게 시작하려면 mattpocock-skills, 강한 절차를 원하면 superpowers, 언어별 규칙까지 원하면 ECC가 맞다.
 - pstack은 대부분 스킬이 자동 호출되지 않아 `/pstack:poteto-mode`로 직접 시작한다. 서브에이전트를 여러 개 병렬로 돌리는 작업에 강하고 그만큼 토큰을 많이 쓴다. `tdd`·`teach`·`recall`이 다른 항목과 이름이 겹친다.
@@ -180,6 +182,7 @@
 | plannotator | 스킬 #39 | 계획·스펙·HTML·diff에 브라우저에서 메모를 달아 에이전트에 되돌린다. 바이너리와 훅은 수동이고, 이 저장소는 코어 스킬을 링크하고 Claude 플러그인을 설치한다 | 플러그인 + skills 링크. 바이너리는 수동 | 자동 (바이너리·훅은 수동) |
 | openworker | 스킬 #43 | 데스크톱·웹 앱·Node 스크립트에 OpenWorker 하네스 SDK(도구, 승인, 스트리밍, 패키징)를 넣는다. 링크는 `openworker-harness-builder`만. 데스크톱 앱은 수동 | skills CLI | 자동 (앱은 수동) |
 | orca | 스킬 #44 | Claude Code·Codex를 작업 트리·채팅·터미널·슬랙에서 같이 돌리고, 원격 머신에서 이어 간다. `skills/*` 중 SKILL.md 11개를 링크한다. 앱은 수동 | skills CLI | 자동 (앱은 수동) |
+| agent-harness | 스킬 #52 | Head 에이전트가 역할 에이전트 10종(기획·설계·개발·검증·보안 등)을 herdr·Orca 터미널에 띄워 지시·대기·교차 검증·해제하고, 팀원별 현황판도 연다. 스킬 폴더 23개를 링크하고 팀을 띄우기 전에 선수조건(caveman, karpathy-guidelines, superpowers, gstack)을 점검한다. 비공개 저장소라 clone 권한이 필요하다 | skills 폴더 링크 | 자동 |
 | magnitude | 도구 #16 | 큰 오픈 모델을 GPU·RAM·SSD에 나눠 돌리고 Pi·OpenCode·Hermes·Codex에 붙인다. 설치 파일은 수동 | 수동 | 수동 |
 | basalt | 도구 #17 | NVIDIA Blackwell에서 Qwen4 같은 MoE를 돌리고, VRAM 밖 전문가는 RAM에 둔다. README는 Strata에서 갈라졌다고 적는다 | 수동 | 수동 |
 | strata | 도구 #18 | 계정 없이 데스크톱·터미널에서 로컬 모델로 대화·코딩·이미지를 한다. README는 모든 팩이 6 GiB GPU 또는 16 GiB Mac에서 시작한다고 적는다 | 수동 | 수동 |

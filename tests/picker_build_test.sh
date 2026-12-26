@@ -88,7 +88,7 @@ handlers["save:click"]();
 const out = JSON.parse(blob);
 const sel = out.selections;
 const fails = [];
-if (sel.length !== 80) fails.push("selections " + sel.length + " != 80");
+if (sel.length !== 82) fails.push("selections " + sel.length + " != 82");
 const okSkill = ["미설치", "전역", "지역"], okTool = ["미설치", "설치"];
 for (const s of sel) {
   if (!(s.kind === "skill" ? okSkill : okTool).includes(s.choice)) fails.push("bad value " + s.name + "=" + s.choice);

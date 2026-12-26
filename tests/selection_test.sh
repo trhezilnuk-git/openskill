@@ -42,7 +42,7 @@ run() { set +e; out="$("$@" 2>&1)"; rc=$?; set -e; }
 gen "$T/ok.json"
 run sel check "$T/ok.json" --tools Codex
 [ "$rc" = 0 ] || fail "check ok: rc=$rc $out"
-[ "$out" = "OK 80 items (스킬 50, 도구 30), tools=Codex" ] || fail "check ok stdout: $out"
+[ "$out" = "OK 82 items (스킬 52, 도구 30), tools=Codex" ] || fail "check ok stdout: $out"
 gen "$T/ok-tools.json" --tools Claude,Cursor superpowers=전역 playwright=설치 gstack=전역 graphify=전역 spec-kit=지역
 run sel check "$T/ok-tools.json"
 [ "$rc" = 0 ] && [[ "$out" == *"tools=Claude,Cursor" ]] || fail "check JSON tools: rc=$rc $out"
@@ -308,7 +308,7 @@ spec = importlib.util.spec_from_file_location("bp", sys.argv[1] + "/scripts/buil
 m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
 p = m.build_payload(None, None, claude_selected=True)
 assert p["server"] is None and p["claudeSelected"] is True, p.keys()
-assert len(p["items"]) == 80
+assert len(p["items"]) == 82
 assert {i["current"] for i in p["items"]} <= {"미설치", "선택 불가"}
 only = {i["name"] for i in p["items"] if i["claudeOnly"]}
 assert only == {"gstack", "spec-kit", "graphify", "claude-kit"}, only

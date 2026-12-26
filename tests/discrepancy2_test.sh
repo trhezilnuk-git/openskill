@@ -36,7 +36,7 @@ old="$(grep -n '\.openskill/\|\.install-links' "$REPO_ROOT/snapshot.sh" "$REPO_R
 [ -z "$old" ] || fail "N19 old name left: $(printf '%s\n' "$old" | head -n 1 | cut -c1-160)"
 grep -q "이 구역이 없으면 \`install.sh\`가 오류로 멈춘다" "$REPO_ROOT/manifest-setup.md" || fail "N16 manifest-setup.md still describes a fallback"
 rows="$(grep -cE '^\| [^|]+ \| (스킬|도구) #[0-9]+ \|' "$REPO_ROOT/manifest-by-purpose.md")"
-[ "$rows" = 80 ] || fail "N20 manifest-by-purpose.md rows $rows != 80"
+[ "$rows" = 82 ] || fail "N20 manifest-by-purpose.md rows $rows != 82"
 [ "$(grep -cE '^\| ponytail \| 스킬 #24 \|' "$REPO_ROOT/manifest-by-purpose.md")" = 1 ] || fail "N20 ponytail rows != 1"
 sed -n '/^## 2\. 코딩 지침/,/^## 3\./p' "$REPO_ROOT/manifest-by-purpose.md" | grep -q ponytail && fail "N20 ponytail still in category 2"
 sed -n '/^## 5\. 토큰/,/^## 6\./p' "$REPO_ROOT/manifest-by-purpose.md" | grep -q '^| ponytail |' || fail "N20 ponytail not in category 5"

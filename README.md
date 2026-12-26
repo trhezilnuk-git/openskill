@@ -105,7 +105,7 @@ $R/uninstall.sh --dry-run --keep herdr --keep openskill-install   # 초기화 �
 - Claude는 일부 스킬을 `claude plugin`으로 설치합니다. `claude` 명령이 없으면 스킬 파일만 연결하고, 훅·에이전트·명령은 빠집니다.
 - 이 저장소의 안내 문서(AGENTS.md)를 고친 뒤에는 `./bootstrap.sh`를 다시 실행해야 설치 도우미에 반영됩니다.
 
-## 설치할 수 있는 스킬 (50개)
+## 설치할 수 있는 스킬 (52개)
 
 "범위"가 비어 있으면 전역·지역 어디든 설치할 수 있습니다. **보류**는 지금은 설치하지 않는 항목입니다. 자세한 설명과 설치 방법은 [manifest-skill-origin.md](manifest-skill-origin.md), 용도별 묶음은 [manifest-by-purpose.md](manifest-by-purpose.md)를 보세요.
 
@@ -161,6 +161,8 @@ $R/uninstall.sh --dry-run --keep herdr --keep openskill-install   # 초기화 �
 | 48 | [claude-trading-skills](https://github.com/tradermonty/claude-trading-skills) | | 개인 투자자의 시장 점검·매매 일지·백테스트. 스킬 80여 개, 투자 자문 아님 |
 | 49 | [ffmpeg-skill](https://github.com/kajisho5/ffmpeg-skill) | | 찍어 둔 영상을 내 컴퓨터에서 자르고 자막을 넣고 싶을 때. FFmpeg는 따로 설치 |
 | 50 | [rust-anything](https://github.com/erkamyaman/rust-anything) | | 느린 프로그램을 원본과 비교하며 조금씩 Rust로 옮기고 싶을 때. CLI는 따로 설치 |
+| 51 | [pctf-prompt](https://github.com/trhezilnuk-git/pctf-prompt/tree/main/skills/pctf-prompt) | | 여러 단계 작업을 계획 파일과 단계별 문서를 남기며 자율로 진행시키거나, 프롬프트를 역할·맥락·작업·형식 틀로 쓰고 싶을 때. 모든 요청에 먼저 적용됨 |
+| 52 | [agent-harness](https://github.com/trhezilnuk-git/agent-harness) | 비공개 | 요청 하나를 Head 에이전트가 받아 기획·개발·검증 등 역할 에이전트를 herdr·Orca 터미널에 띄워 팀처럼 지휘하게 하고 싶을 때. 저장소 clone 권한 필요 |
 
 ## 설치할 수 있는 도구 (30개)
 
