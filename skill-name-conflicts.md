@@ -44,5 +44,5 @@
 ## 링크된 쪽을 바꾸는 방법
 
 1. 위 표에서 해당 이름의 "링크된 쪽"과 "건너뛴 쪽"을 바꾼다.
-2. `./install.sh --link-only`를 실행한다. 새 결정 쪽이 링크를 가져가고, `~/.openskill-install/install-links`의 소유자도 바뀐다.
+2. `./install.sh --link-only`를 실행한다. 새 결정 쪽이 링크를 가져가고, `~/.openskill/install-links`의 소유자도 바뀐다.
 3. 확인: `Broken links: 0`이고, 이전 저장소 쪽이 `CONFLICT`로 나오며, `readlink ~/.agents/skills/<이름>`이 새 저장소의 원본(`<저장소>/works/<repo>/...` 또는 `~/.claude/skills/<이름>`)을 가리켜야 한다.

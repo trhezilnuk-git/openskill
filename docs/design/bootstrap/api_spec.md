@@ -23,7 +23,7 @@
 
 | 이름 | 종류 | 기본값 | 소유 | F01에서의 쓰임 |
 |------|------|--------|------|----------------|
-| `OPENSKILL_HOME` | 환경변수 | `~/.openskill-install` | [F04](../setup-config/api_spec.md) | `SKILL.md`, `repo`, `install-links`를 두는 위치 |
+| `OPENSKILL_HOME` | 환경변수 | `~/.openskill` | [F04](../setup-config/api_spec.md) | `SKILL.md`, `repo`, `install-links`를 두는 위치 |
 | `HOME` | 환경변수 | | [F04](../setup-config/api_spec.md) | `tool_dirs`가 내는 전역 스킬 디렉토리의 기준, 툴 감지 때 `~/.vscode/extensions`·`~/.cursor/extensions` 위치 |
 | `PATH` | 환경변수 | | 시스템 | `tool_dirs`가 `command -v claude`처럼 CLI를 찾는다 |
 | `REPO_ROOT` | 내부 | `bootstrap.sh`가 있는 폴더 | 각 스크립트 | `AGENTS.md`의 위치, `SKILL.md` 본문과 `repo` 파일에 적는 저장소 경로 |
@@ -95,6 +95,16 @@
 - 옛 폴더 `$OPENSKILL_HOME/skill/openskill-install`은 `SKILL.md`만 지우고 `rmdir`로 비었을 때만 없앤다. 다른 파일이 있거나, 우리가 지우지 않은 링크가 아직 그 폴더를 가리키면 남기고 `WARN`을 쓴다.
 - 순서: 새 `SKILL.md` 쓰기 → 옛 링크·기록 삭제 → 옛 폴더 삭제 → 새 링크 만들기. 두 번 실행해도 결과가 같다.
 
+### 4.8 옛 상태 폴더에서 옮기기
+
+`OPENSKILL_HOME`을 지정하지 않았을 때의 기본값은 `lib/home.sh`(파이썬은 `scripts/selection.py`의 `home()`)가 정한다. `~/.openskill-install`이 있고 `~/.openskill/repo`가 없으면 옛 폴더, 아니면 `~/.openskill`이다. 그래서 옮기기 전에도 모든 스크립트가 같은 기록을 읽는다.
+
+`bootstrap.sh`의 `move_home`이 옛 폴더의 항목을 `~/.openskill`로 옮긴다.
+
+- 같은 이름이 새 폴더에 이미 있거나 옛 폴더에 `lock`이 있으면 아무것도 옮기지 않고 멈춘다. 새 폴더의 다른 파일(예: 예전 `repos/`)은 건드리지 않는다.
+- `install-links`에 기록된 링크 중 옛 폴더를 가리키는 것은 새 폴더를 가리키게 바꾼다.
+- `repo`는 마지막에 옮긴다. 중간에 멈추면 다시 실행해 이어서 옮긴다.
+
 ## 5. 함수 계약
 
 ### 5.1 `bootstrap.sh`의 함수
@@ -114,7 +124,7 @@
 3. AGENTS.md에 `## 설치 요청 처리 절차` 줄이 있는지, `tool_dirs`가 비어 있지 않은지 검사한다(6절).
 4. `new_link_blocked`로 새 이름 자리를 검사해 `CONFLICT` 경고를 낸다.
 5. `--dry-run`이면 `[dry-run]` 줄(지울 옛 링크 포함)을 쓰고 `exit 0`(4번에서 막혔으면 `die`). 이때 `migrate_state`도 부르지 않는다.
-6. 막혔으면 `die`. 아니면 `mkdir -p $SKILL_DIR` → `migrate_state` → `repo` 파일 쓰기 → `SKILL.md` 쓰기 → 옛 이름 정리(4.7절) → 툴 디렉토리마다 `link_one` + `log "linked ..."`.
+6. 막혔으면 `die`. 아니면 옛 상태 폴더 옮기기(4.8절) → `mkdir -p $SKILL_DIR` → `migrate_state` → `repo` 파일 쓰기 → `SKILL.md` 쓰기 → 옛 이름 정리(4.7절) → 툴 디렉토리마다 `link_one` + `log "linked ..."`.
 7. `CONFLICTS`가 0이 아니면 `die`.
 
 `link_one`이 CONFLICT나 SKIP으로 링크를 만들지 않아도 `linked <dir>/openskill` 줄은 그대로 출력된다. 판단은 stderr의 `WARN:` 줄과 마지막 종료 코드로 한다.

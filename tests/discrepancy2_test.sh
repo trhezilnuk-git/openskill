@@ -32,7 +32,7 @@ grep -q "some-repo/hook.sh" "$T/snap/claude-hooks.txt" || fail "N19 hook under O
 if grep -q "/usr/bin/other" "$T/snap/claude-hooks.txt"; then fail "N19 unrelated hook listed"; fi
 
 # --- N19 + N16 + N20: docs match the code ---
-old="$(grep -n '\.openskill/\|\.install-links' "$REPO_ROOT/snapshot.sh" "$REPO_ROOT/manifest-setup.md" "$REPO_ROOT/skill-name-conflicts.md" || true)"
+old="$(grep -n '\.openskill/repos\|\.install-links' "$REPO_ROOT/snapshot.sh" "$REPO_ROOT/manifest-setup.md" "$REPO_ROOT/skill-name-conflicts.md" || true)"
 [ -z "$old" ] || fail "N19 old name left: $(printf '%s\n' "$old" | head -n 1 | cut -c1-160)"
 grep -q "이 구역이 없으면 \`install.sh\`가 오류로 멈춘다" "$REPO_ROOT/manifest-setup.md" || fail "N16 manifest-setup.md still describes a fallback"
 rows="$(grep -cE '^\| [^|]+ \| (스킬|도구) #[0-9]+ \|' "$REPO_ROOT/manifest-by-purpose.md")"

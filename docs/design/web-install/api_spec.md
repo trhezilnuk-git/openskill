@@ -47,7 +47,7 @@
   - 쓰기: 같은 폴더의 임시 파일(`tempfile.mkstemp`, 권한 0600)에 쓰고 `os.replace`로 그 이름에 놓는다. `os.replace`는 그 이름이 symlink여도 링크를 따라가지 않고 이름을 바꾼다. 그 이름이 폴더 등이라 바꿀 수 없으면 시작 검사 4번으로 종료 1(포트를 닫는다).
   - 비정상 종료(SIGKILL 등)로 남은 같은 포트의 옛 파일은 다음 시작 때 이 방법으로 덮어쓴다.
   - 지우기: 서버가 끝날 때(5.5절 5번, 시작 줄 뒤 예외로 끝날 때도) `os.lstat`으로 일반 파일이면 지운다. 없으면 넘어간다.
-- 시작하면 stdout에 `http://127.0.0.1:<port>/ (project: <프로젝트 폴더 이름>) open: <열기 파일>` 한 줄을 쓴다. 이 줄에는 토큰이 없다. `<열기 파일>`은 `HOME` 아래면 `~`로 줄여 쓴다(예: `~/.openskill-install/open-8765.html`). `OPENSKILL_HOME`이 `HOME` 밖이면 절대 경로를 그대로 쓴다. 이것은 "시작 줄에 절대 경로를 쓰지 않는다"의 유일한 예외이며, 사용자가 직접 정한 경로라서 허용한다. 서버는 브라우저를 열지 않는다. 사용자나 에이전트가 `open <열기 파일>`로 연다(인자는 파일 경로뿐이다). `http://127.0.0.1:<port>/`만 열면 토큰이 없는 화면이 된다.
+- 시작하면 stdout에 `http://127.0.0.1:<port>/ (project: <프로젝트 폴더 이름>) open: <열기 파일>` 한 줄을 쓴다. 이 줄에는 토큰이 없다. `<열기 파일>`은 `HOME` 아래면 `~`로 줄여 쓴다(예: `~/.openskill/open-8765.html`). `OPENSKILL_HOME`이 `HOME` 밖이면 절대 경로를 그대로 쓴다. 이것은 "시작 줄에 절대 경로를 쓰지 않는다"의 유일한 예외이며, 사용자가 직접 정한 경로라서 허용한다. 서버는 브라우저를 열지 않는다. 사용자나 에이전트가 `open <열기 파일>`로 연다(인자는 파일 경로뿐이다). `http://127.0.0.1:<port>/`만 열면 토큰이 없는 화면이 된다.
 - 토큰을 다시 얻는 방법: 화면은 처음 열 때 `location.hash`의 토큰을 탭의 `sessionStorage`에 옮기고 `history.replaceState`로 주소에서 지운다. 같은 탭에서 새로 고치면 `sessionStorage`의 토큰을 쓴다. 새 탭이나 다른 브라우저에서 열었거나 탭을 닫았다가 다시 열면 토큰이 없다. 그때 화면은 "토큰이 없다. 서버를 띄운 터미널의 시작 줄에 있는 열기 파일을 다시 연다"를 보이고 서버 기능과 내려받기를 끈다. 서버를 다시 띄워 저장된 토큰이 낡았으면(요청이 403) 저장된 토큰을 지우고 "토큰이 맞지 않는다. 열기 파일을 다시 연다"를 보인다. 열기 파일을 다시 열면 된다(토큰은 서버가 끝날 때까지 같다).
 - 끝내기: SIGINT·SIGTERM·SIGHUP(5.5절). 정상 종료는 0이다.
 - `argparse`가 인자 오류를 종료 2로 끝낸다.
@@ -153,7 +153,7 @@
 | 이름 | 종류 | 기본값 | 소유 | 쓰임 |
 |------|------|--------|------|------|
 | `HOME` | 환경변수 | | [F04](../setup-config/api_spec.md) | 전역 base, 툴 감지, 자식 환경에 넘김 |
-| `OPENSKILL_HOME` | 환경변수 | `$HOME/.openskill-install` | [F04](../setup-config/api_spec.md) | 전역 설정 파일, 잠금 위치. 있으면 자식에 넘김 |
+| `OPENSKILL_HOME` | 환경변수 | `$HOME/.openskill` | [F04](../setup-config/api_spec.md) | 전역 설정 파일, 잠금 위치. 있으면 자식에 넘김 |
 | `OPENSKILL_STORE` | 환경변수 | `<저장소>/works` | [F05](../repo-install/api_spec.md) | 화면의 README 발췌. 있으면 자식에 넘김 |
 | `Server.token` | 내부 | 시작 때 `secrets.token_urlsafe(32)`(ASCII) | F09 | 2.2절 6번. 열기 파일의 주소 fragment에만 쓴다(2.1절). stdout·명령 인자·화면 HTML·응답 본문·로그에 넣지 않는다 |
 | `NONCE` | 내부 | `GET /` 요청마다 `secrets.token_urlsafe(16)` | F09 | CSP `script-src`와 `<script nonce>`(2.2절) |

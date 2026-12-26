@@ -916,7 +916,7 @@ a {{ color: var(--color-accent); text-underline-offset: 0.2em; }}
 <script id="data" type="application/json">{blob}</script>
 {script_tag}
 const data = JSON.parse(document.getElementById("data").textContent);
-const SETUP_FILE = {{"전역": "~/.openskill-install/manifest-setup.local.md", "설치": "~/.openskill-install/manifest-setup.local.md", "지역": "<프로젝트>/manifest-setup.local.md"}};
+const SETUP_FILE = {{"전역": "~/.openskill/manifest-setup.local.md", "설치": "~/.openskill/manifest-setup.local.md", "지역": "<프로젝트>/manifest-setup.local.md"}};
 const cats = document.getElementById("cats");
 const list = document.getElementById("list");
 const detail = document.getElementById("detail");
@@ -1184,7 +1184,7 @@ def build_payload(home, project, claude_selected=None):
 
 
 def main():
-    home = Path(os.environ.get("OPENSKILL_HOME") or Path.home() / ".openskill-install")
+    home = sel.home()
     project = Path(os.environ.get("OPENSKILL_PROJECT", os.getcwd()))
     try:
         payload = build_payload(home, project)

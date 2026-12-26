@@ -31,7 +31,7 @@ F06만의 실행 파일은 없다. `install.sh`의 옵션 하나를 소유하고
 
 | 이름 | 종류 | 기본값 | 소유 | F06에서의 쓰임 |
 |------|------|--------|------|----------------|
-| `OPENSKILL_HOME` | 환경변수 | `~/.openskill-install` | [F04](../setup-config/api_spec.md) | `STATE_FILE`의 위치 |
+| `OPENSKILL_HOME` | 환경변수 | `~/.openskill` | [F04](../setup-config/api_spec.md) | `STATE_FILE`의 위치 |
 | `OPENSKILL_STORE` | 환경변수 | `<저장소>/works` | [F05](../repo-install/api_spec.md) | `STORE_DIR`. `--prune`이 지울 수 있는 링크 대상 판정에 쓴다 |
 | `HOME` | 환경변수 | | [F04](../setup-config/api_spec.md) | 전역 base. `stale_links`의 전역 범위 판정 |
 | `STATE_FILE` | 내부 | `$OPENSKILL_HOME/install-links` | F06 | 링크 소유 기록 파일(4.1절). `install.sh`·`bootstrap.sh`·`snapshot.sh`·`uninstall.sh`가 각자 같은 값으로 정한다 |

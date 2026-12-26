@@ -32,7 +32,7 @@
 | 이름 | 종류 | 기본값 | 소유 | F08에서의 쓰임 |
 |------|------|--------|------|----------------|
 | `OPENSKILL_BACKUP` | 환경변수 | `$HOME/.openskill-backup` | F08 | 백업 폴더의 부모. 실행마다 `<값>/<YYYYMMDD-HHMMSS>/` |
-| `OPENSKILL_HOME` | 환경변수 | `~/.openskill-install` | [F04](../setup-config/api_spec.md) | `STATE_FILE`, 전역 설정 파일의 위치 |
+| `OPENSKILL_HOME` | 환경변수 | `~/.openskill` | [F04](../setup-config/api_spec.md) | `STATE_FILE`, 전역 설정 파일의 위치 |
 | `OPENSKILL_STORE` | 환경변수 | `<저장소>/works` | [F05](../repo-install/api_spec.md) | `STORE_DIR`. `--purge-store`의 대상 |
 | `HOME` | 환경변수 | | [F04](../setup-config/api_spec.md) | 전역 base, 옮길 경로의 기준 |
 | `REPO_ROOT` | 내부 | 스크립트 폴더 | 각 스크립트 | `snapshot.sh`와 `lib/repos.sh` 위치, 프로젝트 범위 플러그인의 마지막 후보 폴더 |

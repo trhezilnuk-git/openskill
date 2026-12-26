@@ -25,7 +25,7 @@
 
 | 이름 | 종류 | 기본값 | 소유 | F07에서의 쓰임 |
 |------|------|--------|------|----------------|
-| `OPENSKILL_HOME` | 환경변수 | `~/.openskill-install` | [F04](../setup-config/api_spec.md) | `STATE_FILE`의 위치 |
+| `OPENSKILL_HOME` | 환경변수 | `~/.openskill` | [F04](../setup-config/api_spec.md) | `STATE_FILE`의 위치 |
 | `OPENSKILL_STORE` | 환경변수 | `<저장소>/works` | [F05](../repo-install/api_spec.md) | `store-repos.tsv`가 훑는 clone 폴더. 기본값의 `<저장소>`는 `snapshot.sh`가 있는 폴더다 |
 | `HOME` | 환경변수 | | [F04](../setup-config/api_spec.md) | 훑는 툴 디렉토리의 기준, `rel`의 치환 대상 |
 | `PATH` | 환경변수 | | | 외부 명령을 찾는다(5.2절) |

@@ -26,7 +26,7 @@
 
 | 이름 | 종류 | 기본값 | 소유 | F03에서의 쓰임 |
 |------|------|--------|------|----------------|
-| `OPENSKILL_HOME` | 환경변수 | `~/.openskill-install` | [F04](../setup-config/api_spec.md) | `build-picker.py`가 전역 설정 파일 `<HOME>/manifest-setup.local.md`를 찾는 위치 |
+| `OPENSKILL_HOME` | 환경변수 | `~/.openskill` | [F04](../setup-config/api_spec.md) | `build-picker.py`가 전역 설정 파일 `<HOME>/manifest-setup.local.md`를 찾는 위치 |
 | `OPENSKILL_PROJECT` | 환경변수 | 현재 폴더(`os.getcwd()`) | F03 | `build-picker.py`가 지역 설정 파일 `<프로젝트>/manifest-setup.local.md`를 찾는 위치. 이 스크립트만 읽는다([AGENTS.md](../../../AGENTS.md)에 적혀 있다) |
 | `HOME` | 환경변수 | | [F04](../setup-config/api_spec.md) | `OPENSKILL_HOME` 기본값의 `~` 확장 |
 | `OPENSKILL_STORE` | 환경변수 | `<저장소>/works` | [F05](../repo-install/api_spec.md) | `repo_copy`가 README 발췌를 `<OPENSKILL_STORE>/<이름>`에서 읽는 위치 |
@@ -72,7 +72,7 @@
 - payload 필드 `server`(파일로 쓸 때는 `null`, 서버 화면은 `true`. [F09 api_spec](../web-install/api_spec.md) 4.3절)와 항목 필드 `claudeOnly`(`CLAUDE_ONLY`에 드는지)가 있다. `server`가 `null`이면 화면은 지금처럼 내려받기만 한다(AC-P5). 토큰·툴 감지·작업 id는 payload에 넣지 않는다. 서버 화면은 그 값을 토큰이 필요한 `GET /api/state`로 받는다.
 - (보안) `render(data, nonce=None)`. `nonce`가 있으면 두 `<script>` 태그(데이터 JSON, 화면 코드)에 `nonce="<값>"`을 넣는다. 서버는 CSP 헤더의 `script-src 'nonce-<값>'`과 같은 값을 준다. 파일로 쓸 때(`main`)는 `nonce`가 없어 속성을 넣지 않고, file://에는 CSP 헤더가 없으므로 화면은 지금처럼 돈다. 인라인 이벤트 속성(`onclick=` 등)을 템플릿에 더하지 않는다(CSP가 막는다). `style=` 속성은 CSP의 `style-src 'unsafe-inline'`이 허용하므로 막히지 않는다.
 - (보안) 화면 JavaScript의 `esc`가 `&`·`<`·`>`에 더해 `"`·`'`도 바꾼다. 따옴표를 바꿔 두면 `innerHTML`의 속성 자리(`href`, `data-choice`)에 나중에 다른 값을 넣어도 속성을 벗어나지 못한다(지금은 추적 파일의 값만 들어간다). 서버에서 온 문자열(로그 등)은 `esc`+`innerHTML`이 아니라 `textContent`로 넣는다([F09](../web-install/api_spec.md) 4.3절).
-- 화면 JavaScript는 `Google Fonts` 스타일시트 한 개를 네트워크에서 가져온다. 화면 데이터를 가져오는 `fetch(` 호출은 없다([F09](../web-install/api_spec.md) 8절 N1). 저장 위치 안내용 `SETUP_FILE`은 고정 표기(`~/.openskill-install/manifest-setup.local.md`, `<프로젝트>/manifest-setup.local.md`)다.
+- 화면 JavaScript는 `Google Fonts` 스타일시트 한 개를 네트워크에서 가져온다. 화면 데이터를 가져오는 `fetch(` 호출은 없다([F09](../web-install/api_spec.md) 8절 N1). 저장 위치 안내용 `SETUP_FILE`은 고정 표기(`~/.openskill/manifest-setup.local.md`, `<프로젝트>/manifest-setup.local.md`)다.
 - 읽는 곳: 브라우저(file:// 또는 서버).
 
 ### 4.3 `picker-selection.json` (W, 브라우저)
