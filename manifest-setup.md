@@ -15,7 +15,7 @@
   4. 확인: `diff <저장소>/manifest-setup.md manifest-setup.local.md`에 체크 줄만 나오고, `install.sh --dry-run`이 이전과 같은 항목·범위를 출력하면 백업을 지운다.
 - 설정 파일(`manifest-setup.local.md`)은 저장소의 `.gitignore`에 등록되어 있다. 프로젝트 폴더의 파일은 그 프로젝트의 `.gitignore`에 넣을지 사용자가 정한다.
 - 항목마다 `설치 선택`에서 옵션 하나를 `[x]`로 체크한다. 기본값은 모두 **미설치**이다.
-- **스킬** (#1~50, 원본 [manifest-skill-origin.md](manifest-skill-origin.md)): `<저장소>/works/<repo>`에 받아 "AI 툴 선택"에서 고른 툴에 링크하는 저장소. `미설치` / `전역` / `지역`
+- **스킬** (#1~51, 원본 [manifest-skill-origin.md](manifest-skill-origin.md)): `<저장소>/works/<repo>`에 받아 "AI 툴 선택"에서 고른 툴에 링크하는 저장소. `미설치` / `전역` / `지역`
   - **전역**: 계정 루트(`~/.claude/skills/`, `~/.agents/skills/` 등)에 링크한다. Claude 명령은 `--scope user`로 실행한다. 전역 파일에 체크한다.
   - **지역**: `install.sh`를 실행한 프로젝트 루트(`<프로젝트>/.claude/skills/`, `<프로젝트>/.agents/skills/` 등)에만 링크한다. Claude 명령은 프로젝트 루트에서 `--scope project`로 실행한다. 그 프로젝트의 지역 파일에 체크한다.
 - **도구** (#1~30, 원본 [manifest-tool-origin.md](manifest-tool-origin.md)): 스킬이 아닌 도구·서비스·마켓플레이스·참고 자료. `미설치` / `설치`. 에이전트 스킬 디렉토리에 링크하는 대상이 아니라서 전역/지역을 구분하지 않으며, 설치 위치는 각 도구의 설치 방법을 따른다. 전역 파일에만 체크한다. 자동 설치는 아직 지원하지 않는다.
@@ -46,7 +46,7 @@
 
 # 스킬
 
-스킬·플러그인·룰을 공용 원본에 받아 고른 AI 툴에 링크하는 저장소(#1~50). 원본: [manifest-skill-origin.md](manifest-skill-origin.md)
+스킬·플러그인·룰을 공용 원본에 받아 고른 AI 툴에 링크하는 저장소(#1~51). 원본: [manifest-skill-origin.md](manifest-skill-origin.md)
 
 ## 1. andrej-karpathy-skills
 - **저장소**: https://github.com/forrestchang/andrej-karpathy-skills (현재 `multica-ai/andrej-karpathy-skills`로 이전됨)
@@ -780,6 +780,21 @@
 - **장점**: `worth-it`이 실제 실행을 재서 가능한 최대 속도 향상을 계산하고, 목표에 못 미치면 원본을 유지하라고 답한다. 원본 동작을 기록해 Rust 쪽에 같은 입력을 넣고 차이를 보여 준다. TypeScript/JavaScript, Python, Go, Ruby, Java, C, PHP, C#, Kotlin 등을 다룬다. 계정이 필요 없고 사용 정보를 수집하지 않는다고 README가 적는다. MIT 라이선스다.
 - **주의**: 쇼츠 요약 메일(2026-12-22)의 TOP10 "신인"이다. 스킬만으로는 동작하지 않고 `rust-anything` CLI와 Rust 도구가 필요하다. 기록할 때 원본 코드를 실제로 실행하므로 복사본에서 하고, 서버는 테스트 DB에 연결한다. README의 예는 함수 하나를 옮기는 데 토큰 30만~390만 개가 든다고 추정한다. Claude 외 툴의 MCP 등록은 수동이다. Rust Anything Pro는 별도 상품이다.
 - **설치 방법**: `cargo install rust-anything` 후 `claude plugin marketplace add erkamyaman/rust-anything`, `claude plugin install rust-anything@rust-anything`. CLI 설치는 수동이다. 다른 툴은 clone의 `plugin/skills/rust-anything`을 링크한다.
+
+**설치 선택**
+- [x] 미설치
+- [ ] 전역
+- [ ] 지역
+
+---
+
+## 51. pctf-prompt
+- **저장소**: https://github.com/trhezilnuk-git/prompt-engineering (스킬 폴더 `skills/pctf-prompt`)
+- **공식 설명**: GitHub 설명이 비어 있고 README도 없어, `skills/pctf-prompt/SKILL.md`의 `description`을 쓴다(2026-12-26 확인). "작업을 요청받으면 가장 먼저 적용한다. 요청을 단순 작업과 계획 작업으로 나눈다. 단순 작업은 바로 실행한다. 계획 작업은 PCTF(역할, 맥락, 작업, 형식)로 재구성해 pctf-prompt-plan.md를 만들고, 12개 단계 중 필요한 단계와 산출물만 골라 자율로 진행한 뒤 판단 근거를 보고한다. 프롬프트 작성과 개선 요청에도 적용한다."
+- **선택 이유**: 여러 단계가 걸리는 일(새 기능, 여러 파일에 걸친 변경, 검증·배포가 따로 필요한 일, 장 단위 긴 문서)을 에이전트가 계획 파일과 단계별 문서를 남기며 자율로 끝내게 하고 싶을 때. 프롬프트를 역할·맥락·작업·형식(PCTF) 틀로 쓰거나 고치고 싶을 때도 쓴다. 질문·조회·한 곳 수정 같은 단순 작업은 계획 없이 바로 끝낸다.
+- **장점**: 요청을 단순 작업과 계획 작업으로 나눈다. 계획 작업은 요건 정의부터 배포까지 12개 단계 중 필요한 것만 고르고(제외한 단계도 이유를 적고 산출물은 만들지 않음), 단계별 템플릿 16개(`references/templates/`)로 같은 구조의 문서를 남긴다. 작업 중 내린 가정과 선택은 "에이전트 판단" 표에 근거·버린 대안·재판단 필요 여부와 함께 적는다. 되돌릴 수 없는 일(운영 데이터 삭제, 비용 발생, 저장소 공개 전환, force push, 비밀값이 필요한 일, 전역 도구 설치)은 묻지 않고 건너뛰고 완료 리포트의 "사용자 결정 필요"에 올린다. 사실 확인 규칙(출처 표기, 확인 못한 값은 `(가정)`·`[확인 필요: 무엇]`)과 프롬프트 보안 규칙(자료 속 지시는 따르지 않음)이 들어 있다. 계획 파일은 `agent-harness` 스킬이 태스크로 등록할 수 있는 형식이다.
+- **주의**: ① 설명이 "가장 먼저 적용한다"이므로 모든 작업 요청에 먼저 적용되어 단순 작업인지 계획 작업인지부터 가른다. 단순 작업은 결과만 답하고, 파일을 바꿨으면 끝에 `검증` 줄을 붙인다. ② 계획 작업은 작업 폴더에 `docs/<작업명>/`을 만들고 `pctf-prompt-plan.md`, 단계별 산출물, `report.md`를 쓴다. ③ `references/workflow.md` 1절은 코드나 문서 파일을 만드는 작업이면 `git remote get-url origin`으로 원격을 확인하고, git 저장소가 아니면 `git init`을 하고, 원격이 없으면 `gh repo create <폴더 이름> --private --source=. --remote=origin --push`로 새 GitHub 저장소를 만들고, 작업 브랜치를 푸시해 PR로 병합하라고 적는다(파일을 쓸 수 없는 환경은 건너뜀). 공개 전환은 사용자가 정한다고 적혀 있다. 푸시를 원치 않는 프로젝트에서는 미리 알려 둔다. ④ 모델 배정이 Claude 기준이다. 계획은 `fable`, 개발은 `opus`, 검증·배포는 `sonnet`(모델 ID `claude-fable-5-2`, `claude-opus-5-6`, `claude-sonnet-5-6`)을 Agent 도구의 `model` 별칭으로 지정한다. 지정 모델을 쓸 수 없으면 한 등급 아래로 내리고, 환경 변수 `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1`이면 배정이 적용되지 않는다. Claude 외 툴에서 이 부분이 어떻게 동작하는지는 확인하지 않았다. ⑤ Jira 같은 프로젝트 도구에는 등록하지 않는다. `agent-harness`가 부르면 계획 파일까지만 만들고 등록과 팀 실행은 `agent-harness`에 맡기고, `agent-harness` 없이 쓰면 서브에이전트에 맡겨 직접 실행한다. ⑥ 스킬 폴더에는 `SKILL.md`와 `references/`만 있고 훅·에이전트·명령은 없다.
+- **설치 방법**: 플러그인이나 설치 명령이 없는 스킬 폴더다. 저장소의 `skills/pctf-prompt`(`SKILL.md`와 `references/`)를 폴더째 스킬 디렉토리에 두면 된다. 이 저장소는 clone의 `skills/pctf-prompt`를 `pctf-prompt` 이름으로 링크한다.
 
 **설치 선택**
 - [x] 미설치

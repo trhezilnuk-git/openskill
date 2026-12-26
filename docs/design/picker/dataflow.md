@@ -46,7 +46,7 @@ flowchart TD
 | 7. 열기 | `picker.html` | 에이전트가 `open <저장소>/picker.html`을 실행([AGENTS.md](../../../AGENTS.md) "설치 요청 처리 절차" 2단계). 파일로 열리므로 브라우저는 내장된 항목 데이터만 본다 | 화면. 보류·Claude 전용(Claude 미선택) 항목은 선택 불가 |
 | 8. 현재 선택 | 내장 `items[].current` | 화면 `boot` → `buildCats`, `draw` (다시 계산하지 않음) | 항목마다 시작 선택(`미설치`·`전역`·`지역`·`설치`) |
 | 9. 고르기 | 사용자의 클릭 | 화면의 박스 클릭 처리. `선택 초기화`는 허용되면 모두 `미설치` | 화면의 `current` |
-| 10. 내려받기 | `items[].current` | 저장 버튼 처리 | `picker-selection.json` (다운로드 폴더). 80개 모두 들어가고 선택 불가 항목은 `미설치`, `project`는 `""` |
+| 10. 내려받기 | `items[].current` | 저장 버튼 처리 | `picker-selection.json` (다운로드 폴더). 81개 모두 들어가고 선택 불가 항목은 `미설치`, `project`는 `""` |
 | 11. 읽기 | 다운로드 폴더와 프로젝트의 `picker-selection.json` | 에이전트. 더 새로운 파일을 고르고 `selections[].choice`만 선택으로 씀 | 확정된 선택(승인은 3단계, [F04](../setup-config/dataflow.md)) |
 
 ## 4. 읽고 쓰는 파일
@@ -76,7 +76,7 @@ flowchart TD
 | 설정 파일에 허용 밖 범위가 체크됨(예: `spec-kit` `전역`, `gstack` `지역`) | 문구 없음 | `main`이 시작 선택을 `미설치`로 바꾸므로 JSON에는 허용 값만 나간다 |
 | 체크 문법이 `[ x]`·`[x ]` | 문구 없음 | `install.sh`와 picker 모두 체크로 읽는다 |
 | `picker-selection.json`이 없음 | 문구 없음(에이전트 절차) | 에이전트가 멈추고 다시 내려받으라고 안내한다([AGENTS.md](../../../AGENTS.md) "설치 요청 처리 절차" 2단계 4번) |
-| JSON의 값·이름·개수가 샘플과 다름 | 문구 없음(에이전트 절차) | 에이전트가 멈추고 원문을 보인다. `selections`는 항상 80개이므로 개수가 다르면 샘플이 바뀐 것이다 |
+| JSON의 값·이름·개수가 샘플과 다름 | 문구 없음(에이전트 절차) | 에이전트가 멈추고 원문을 보인다. `selections`는 항상 81개이므로 개수가 다르면 샘플이 바뀐 것이다 |
 
 ## 6. 사용자 승인 지점
 

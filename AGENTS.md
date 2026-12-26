@@ -9,9 +9,9 @@
 | [README.md](README.md) | 저장소 소개와 사용 방법 (사람용 요약) |
 | `AGENTS.md` | 저장소 목적, 설치 원칙, 플로우 (본 문서) |
 | [docs/design/feature_set.md](docs/design/feature_set.md) | feature 목록과 feature별 설계 문서(`api_spec.md`, `dataflow.md`)의 시작점 |
-| [manifest-skill-origin.md](manifest-skill-origin.md) | 설치할 스킬/플러그인 저장소(#1~50): 저장소 경로, 공식 설명, 선택 이유, 설치 시 장점·주의사항, 설치 방법 |
+| [manifest-skill-origin.md](manifest-skill-origin.md) | 설치할 스킬/플러그인 저장소(#1~51): 저장소 경로, 공식 설명, 선택 이유, 설치 시 장점·주의사항, 설치 방법 |
 | [manifest-tool-origin.md](manifest-tool-origin.md) | 스킬이 아닌 도구·마켓플레이스·참고 자료(#1~30): 같은 항목 구성. 스킬 링크 대상 아님 |
-| [manifest-by-purpose.md](manifest-by-purpose.md) | 위 두 파일의 80개 저장소를 용도별(개발 방법론, 메모리, 다이어그램, 코드 리뷰 등 17개)로 묶은 요약 안내. 고를 때 먼저 보고, 상세는 원본 항목을 본다 |
+| [manifest-by-purpose.md](manifest-by-purpose.md) | 위 두 파일의 81개 저장소를 용도별(개발 방법론, 메모리, 다이어그램, 코드 리뷰 등 17개)로 묶은 요약 안내. 고를 때 먼저 보고, 상세는 원본 항목을 본다 |
 | [picker.html](picker.html) | `/openskill-install`과 설치 요청이 여는 선택 화면. `scripts/build-picker.py`가 [manifest-setup.md](manifest-setup.md)와 두 설정 파일의 체크를 읽어 다시 만든다(지역 설정 파일 위치는 `OPENSKILL_PROJECT`, 기본값은 현재 폴더). 읽은 체크는 항목별 시작 선택으로만 넣고 설정 파일의 내용·경로는 HTML에 넣지 않는다. 파일로 열면 `이 선택으로 설치`가 `picker-selection.json`만 내려받는다(터미널 경로). `scripts/serve-picker.py`로 열면 화면에서 미리보기·설치까지 한다(웹 경로, [F09](docs/design/web-install/api_spec.md)). 내려받은 `picker-selection.json`은 git 제외 |
 | `scripts/serve-picker.py` | 웹 경로 서버. 프로젝트 폴더에서 `python3 <저장소>/scripts/serve-picker.py [--port N] [--project <폴더>]`로 띄우고, 시작 줄의 `open:` 뒤 열기 파일을 `open <파일>`로 연다. 토큰이 든 주소는 명령 인자로 넘기지 않는다. `127.0.0.1`에만 연다 |
 | `scripts/selection.py` | 선택 검증·설정 파일 쓰기·멈춤 조건 줄 추출: `check`/`apply`/`verdict`. 터미널 경로와 웹 경로가 함께 쓴다 |
@@ -40,7 +40,7 @@
 
    | 유형 | 저장소 | Claude를 선택했을 때 | 다른 툴 |
    |------|--------|----------------------|---------|
-   | 스킬 폴더형 | agentmemory, diagram-design, archify, emilkowalski-skills, web-design-guidelines, hallmark, find-skills, asd-ste100-skill, onyx, hairline, univer, openui, openworker, orca, pptx, remotion-skills, ffmpeg-skill | 원본을 `.claude/skills/`에 링크 | 원본을 링크 |
+   | 스킬 폴더형 | agentmemory, diagram-design, archify, emilkowalski-skills, web-design-guidelines, hallmark, find-skills, asd-ste100-skill, onyx, hairline, univer, openui, openworker, orca, pptx, remotion-skills, ffmpeg-skill, pctf-prompt | 원본을 `.claude/skills/`에 링크 | 원본을 링크 |
    | Claude 플러그인형 | andrej-karpathy-skills, superpowers, ECC, Understand-Anything, claude-mem, mattpocock-skills, caveman, ui-ux-pro-max-skill, taste-skill, impeccable, frontend-design, pstack, ponytail, context-mode, last30days-skill, claude-kit(Claude를 고를 때만), astryx, 21st-dev, unslop, modern-web-guidance, ag-ui, chrome-devtools-mcp, claude-code-setup, skill-creator, claude-trading-skills, rust-anything | `claude plugin install`(훅·에이전트·명령 포함, Claude 플러그인 캐시에 별도 복사됨) | 원본 clone의 플러그인 스킬 폴더를 링크 |
    | 플러그인 + 스킬 폴더 | plannotator | `claude plugin install`. 플러그인 루트에 스킬 목록이 없어 Claude에는 다시 링크하지 않음 | clone의 `apps/skills/core`를 링크. 바이너리·훅은 수동 |
    | Claude 전용 설치 도구 | gstack, spec-kit, graphify | 저장소의 Claude용 설치 명령을 실행 | Claude 설치 결과를 링크. Claude를 선택하지 않으면 설치하지 않는다 |
@@ -90,7 +90,7 @@
    5. JSON의 `selections[].choice`만 선택으로 쓴다. 허용 값은 스킬 `미설치`·`전역`·`지역`, 도구 `미설치`·`설치`다. `python3 <저장소>/scripts/selection.py check <json> --tools <1단계 툴>`이 종료 0이면 진행한다. 0이 아니면 멈추고 `ERROR:` 줄을 보여 준다. JSON의 `tools`는 1단계 질문의 기본값으로만 쓴다.
    3. **도구 설치 방식.** `설치`를 고른 도구의 방식이 여러 가지면(예: pip / uv / GitHub Action) 3단계 확인 전에 질문 도구로 묻는다. 설치 방법이 대화형이거나 상시 서버를 띄우면(예: `npx e2e init`, `paperclipai onboard`) 그 사실과 "수동 필요"가 될 수 있음을 함께 알린다.
    4. **clone 갱신.** 고른 저장소 중 `<저장소>/works/<repo>`에 이미 받은 것이 있으면 목록을 보여 주고 `갱신`(`--update-clones`, `git pull --ff-only`) / `그대로`를 묻는다. 없는 것은 새로 clone한다.
-3. **선택 확인.** picker JSON의 스킬 50·도구 30(`selections` 80개 전부. 선택 불가 항목은 `미설치`)과 1단계에서 정한 AI 툴을 하나의 표(항목 | 선택 | 기록할 파일 | 방식)로 보여 주고, clone 갱신 여부도 함께 승인을 받는다. 승인 전에는 설정 파일을 만들지 않는다. 선택 파일이 없거나 항목이 샘플과 다르면 멈춘다.
+3. **선택 확인.** picker JSON의 스킬 51·도구 30(`selections` 81개 전부. 선택 불가 항목은 `미설치`)과 1단계에서 정한 AI 툴을 하나의 표(항목 | 선택 | 기록할 파일 | 방식)로 보여 주고, clone 갱신 여부도 함께 승인을 받는다. 승인 전에는 설정 파일을 만들지 않는다. 선택 파일이 없거나 항목이 샘플과 다르면 멈춘다.
 4. **설정 파일 생성.** 승인한 picker JSON을 프로젝트 폴더에서 `python3 <저장소>/scripts/selection.py apply <json> --tools <툴>`로 반영한다. 스킬 `전역`과 도구 `설치`는 `~/.openskill-install/manifest-setup.local.md`에, 스킬 `지역`은 `<프로젝트>/manifest-setup.local.md`에 체크하고, `미설치`는 그 파일에서 미설치로 둔다. 한 파일에서 `전역`인 스킬은 다른 파일에서 `미설치`로 둔다. 스크립트가 잠금 안에서 이미 있는 파일을 `<파일>.bak`으로 백업하고 샘플에서 두 파일을 새로 만든다(체크는 JSON 기준이라 일부 수정과 처음부터 다시 선택의 결과가 같다).
    - 바꾸는 줄은 "AI 툴 선택"의 체크(전역 파일만)와 항목별 `설치 선택`의 체크뿐이다. 설명 문구는 바꾸지 않는다.
    - 확인: `diff <저장소>/manifest-setup.md <파일>`에 이 줄들만 나와야 한다.

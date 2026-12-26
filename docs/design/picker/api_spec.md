@@ -91,7 +91,7 @@
   ```
 
 - `project`는 키만 있고 값은 항상 `""`이다(경로를 넣지 않는다).
-- `selections[]`는 항목 80개(스킬 50, 도구 30)를 모두 담는다. `choices`가 비어 있는 항목(보류 3개와, Claude를 고르지 않았을 때의 Claude 전용 4개)은 `choice`가 `미설치`다. AI 툴은 JSON에 없다. 에이전트가 1단계에서 정한 값을 확인 표에 넣는다.
+- `selections[]`는 항목 81개(스킬 51, 도구 30)를 모두 담는다. `choices`가 비어 있는 항목(보류 3개와, Claude를 고르지 않았을 때의 Claude 전용 4개)은 `choice`가 `미설치`다. AI 툴은 JSON에 없다. 에이전트가 1단계에서 정한 값을 확인 표에 넣는다.
 - `choice` 값: 스킬 `미설치`·`전역`·`지역`, 도구 `미설치`·`설치`. 시작 값은 `main`이 `choices`로 거른 `current`이므로 허용 밖 값은 나가지 않는다.
 - 읽는 곳: 에이전트(F04의 3~4단계). 다운로드 폴더와 프로젝트 폴더의 같은 이름 파일 중 새것을 쓰고, 설정 파일에 옮기는 규칙은 [F04 api_spec](../setup-config/api_spec.md)가 원본이다. 이 파일을 읽는 스크립트는 없다.
 - 서버 화면에서 내려받으면 화면에서 체크한 AI 툴 목록 `tools`를 더한다(파일로 연 화면은 넣지 않는다. [F09 api_spec](../web-install/api_spec.md) 4.4절). 이 파일을 `scripts/selection.py check`·`apply`가 읽는다([F04 api_spec](../setup-config/api_spec.md) 2.1절).
@@ -180,7 +180,7 @@ bash tests/picker_build_test.sh
 T=$(mktemp -d); mkdir -p $T/repo/scripts $T/proj $T/oh
 cp manifest-*.md picker.html $T/repo/; cp scripts/*.py $T/repo/scripts/
 printf '# AI 툴 선택\n- [x] Claude\n# 스킬\n## 1. superpowers\n- [x] 전역\n' > $T/oh/manifest-setup.local.md
-OPENSKILL_HOME=$T/oh OPENSKILL_PROJECT=$T/proj python3 -I $T/repo/scripts/build-picker.py   # wrote ... (80 items, claude=yes)
+OPENSKILL_HOME=$T/oh OPENSKILL_PROJECT=$T/proj python3 -I $T/repo/scripts/build-picker.py   # wrote ... (81 items, claude=yes)
 printf '# AI 툴 선택\n- [x] Claude\n# 스킬\n## 1. superpowers\n- [x] 미설치\n- [x] 전역\n' > $T/oh/manifest-setup.local.md
 OPENSKILL_HOME=$T/oh OPENSKILL_PROJECT=$T/proj python3 -I $T/repo/scripts/build-picker.py   # superpowers: 미설치와 다른 옵션이 함께 체크됨, 종료 1
 ```

@@ -152,12 +152,12 @@ plugin_repo <repo> <github-path> <plugin-name> <marketplace-source|""> <plugin-i
 
 ### 5.6 `install_repo <repo> <scope> <base>`와 유형
 
-`install_repo`는 `repo` 이름(manifest의 `## N. <이름>`과 같아야 한다)으로 `case` 분기해 `repo_<이름> <scope> <base>`를 부른다. 분기는 50개(설치 함수 47 + 보류 3)이고 도구 30개는 한 분기에서 `repo_tool_unsupported`로 간다. 어느 분기에도 없으면 `ERROR: Unknown repo in setup file: <repo>`, 종료 1. `repo_<이름>` 함수 47개는 하나씩 설명하지 않고 유형으로 묶는다(저장소 목록은 [F02](../manifest-catalog/api_spec.md)).
+`install_repo`는 `repo` 이름(manifest의 `## N. <이름>`과 같아야 한다)으로 `case` 분기해 `repo_<이름> <scope> <base>`를 부른다. 분기는 51개(설치 함수 48 + 보류 3)이고 도구 30개는 한 분기에서 `repo_tool_unsupported`로 간다. 어느 분기에도 없으면 `ERROR: Unknown repo in setup file: <repo>`, 종료 1. `repo_<이름>` 함수 48개는 하나씩 설명하지 않고 유형으로 묶는다(저장소 목록은 [F02](../manifest-catalog/api_spec.md)).
 
 | 유형 | 저장소 | 공통 동작 | 소스 kind |
 |------|--------|-----------|-----------|
 | 플러그인 (26) | andrej-karpathy-skills, superpowers, ECC, Understand-Anything, claude-mem, mattpocock-skills, caveman, ui-ux-pro-max-skill, taste-skill, astryx, 21st-dev, unslop, modern-web-guidance, ag-ui, chrome-devtools-mcp, claude-code-setup, skill-creator, claude-trading-skills, rust-anything, impeccable, frontend-design, pstack, ponytail, context-mode, last30days-skill, claude-kit | `plugin_repo`(아래) | Claude 플러그인이 설치됐으면 `skill-nonclaude`, `claude` CLI가 없으면 `skill` |
-| 스킬 폴더 (17) | agentmemory, diagram-design, archify, emilkowalski-skills, web-design-guidelines, hallmark, hairline, univer, openui, openworker, orca, pptx, remotion-skills, ffmpeg-skill, find-skills, asd-ste100-skill, onyx | `store_skills`(5.4절) | `skill` |
+| 스킬 폴더 (18) | agentmemory, diagram-design, archify, emilkowalski-skills, web-design-guidelines, hallmark, hairline, univer, openui, openworker, orca, pptx, remotion-skills, ffmpeg-skill, pctf-prompt, find-skills, asd-ste100-skill, onyx | `store_skills`(5.4절) | `skill` |
 | 플러그인 + 스킬 폴더 (1) | plannotator | 아래 | 아래 |
 | Claude 전용 설치 도구 (3) | gstack, spec-kit, graphify | `claude_required` 뒤 저장소의 설치 명령 | `skill-nonclaude` |
 | 보류 (3) | knowledge-work-plugins, billion-context, Continuous-Claude-v3 | `repo_on_hold` 경고만. clone도 안 한다 | 없음 |
@@ -257,7 +257,7 @@ plugin_repo <repo> <github-path> <plugin-name> <marketplace-source|""> <plugin-i
 ## 9. 확인 방법
 
 ```sh
-# 분기·함수 수 (기대: 설치 함수 47 + 헬퍼 2 = 49, 분기 50 = 47 + 보류 3, 도구 30)
+# 분기·함수 수 (기대: 설치 함수 48 + 헬퍼 2 = 50, 분기 51 = 48 + 보류 3, 도구 30)
 grep -cE '^repo_[A-Za-z0-9_]+\(\)' lib/repos.sh
 sed -n '/^install_repo/,/^}/p' lib/repos.sh | grep -cE '^\s+[A-Za-z0-9-]+\)\s+repo_'
 sed -n '/^install_repo/,/^}/p' lib/repos.sh | grep -B1 'repo_tool_unsupported "\$1"' | head -1 | tr '|' '\n' | grep -c .
@@ -271,7 +271,7 @@ for n in claude_scope plugin_install plugin_root plugin_repo plugin_skill_dirs s
 bash tests/ensure_clone_test.sh
 bash tests/plannotator_link_test.sh
 # 개수 표기(manifest 항목 수)
-grep -c '^## [0-9]' manifest-skill-origin.md manifest-tool-origin.md manifest-setup.md   # 50, 30, 80
+grep -c '^## [0-9]' manifest-skill-origin.md manifest-tool-origin.md manifest-setup.md   # 51, 30, 81
 ```
 
 dry-run과 링크를 실제로 보려면 `HOME`, `OPENSKILL_HOME`, `OPENSKILL_STORE`를 `mktemp -d` 아래로 지정하고, 전역 설정 파일에 `# AI 툴 선택`, `# 스킬`(구역 머리를 넣어야 `parse_ai_tools`가 항목을 툴로 읽지 않는다), 항목을 쓴 뒤 `install.sh --dry-run`을 실행한다. 링크는 가짜 clone(`<store>/<repo>/<폴더>/SKILL.md`)을 만들고 `--link-only`로 본다. `PATH` 앞에 `git`·`claude`를 흉내 내는 스크립트를 두면 clone·플러그인 설치 실패(종료 1)와 `--update-clones` 실패 경고를 안전하게 볼 수 있다. 실제 HOME에서는 실행하지 않는다.

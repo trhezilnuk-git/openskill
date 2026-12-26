@@ -1,6 +1,6 @@
 # Manifest by Purpose
 
-[manifest-skill-origin.md](manifest-skill-origin.md)(스킬 #1~50)와 [manifest-tool-origin.md](manifest-tool-origin.md)(도구 #1~30)의 80개 저장소를 **용도별로** 다시 묶은 안내 문서다. 무엇을 설치할지 고를 때 먼저 이 문서로 범위를 좁히고, 자세한 설명·주의·설치 명령은 원본 항목을 본다. 실제 선택은 [manifest-setup.md](manifest-setup.md)를 복사한 `manifest-setup.local.md`에서 한다.
+[manifest-skill-origin.md](manifest-skill-origin.md)(스킬 #1~51)와 [manifest-tool-origin.md](manifest-tool-origin.md)(도구 #1~30)의 81개 저장소를 **용도별로** 다시 묶은 안내 문서다. 무엇을 설치할지 고를 때 먼저 이 문서로 범위를 좁히고, 자세한 설명·주의·설치 명령은 원본 항목을 본다. 실제 선택은 [manifest-setup.md](manifest-setup.md)를 복사한 `manifest-setup.local.md`에서 한다.
 
 - **구분**: `스킬 #N` = manifest-skill-origin.md의 N번, `도구 #N` = manifest-tool-origin.md의 N번.
 - **설치 방식**: `플러그인` = `claude plugin install`, `skills CLI` = `npx skills add … -a claude-code --copy`, `수동` = 원본 문서의 설치 방법을 직접 실행.
@@ -11,7 +11,7 @@
 
 | 용도 | 항목 | 이런 때 고른다 |
 |------|------|----------------|
-| [1. 개발 방법론·워크플로](#1-개발-방법론워크플로) | superpowers, ECC, mattpocock-skills, pstack, gstack, spec-kit, rust-anything | 기획→계획→TDD→리뷰 같은 개발 절차를 에이전트에 일관되게 적용하고 싶을 때 |
+| [1. 개발 방법론·워크플로](#1-개발-방법론워크플로) | superpowers, ECC, mattpocock-skills, pstack, gstack, spec-kit, rust-anything, pctf-prompt | 기획→계획→TDD→리뷰 같은 개발 절차를 에이전트에 일관되게 적용하고 싶을 때 |
 | [2. 코딩 지침](#2-코딩-지침) | andrej-karpathy-skills, modern-web-guidance | 잘못된 가정, 과한 복잡도, 필요 이상의 코드, 옛 웹 패턴 같은 LLM 코딩 실수를 줄이고 싶을 때 |
 | [3. 코드 이해·분석](#3-코드-이해분석) | Understand-Anything, graphify, serena, rea | 낯선 코드베이스나 바이너리를 파악하거나, 파일 전체 대신 심볼 단위로 찾고 고치게 하고 싶을 때 |
 | [4. 메모리·지식 축적](#4-메모리지식-축적) | claude-mem, agentmemory, Continuous-Claude-v3, llm-wiki, onyx, last30days-skill | 세션이 바뀌어도 이전 작업 맥락을 이어 가거나, 사내 지식 베이스를 검색하거나, 최신 30일 여론을 모으고 싶을 때 |
@@ -40,7 +40,9 @@
 | gstack | 스킬 #2 | CEO·디자이너·엔지니어링 매니저·QA 같은 역할별 슬래시 스킬로 기획부터 배포까지 이어 간다 | clone + `./setup` | 전역만 |
 | spec-kit | 스킬 #3 | 구현 전에 스펙을 정의하는 SDD 절차(`speckit-*` 스킬)를 프로젝트에 만든다 | `specify init` | 지역만 |
 | rust-anything | 스킬 #50 | 앱을 한 조각씩 Rust로 옮기고 단계마다 원본과 결과를 비교한다. 옮길 가치가 있는지 먼저 잰다 | 플러그인(MCP 포함). CLI는 수동 | 자동 (CLI·Claude 외 MCP는 수동) |
+| pctf-prompt | 스킬 #51 | 요청을 단순·계획 작업으로 나눠, 계획 작업은 PCTF(역할·맥락·작업·형식)로 재구성하고 12단계 중 필요한 것만 골라 계획 파일·산출물·완료 리포트까지 자율로 진행한다. 프롬프트 작성·개선에도 쓴다 | skills 폴더 링크 | 자동 |
 
+- pctf-prompt는 설명이 "가장 먼저 적용한다"여서 모든 작업 요청에 먼저 걸린다. 코드·문서를 만드는 계획 작업에서는 새 GitHub 저장소 생성과 푸시를 절차로 적고 있어(원본 #51의 주의), 푸시를 원치 않는 프로젝트에는 전역보다 지역이 맞다.
 - superpowers와 ECC는 TDD·리뷰·디버깅 스킬이 겹친다. 둘 다 설치하면 비슷한 스킬이 두 벌이 된다.
 - 가볍게 시작하려면 mattpocock-skills, 강한 절차를 원하면 superpowers, 언어별 규칙까지 원하면 ECC가 맞다.
 - pstack은 대부분 스킬이 자동 호출되지 않아 `/pstack:poteto-mode`로 직접 시작한다. 서브에이전트를 여러 개 병렬로 돌리는 작업에 강하고 그만큼 토큰을 많이 쓴다. `tdd`·`teach`·`recall`이 다른 항목과 이름이 겹친다.
