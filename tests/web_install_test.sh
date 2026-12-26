@@ -592,4 +592,35 @@ req POST /api/cancel "{\"plan\": \"$(J 'd["plan"]')\"}"; [ "$CODE" = 200 ] || fa
 [ -L "$SDIR/hop" ] && [ -L "$G" ] && cmp -s "$SDIR/setup.md" "$T/keep.md" || fail "S chain: links or target changed"
 stop_server
 
-echo "PASS web_install AC1-AC6 AC9-AC17 AC-P1 AC-P2 AC-P4 AC-L2 M1 M2 M3 N1 L2 S6 crash-restore global-symlink"
+# ---- SF: the global and the project setup file are the same file -> 400 before anything is written ----------------------------------
+same_reject() { # <label> <project> : state and plan refuse in plain words; nothing is written, no path in the text
+  local label="$1" proj="$2" snap
+  snap="$(cd "$proj" && ls -A | grep -v '^open-' | sort | tr '\n' ' ')|$(shasum "$proj/manifest-setup.local.md" 2>/dev/null)"
+  req GET /api/state; [ "$CODE" = 400 ] && [ "$(J 'd["error"]')" = bad_setup_file ] || fail "SF $label state: $CODE $(cut -c1-200 "$T/body")"
+  [ "$(J 'd["message"]')" = "$SFMSG" ] || fail "SF $label message: $(J 'd["message"]')"
+  ! grep -qF "$T" "$T/body" || fail "SF $label: the message names a path: $(cut -c1-200 "$T/body")"
+  req POST /api/plan "$(cat "$T/c1.json")"; [ "$CODE" = 400 ] && [ "$(J 'd["message"]')" = "$SFMSG" ] || fail "SF $label plan: $CODE $(cut -c1-200 "$T/body")"
+  ! grep -qF "$T" "$T/body" || fail "SF $label plan: the message names a path"
+  [ "$snap" = "$(cd "$proj" && ls -A | grep -v '^open-' | sort | tr '\n' ' ')|$(shasum "$proj/manifest-setup.local.md" 2>/dev/null)" ] || fail "SF $label: a file changed or appeared"
+  [ ! -e "$proj/manifest-setup.local.md.bak" ] && [ ! -e "$T/os/manifest-setup.local.md.bak" ] || fail "SF $label: .bak written"
+  [ -z "$(ls "$proj"/pending-plan-*.json "$T"/os/pending-plan-*.json 2>/dev/null)" ] || fail "SF $label: crash record written"
+}
+SFMSG="이 프로젝트 폴더의 설정 파일이 전역 설정 파일과 같은 파일이라 미리보기를 할 수 없다. 다른 프로젝트 폴더에서 서버를 띄운다."
+# SFa: the global link ends inside the project folder
+PL="$T/projL1"; rm -rf "$PL" "$G" "$G.bak"; mkdir -p "$PL"; env "${ENVA[@]}" $PY "$SEL" apply "$T/a.json" --project "$T/projx9q" >/dev/null || fail "SF seed"
+mv "$G" "$PL/manifest-setup.local.md"; rm -f "$G.bak"; ln -s "$PL/manifest-setup.local.md" "$G"
+PROJ="$PL" start_server sL1a --port 0; same_reject "link end in project" "$PL"; stop_server
+# SFb: OPENSKILL_HOME is the project folder
+PL2="$T/projL2"; rm -rf "$PL2"; mkdir -p "$PL2"; cp "$PL/manifest-setup.local.md" "$PL2/manifest-setup.local.md"
+ENVA_KEEP=("${ENVA[@]}"); ENVA=(HOME="$T/home" OPENSKILL_HOME="$PL2" OPENSKILL_STORE="$T/store" PATH="$T/bin:$T/pybin:/usr/bin:/bin")
+PROJ="$PL2" start_server sL1b --port 0; same_reject "home is the project" "$PL2"; stop_server
+# one or both files missing: unchanged behavior (200)
+rm -f "$PL2/manifest-setup.local.md"; PROJ="$PL2" start_server sL1c --port 0
+req GET /api/state; [ "$CODE" = 200 ] || fail "SF both missing: $CODE $(cut -c1-200 "$T/body")"; stop_server
+ENVA=("${ENVA_KEEP[@]}")
+rm -f "$G"; cp "$PL/manifest-setup.local.md" "$G"; rm -f "$PL/manifest-setup.local.md"   # global is a plain file, the project has none
+PROJ="$PL" start_server sL1d --port 0
+req GET /api/state; [ "$CODE" = 200 ] || fail "SF project file missing: $CODE $(cut -c1-200 "$T/body")"; stop_server
+PROJ="$T/projx9q" start_server sL1e --port 0; req GET /api/state; [ "$CODE" = 200 ] || fail "SF normal project: $CODE $(cut -c1-200 "$T/body")"; stop_server
+
+echo "PASS web_install AC1-AC6 AC9-AC17 AC-P1 AC-P2 AC-P4 AC-L2 M1 M2 M3 N1 L2 S6 crash-restore global-symlink same-file"

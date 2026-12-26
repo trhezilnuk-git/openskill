@@ -109,6 +109,10 @@ def kill_group(proc, signum):
         pass
 
 
+SAME_SETUP_MESSAGE = ("이 프로젝트 폴더의 설정 파일이 전역 설정 파일과 같은 파일이라 미리보기를 할 수 없다. "
+                      "다른 프로젝트 폴더에서 서버를 띄운다.")
+
+
 def setup_paths():
     return str(sel.home() / sel.SETUP_NAME), str(Path(S.project) / sel.SETUP_NAME)
 
@@ -179,6 +183,12 @@ def read_setup():
         sel.setup_file(g)
     except sel.NotRegular as e:
         raise Reply(400, "bad_setup_file", f"설정 파일이 symlink이거나 일반 파일이 아님: {e.name}")
+    try:
+        same = os.path.samefile(g, p)  # one missing: OSError, nothing shared yet
+    except OSError:
+        same = False
+    if same:
+        raise Reply(400, "bad_setup_file", SAME_SETUP_MESSAGE)
     return sel.read(g), sel.read(p)
 
 

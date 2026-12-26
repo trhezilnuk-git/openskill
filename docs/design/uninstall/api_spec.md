@@ -19,7 +19,7 @@
 | `--purge-store` | F08(대상은 [F05](../repo-install/api_spec.md) 4.1절) | 단계 6: clone 폴더 `<STORE_DIR>`를 백업으로 옮긴다. `--keep`한 저장소의 clone이 있으면 폴더 전체 대신 나머지 항목(숨김 항목 포함)만 하나씩 옮긴다. `<STORE_DIR>` 자체가 symlink이면 `stash`가 건너뛴다 |
 | `--purge-uv-tools` | F08(대상은 F05 4.4절) | 단계 5: `UV_TOOLS`의 uv 도구를 `uv tool uninstall` |
 | `--purge-outside` | F08(대상은 F05 4.4절) | 단계 7: 툴 스킬 디렉토리 밖 파일(`~/.claude/CLAUDE.md`, `~/.gstack`, `<프로젝트>/CLAUDE.md`)을 옮긴다 |
-| `--purge-setup` | F08(파일은 [F04](../setup-config/api_spec.md)) | 단계 8: 전역 설정 파일 `$OPENSKILL_HOME/manifest-setup.local.md`를 옮긴다. 프로젝트 설정 파일은 건드리지 않는다 |
+| `--purge-setup` | F08(파일은 [F04](../setup-config/api_spec.md)) | 단계 8: 전역 설정 파일 `$OPENSKILL_HOME/manifest-setup.local.md`를 옮긴다. 프로젝트 설정 파일은 건드리지 않는다. 그 파일이 symlink이면(깨진 링크 포함) 링크도 끝 파일도 옮기지 않고 `symlink, not moved: <경로>` 줄을 낸다(`--dry-run`에서도, 종료 코드는 그대로) |
 | 알 수 없는 옵션 | F08 | `ERROR: Unknown option: <arg>`, 종료 1 |
 
 - 종료 코드: `FAILS`가 0이면 0, 아니면 1(`[ "$FAILS" = 0 ]`). 인자 오류는 1.
