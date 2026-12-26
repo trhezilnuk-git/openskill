@@ -161,7 +161,7 @@ $R/uninstall.sh --dry-run --keep herdr --keep openskill-install   # 초기화 �
 | 48 | [claude-trading-skills](https://github.com/tradermonty/claude-trading-skills) | | 개인 투자자의 시장 점검·매매 일지·백테스트. 스킬 80여 개, 투자 자문 아님 |
 | 49 | [ffmpeg-skill](https://github.com/kajisho5/ffmpeg-skill) | | 찍어 둔 영상을 내 컴퓨터에서 자르고 자막을 넣고 싶을 때. FFmpeg는 따로 설치 |
 | 50 | [rust-anything](https://github.com/erkamyaman/rust-anything) | | 느린 프로그램을 원본과 비교하며 조금씩 Rust로 옮기고 싶을 때. CLI는 따로 설치 |
-| 51 | [pctf-prompt](https://github.com/trhezilnuk-git/prompt-engineering/tree/main/skills/pctf-prompt) | | 여러 단계 작업을 계획 파일과 단계별 문서를 남기며 자율로 진행시키거나, 프롬프트를 역할·맥락·작업·형식 틀로 쓰고 싶을 때. 모든 요청에 먼저 적용됨 |
+| 51 | [pctf-prompt](https://github.com/trhezilnuk-git/pctf-prompt/tree/main/skills/pctf-prompt) | | 여러 단계 작업을 계획 파일과 단계별 문서를 남기며 자율로 진행시키거나, 프롬프트를 역할·맥락·작업·형식 틀로 쓰고 싶을 때. 모든 요청에 먼저 적용됨 |
 | 52 | [agent-harness](https://github.com/trhezilnuk-git/agent-harness) | 비공개 | 요청 하나를 Head 에이전트가 받아 기획·개발·검증 등 역할 에이전트를 herdr·Orca 터미널에 띄워 팀처럼 지휘하게 하고 싶을 때. 저장소 clone 권한 필요 |
 
 ## 설치할 수 있는 도구 (30개)

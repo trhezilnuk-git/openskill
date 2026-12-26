@@ -468,7 +468,7 @@ repo_ffmpeg_skill() {
 }
 
 repo_pctf_prompt() {
-  store_skills pctf-prompt trhezilnuk-git/prompt-engineering skills/pctf-prompt
+  store_skills pctf-prompt trhezilnuk-git/pctf-prompt skills/pctf-prompt
 }
 
 repo_agent_harness() {
