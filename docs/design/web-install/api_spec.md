@@ -224,7 +224,7 @@
 | `project` | 프로젝트 폴더 **이름**(경로 아님) |
 | `tools` | 6개 툴마다 `{"name": "Codex", "installed": true}`. `selection.installed_tools()` 결과 |
 | `selectedTools` | 전역 설정 파일의 "AI 툴 선택" 체크(`selection.tools_of`). 화면의 툴 체크 시작 값 |
-| `current` | `{"<이름>": "<값>"}` 81개. `selection.status_for`로 두 설정 파일에서 읽고 `allowed(…, claude=True)`에 없으면 `미설치`. 화면의 시작 선택이다(AC-P4) |
+| `current` | `{"<이름>": "<값>"}` 82개. `selection.status_for`로 두 설정 파일에서 읽고 `allowed(…, claude=True)`에 없으면 `미설치`. 화면의 시작 선택이다(AC-P4) |
 | `job` | 지금(또는 마지막) 작업 id, 없으면 `null`. 화면을 다시 열면 이 작업을 조회한다 |
 
 - 설정 파일이 symlink 등이면 400 `bad_setup_file`, 체크 충돌이면 500 `state_failed`(원문은 `message`).
@@ -238,7 +238,7 @@
 
 ### 4.4 요청 본문과 `picker-selection.json`의 `tools`
 
-- `/api/plan` 본문은 `picker-selection.json`과 같은 모양에 `tools`를 더한 것이다. `selections`는 샘플 항목 81개를 모두 담는다(선택 불가 항목은 `미설치`). 형식 원본은 [F03 api_spec](../picker/api_spec.md) 4.3절이다.
+- `/api/plan` 본문은 `picker-selection.json`과 같은 모양에 `tools`를 더한 것이다. `selections`는 샘플 항목 82개를 모두 담는다(선택 불가 항목은 `미설치`). 형식 원본은 [F03 api_spec](../picker/api_spec.md) 4.3절이다.
 - `tools`: 화면에서 체크한 툴 이름 목록. 웹 경로에서는 필수이고 비면 400 `bad_selection`이다.
 - 서버 모드 화면의 내려받기는 `tools`를 담는다(AC-P3). 파일로 연 화면은 툴을 고르지 않으므로 `tools`를 담지 않는다. 터미널 경로는 `tools`를 1단계 `유지`/`바꾸기` 질문의 기본값으로만 쓴다.
 

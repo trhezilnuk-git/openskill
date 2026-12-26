@@ -6,10 +6,11 @@
 - **다른 툴은 이름당 하나만 쓴다.** 아래 표의 "링크된 쪽"(굵게)을 `install.sh`가 읽어(`lib/common.sh`의 `conflict_winner`), 설치 순서와 관계없이 그 저장소의 링크로 맞춘다. 나머지는 `CONFLICT`로 건너뛴다.
 - **표에 없는 이름은 먼저 링크된 쪽이 남는다.** 설치 순서에 따라 결과가 바뀌므로, 새 `CONFLICT`가 나오면 사용자에게 고르게 하고 이 표에 추가한다(AGENTS.md 설치 요청 처리 절차의 멈춤 조건).
 
-## 현재 결정 (2026-10-25 갱신)
+## 현재 결정 (2026-12-26 갱신)
 
 | 스킬 이름 | 같은 이름을 가진 저장소 | 링크된 쪽 (결정) | 건너뛴 쪽 |
 |-----------|-------------------------|------------------|-----------|
+| `accessibility` | ECC, agent-harness | **ECC** | agent-harness (2026-12-26 이전 결정 복원. 내용은 같지 않다: agent-harness 쪽이 `Design Token Check` 절을 더한 변형본이다. Claude에는 agent-harness 쪽이 `accessibility`로, ECC 쪽이 `ecc:accessibility`로 따로 로드됨) |
 | `benchmark` | ECC, gstack | **gstack** | ECC (2026-10-25 [skill-excludes.md](skill-excludes.md)로 제외) |
 | `handoff` | mattpocock-skills, agentmemory | **agentmemory** | mattpocock-skills |
 | `prototype` | mattpocock-skills, emilkowalski-skills | **emilkowalski-skills** | mattpocock-skills |

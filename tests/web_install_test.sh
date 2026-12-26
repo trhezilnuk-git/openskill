@@ -201,7 +201,7 @@ raw "http://127.0.0.1:$PORT/api/state"; [ "$CODE" = 403 ] || fail "state without
 req GET /api/state; [ "$CODE" = 200 ] || fail "state: $CODE $(cat "$T/body")"
 [ "$(keys)" = "current,job,project,selectedTools,tools" ] || fail "state keys: $(keys)"
 [ "$(J 'd["project"]')" = projx9q ] && [ "$(J 'd["selectedTools"]')" = "['Codex']" ] && [ "$(J 'd["current"]["hallmark"]')" = 전역 ] || fail "state: $(cut -c1-300 "$T/body")"
-[ "$(J 'len(d["current"])')" = 81 ] && [ "$(J '[t["name"] for t in d["tools"]]')" = "['Claude', 'Codex', 'Cline', 'Gemini', 'Antigravity', 'Cursor']" ] || fail "state shape"
+[ "$(J 'len(d["current"])')" = 82 ] && [ "$(J '[t["name"] for t in d["tools"]]')" = "['Claude', 'Codex', 'Cline', 'Gemini', 'Antigravity', 'Cursor']" ] || fail "state shape"
 [ "$(J '[t["installed"] for t in d["tools"] if t["name"] in ("Claude","Codex")]')" = "[True, True]" ] || fail "tools installed (fake claude/codex)"
 [ "$(J '[t["installed"] for t in d["tools"] if t["name"] == "Cline"][0]')" = False ] || fail "Cline should not be installed"
 [ "$(J 'd["job"]')" = None ] || fail "job should be null"

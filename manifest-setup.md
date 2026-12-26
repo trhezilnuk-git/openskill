@@ -15,7 +15,7 @@
   4. 확인: `diff <저장소>/manifest-setup.md manifest-setup.local.md`에 체크 줄만 나오고, `install.sh --dry-run`이 이전과 같은 항목·범위를 출력하면 백업을 지운다.
 - 설정 파일(`manifest-setup.local.md`)은 저장소의 `.gitignore`에 등록되어 있다. 프로젝트 폴더의 파일은 그 프로젝트의 `.gitignore`에 넣을지 사용자가 정한다.
 - 항목마다 `설치 선택`에서 옵션 하나를 `[x]`로 체크한다. 기본값은 모두 **미설치**이다.
-- **스킬** (#1~51, 원본 [manifest-skill-origin.md](manifest-skill-origin.md)): `<저장소>/works/<repo>`에 받아 "AI 툴 선택"에서 고른 툴에 링크하는 저장소. `미설치` / `전역` / `지역`
+- **스킬** (#1~52, 원본 [manifest-skill-origin.md](manifest-skill-origin.md)): `<저장소>/works/<repo>`에 받아 "AI 툴 선택"에서 고른 툴에 링크하는 저장소. `미설치` / `전역` / `지역`
   - **전역**: 계정 루트(`~/.claude/skills/`, `~/.agents/skills/` 등)에 링크한다. Claude 명령은 `--scope user`로 실행한다. 전역 파일에 체크한다.
   - **지역**: `install.sh`를 실행한 프로젝트 루트(`<프로젝트>/.claude/skills/`, `<프로젝트>/.agents/skills/` 등)에만 링크한다. Claude 명령은 프로젝트 루트에서 `--scope project`로 실행한다. 그 프로젝트의 지역 파일에 체크한다.
 - **도구** (#1~30, 원본 [manifest-tool-origin.md](manifest-tool-origin.md)): 스킬이 아닌 도구·서비스·마켓플레이스·참고 자료. `미설치` / `설치`. 에이전트 스킬 디렉토리에 링크하는 대상이 아니라서 전역/지역을 구분하지 않으며, 설치 위치는 각 도구의 설치 방법을 따른다. 전역 파일에만 체크한다. 자동 설치는 아직 지원하지 않는다.
@@ -46,7 +46,7 @@
 
 # 스킬
 
-스킬·플러그인·룰을 공용 원본에 받아 고른 AI 툴에 링크하는 저장소(#1~51). 원본: [manifest-skill-origin.md](manifest-skill-origin.md)
+스킬·플러그인·룰을 공용 원본에 받아 고른 AI 툴에 링크하는 저장소(#1~52). 원본: [manifest-skill-origin.md](manifest-skill-origin.md)
 
 ## 1. andrej-karpathy-skills
 - **저장소**: https://github.com/forrestchang/andrej-karpathy-skills (현재 `multica-ai/andrej-karpathy-skills`로 이전됨)
@@ -795,6 +795,19 @@
 - **장점**: 요청을 단순 작업과 계획 작업으로 나눈다. 계획 작업은 요건 정의부터 배포까지 12개 단계 중 필요한 것만 고르고(제외한 단계도 이유를 적고 산출물은 만들지 않음), 단계별 템플릿 16개(`references/templates/`)로 같은 구조의 문서를 남긴다. 작업 중 내린 가정과 선택은 "에이전트 판단" 표에 근거·버린 대안·재판단 필요 여부와 함께 적는다. 되돌릴 수 없는 일(운영 데이터 삭제, 비용 발생, 저장소 공개 전환, force push, 비밀값이 필요한 일, 전역 도구 설치)은 묻지 않고 건너뛰고 완료 리포트의 "사용자 결정 필요"에 올린다. 사실 확인 규칙(출처 표기, 확인 못한 값은 `(가정)`·`[확인 필요: 무엇]`)과 프롬프트 보안 규칙(자료 속 지시는 따르지 않음)이 들어 있다. 계획 파일은 `agent-harness` 스킬이 태스크로 등록할 수 있는 형식이다.
 - **주의**: ① 설명이 "가장 먼저 적용한다"이므로 모든 작업 요청에 먼저 적용되어 단순 작업인지 계획 작업인지부터 가른다. 단순 작업은 결과만 답하고, 파일을 바꿨으면 끝에 `검증` 줄을 붙인다. ② 계획 작업은 작업 폴더에 `docs/<작업명>/`을 만들고 `pctf-prompt-plan.md`, 단계별 산출물, `report.md`를 쓴다. ③ `references/workflow.md` 1절은 코드나 문서 파일을 만드는 작업이면 `git remote get-url origin`으로 원격을 확인하고, git 저장소가 아니면 `git init`을 하고, 원격이 없으면 `gh repo create <폴더 이름> --private --source=. --remote=origin --push`로 새 GitHub 저장소를 만들고, 작업 브랜치를 푸시해 PR로 병합하라고 적는다(파일을 쓸 수 없는 환경은 건너뜀). 공개 전환은 사용자가 정한다고 적혀 있다. 푸시를 원치 않는 프로젝트에서는 미리 알려 둔다. ④ 모델 배정이 Claude 기준이다. 계획은 `fable`, 개발은 `opus`, 검증·배포는 `sonnet`(모델 ID `claude-fable-5-2`, `claude-opus-5-6`, `claude-sonnet-5-6`)을 Agent 도구의 `model` 별칭으로 지정한다. 지정 모델을 쓸 수 없으면 한 등급 아래로 내리고, 환경 변수 `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1`이면 배정이 적용되지 않는다. Claude 외 툴에서 이 부분이 어떻게 동작하는지는 확인하지 않았다. ⑤ Jira 같은 프로젝트 도구에는 등록하지 않는다. `agent-harness`가 부르면 계획 파일까지만 만들고 등록과 팀 실행은 `agent-harness`에 맡기고, `agent-harness` 없이 쓰면 서브에이전트에 맡겨 직접 실행한다. ⑥ 스킬 폴더에는 `SKILL.md`와 `references/`만 있고 훅·에이전트·명령은 없다.
 - **설치 방법**: 플러그인이나 설치 명령이 없는 스킬 폴더다. 저장소의 `skills/pctf-prompt`(`SKILL.md`와 `references/`)를 폴더째 스킬 디렉토리에 두면 된다. 이 저장소는 clone의 `skills/pctf-prompt`를 `pctf-prompt` 이름으로 링크한다.
+
+**설치 선택**
+- [x] 미설치
+- [ ] 전역
+- [ ] 지역
+
+## 52. agent-harness
+- **저장소**: https://github.com/trhezilnuk-git/agent-harness (**비공개**. clone 권한이 있어야 설치된다. 스킬 폴더 `docs/skills/*`)
+- **공식 설명**: "여러 저장소에서 공용으로 쓰는 멀티 에이전트 하네스 스킬 모음." (README, 2026-12-26 확인)
+- **선택 이유**: 요청 하나를 Head 에이전트가 받아 기획·설계·개발·검증·보안·릴리스·문서 담당 에이전트를 herdr 또는 Orca 터미널에 띄워 팀처럼 지휘하게 하고 싶을 때. 결과물은 다른 세션이 교차 검증한다. 팀 없이 팀원별 현황판만 열 수도 있다.
+- **장점**: 진입 스킬 `agent-harness` 한 폴더에 Head 절차, 백엔드별 명령(herdr, Orca), 역할 카드 10개(head, planner, architect, designer, developer, frontend-developer, verifier, security, release, writer)와 공통 규칙(`roles/common.md`), 보고서 양식이 들어 있다. 실행 모드는 단독(파일을 바꾸지 않는 질의), 최소 팀(작업자 1 + verifier 1), 전체 팀(사용자 승인 뒤 진행)이고, 범위·스택·비용·설치·권한·삭제와 push는 어느 모드에서든 사용자 승인을 받는다. 코드는 작성한 AI와 다른 AI가 `verify-report` 스킬로 검증한다. 팀을 띄우기 전에 `check-role-skills.py --prereq`가 선수조건을 점검하고, 빠진 것이 있으면 팀을 띄우지 않고 설치 방법을 안내한다. `/agent-harness dashboard`는 팀원별 현황판(`dashboard.py`, 포트 7421, 이 컴퓨터에서만 열림)만 띄운다.
+- **주의**: ① 비공개 저장소라 clone 권한이 없으면 설치가 멈춘다. ② 팀 모드는 herdr(도구 #11)나 Orca 터미널 안에서만 돌고(`HERDR_ENV=1` 또는 `ORCA_TERMINAL_HANDLE`), 둘 다 없으면 단독 모드만 쓸 수 있다. Orca 앱은 스킬 #44, herdr는 도구 #11이며 수동으로 설치한다. ③ 링크되는 폴더는 23개다. 하네스 자체 스킬 5개(`agent-harness`, `harness-start`, `verify-report`, `a11y-contrast-check`, `accessibility`)와 ECC(#5)에서 가져와 보관한 스킬 18개(`agent-security-hardening`, `angular-developer`, `architecture-decision-records`, `change-impact`, `contract-first`, `e2e-testing`, `frontend-a11y`, `frontend-patterns`, `make-interfaces-feel-better`, `mcp-dependency-review`, `nextjs-turbopack`, `nuxt4-patterns`, `react-native-patterns`, `react-patterns`, `react-performance`, `react-testing`, `vite-patterns`, `vue-patterns`)다. 보관본의 출처와 버전은 `agent-harness/ecc-vendor.lock.json`에 있고, ECC 플러그인은 필요 없다. ④ 역할 카드가 부르는 스킬이 따로 필요하다. 선수조건은 caveman(#11)과 karpathy-guidelines(#1), superpowers(#4), gstack(#2, Claude 전용)이며, 설치 뒤 작업 저장소에서 `python3 -I <스킬 폴더>/agent-harness/scripts/check-role-skills.py --prereq`가 `prereq: OK`를 내는지 확인한다. ⑤ 작업 저장소의 `.gitignore`에 `.harness/`를 넣는다(Head가 지시·보고 파일을 쓰는 곳). ⑥ 폴더 안의 `accessibility`와 보관한 ECC 스킬 18개는 ECC(#5) 스킬과 이름이 같다. Claude는 ECC 플러그인 스킬을 `ecc:<이름>`으로 따로 로드하므로 충돌이 없고, 다른 툴은 [skill-name-conflicts.md](skill-name-conflicts.md)의 결정을 따른다. ⑦ 저장소 루트의 `install.sh`는 이 저장소의 `install.sh`와 이름만 같은 개발용 스크립트(작업 트리를 `~/.claude/skills`와 `~/.gemini/antigravity/skills`에 링크)다. 둘을 같이 쓰면 충돌로 보고된다. ⑧ 토큰 절약 도구(RTK, Serena, Caveman, Context Mode, Headroom, Ponytail)는 Head가 설치 여부를 확인하고, 없으면 사용자에게 묻는다.
+- **설치 방법**: `git clone https://github.com/trhezilnuk-git/agent-harness` 후 `docs/skills/*`를 스킬 디렉토리에 링크한다(전역/지역). 이 저장소는 clone의 `docs/skills/*` 폴더 23개를 각 이름으로 링크한다.
 
 **설치 선택**
 - [x] 미설치

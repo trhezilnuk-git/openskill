@@ -1,6 +1,6 @@
 # Manifest by Purpose
 
-[manifest-skill-origin.md](manifest-skill-origin.md)(스킬 #1~51)와 [manifest-tool-origin.md](manifest-tool-origin.md)(도구 #1~30)의 81개 저장소를 **용도별로** 다시 묶은 안내 문서다. 무엇을 설치할지 고를 때 먼저 이 문서로 범위를 좁히고, 자세한 설명·주의·설치 명령은 원본 항목을 본다. 실제 선택은 [manifest-setup.md](manifest-setup.md)를 복사한 `manifest-setup.local.md`에서 한다.
+[manifest-skill-origin.md](manifest-skill-origin.md)(스킬 #1~52)와 [manifest-tool-origin.md](manifest-tool-origin.md)(도구 #1~30)의 82개 저장소를 **용도별로** 다시 묶은 안내 문서다. 무엇을 설치할지 고를 때 먼저 이 문서로 범위를 좁히고, 자세한 설명·주의·설치 명령은 원본 항목을 본다. 실제 선택은 [manifest-setup.md](manifest-setup.md)를 복사한 `manifest-setup.local.md`에서 한다.
 
 - **구분**: `스킬 #N` = manifest-skill-origin.md의 N번, `도구 #N` = manifest-tool-origin.md의 N번.
 - **설치 방식**: `플러그인` = `claude plugin install`, `skills CLI` = `npx skills add … -a claude-code --copy`, `수동` = 원본 문서의 설치 방법을 직접 실행.
@@ -22,7 +22,7 @@
 | [9. 코드 리뷰](#9-코드-리뷰) | pr-agent, open-code-review, security-guidance | PR이나 변경 코드를 자동으로 리뷰하고 싶을 때 |
 | [10. 테스트·브라우저 자동화](#10-테스트브라우저-자동화) | tester-army-e2e, jev-ultrafast, chrome-devtools-mcp, playwright | E2E 테스트, 웹 화면 조작, 라이브 Chrome 디버깅을 에이전트에 맡길 때 |
 | [11. 배포](#11-배포) | openship | 셀프 호스트로 빌드·배포·TLS까지 처리하고 싶을 때 |
-| [12. 에이전트 실행 환경](#12-에이전트-실행-환경) | discord, herdr, paperclip, claude-kit, ag-ui, plannotator, openworker, orca, magnitude, basalt, strata, omlx, infisical, unsloth, hermes-agent, langbot | 에이전트를 터미널 pane·작업 트리에서 돌리거나, 로컬 모델 엔진에 붙이거나, 시크릿을 프록시로 붙이거나, 계획에 메모를 달아 되돌리고 싶을 때 |
+| [12. 에이전트 실행 환경](#12-에이전트-실행-환경) | discord, herdr, paperclip, claude-kit, ag-ui, plannotator, openworker, orca, agent-harness, magnitude, basalt, strata, omlx, infisical, unsloth, hermes-agent, langbot | 에이전트를 터미널 pane·작업 트리에서 돌리거나, 로컬 모델 엔진에 붙이거나, 시크릿을 프록시로 붙이거나, 계획에 메모를 달아 되돌리고 싶을 때 |
 | [13. 스킬·플러그인 배포 인프라](#13-스킬플러그인-배포-인프라) | claude-plugins-official, vercel-labs-skills, find-skills, claude-code-setup, skill-creator, openai-plugins | 다른 항목을 설치하는 통로, 필요한 스킬을 찾아 주는 스킬, 코드베이스에 맞는 Claude Code 자동화를 추천받는 스킬 |
 | [14. 학습 자료](#14-학습-자료) | system-design-notes, claude-code-best-practice | 시스템 설계 개념을 복습하거나 Claude Code 기능별 사용법을 찾아볼 때 |
 | [15. 글쓰기·문서 품질](#15-글쓰기문서-품질) | asd-ste100-skill, pptx | 다른 에이전트가 읽는 영어를 모호하지 않게 다시 쓰거나, `.pptx`·`.potx`를 만들고 읽고 고치고 싶을 때 |
@@ -182,6 +182,7 @@
 | plannotator | 스킬 #39 | 계획·스펙·HTML·diff에 브라우저에서 메모를 달아 에이전트에 되돌린다. 바이너리와 훅은 수동이고, 이 저장소는 코어 스킬을 링크하고 Claude 플러그인을 설치한다 | 플러그인 + skills 링크. 바이너리는 수동 | 자동 (바이너리·훅은 수동) |
 | openworker | 스킬 #43 | 데스크톱·웹 앱·Node 스크립트에 OpenWorker 하네스 SDK(도구, 승인, 스트리밍, 패키징)를 넣는다. 링크는 `openworker-harness-builder`만. 데스크톱 앱은 수동 | skills CLI | 자동 (앱은 수동) |
 | orca | 스킬 #44 | Claude Code·Codex를 작업 트리·채팅·터미널·슬랙에서 같이 돌리고, 원격 머신에서 이어 간다. `skills/*` 중 SKILL.md 11개를 링크한다. 앱은 수동 | skills CLI | 자동 (앱은 수동) |
+| agent-harness | 스킬 #52 | Head 에이전트가 역할 에이전트 10종(기획·설계·개발·검증·보안 등)을 herdr·Orca 터미널에 띄워 지시·대기·교차 검증·해제하고, 팀원별 현황판도 연다. 스킬 폴더 23개를 링크하고 팀을 띄우기 전에 선수조건(caveman, karpathy-guidelines, superpowers, gstack)을 점검한다. 비공개 저장소라 clone 권한이 필요하다 | skills 폴더 링크 | 자동 |
 | magnitude | 도구 #16 | 큰 오픈 모델을 GPU·RAM·SSD에 나눠 돌리고 Pi·OpenCode·Hermes·Codex에 붙인다. 설치 파일은 수동 | 수동 | 수동 |
 | basalt | 도구 #17 | NVIDIA Blackwell에서 Qwen4 같은 MoE를 돌리고, VRAM 밖 전문가는 RAM에 둔다. README는 Strata에서 갈라졌다고 적는다 | 수동 | 수동 |
 | strata | 도구 #18 | 계정 없이 데스크톱·터미널에서 로컬 모델로 대화·코딩·이미지를 한다. README는 모든 팩이 6 GiB GPU 또는 16 GiB Mac에서 시작한다고 적는다 | 수동 | 수동 |

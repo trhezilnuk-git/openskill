@@ -131,7 +131,7 @@ python3 <저장소>/scripts/selection.py verdict <log>
 
 ### 4.4 `selection.py`의 입력과 쓰는 내용
 
-**입력 JSON**: [F03 api_spec](../picker/api_spec.md) 4.3절의 `picker-selection.json` 모양이다. 읽는 키는 `selections`(필수. 항목마다 `name`, `choice` 필수, `kind`, `number`는 있으면 대조)와 `tools`(선택. 툴 이름 목록)뿐이다. `selections`는 샘플 항목 전부(지금 81개)를 담아야 한다.
+**입력 JSON**: [F03 api_spec](../picker/api_spec.md) 4.3절의 `picker-selection.json` 모양이다. 읽는 키는 `selections`(필수. 항목마다 `name`, `choice` 필수, `kind`, `number`는 있으면 대조)와 `tools`(선택. 툴 이름 목록)뿐이다. `selections`는 샘플 항목 전부(지금 82개)를 담아야 한다.
 
 **허용 값**: `allowed(kind, name, claude)`. `build-picker.py`에 있던 `allowed`·`HOLD`·`CLAUDE_ONLY`·`SCOPE`를 이 파일로 옮겼다. `claude`는 결정된 툴에 `Claude`가 있는지다.
 

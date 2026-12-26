@@ -471,6 +471,10 @@ repo_pctf_prompt() {
   store_skills pctf-prompt trhezilnuk-git/prompt-engineering skills/pctf-prompt
 }
 
+repo_agent_harness() {
+  store_skills agent-harness trhezilnuk-git/agent-harness 'docs/skills/*'
+}
+
 repo_rust_anything() {
   command -v rust-anything >/dev/null 2>&1 || warn "rust-anything: CLI가 없음 - cargo install rust-anything 필요. Claude 외 툴의 MCP 등록은 수동"
   plugin_repo rust-anything erkamyaman/rust-anything rust-anything \
@@ -604,6 +608,7 @@ install_repo() {
     ffmpeg-skill)           repo_ffmpeg_skill "$2" "$3" ;;
     rust-anything)          repo_rust_anything "$2" "$3" ;;
     pctf-prompt)            repo_pctf_prompt "$2" "$3" ;;
+    agent-harness)          repo_agent_harness "$2" "$3" ;;
     knowledge-work-plugins) repo_on_hold knowledge-work-plugins "설치할 직무 플러그인(11종 중) 미선택" ;;
     billion-context)        repo_on_hold billion-context "Claude 연동이 managed settings·훅·프록시를 변경함" ;;
     Continuous-Claude-v3)   repo_on_hold Continuous-Claude-v3 "대화형 마법사가 Docker DB를 띄우고 ~/.claude 전체를 백업·교체함" ;;
