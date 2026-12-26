@@ -85,4 +85,33 @@ moved="$(find "$S/backup" -name moved.tsv)"
 while IFS=$'\t' read -r from to; do [ -e "$to" ] || fail "moved.tsv: $to missing"; done < "$moved"
 grep -q "$S/store/.DS_Store" "$moved" || fail "keep: .DS_Store not recorded in moved.tsv"
 
-echo "PASS uninstall N13 N14"
+# --purge-setup: a symlinked (even broken) global setup file stays as is and the output says so, also in --dry-run.
+for kind in link broken file; do
+  for mode in "--dry-run" ""; do
+    sbx "setup-$kind"; GS="$S/osh/manifest-setup.local.md"; mkdir -p "$S/cfg"
+    case "$kind" in
+      link) echo keep > "$S/cfg/setup.md"; ln -s "$S/cfg/setup.md" "$GS" ;;
+      broken) ln -s "$S/cfg/gone.md" "$GS" ;;
+      file) echo keep > "$GS" ;;
+    esac
+    set +e; out="$(run_un $mode --purge-setup)"; rc=$?; set -e
+    [ "$rc" = 0 ] || fail "setup $kind [$mode]: rc=$rc"
+    case "$kind" in
+      file)
+        grep -q "symlink, not moved" <<<"$out" && fail "setup file [$mode]: said symlink for a regular file"
+        if [ -n "$mode" ]; then grep -q "\[dry-run\] move $GS" <<<"$out" || fail "setup file dry-run: no move line"; [ -f "$GS" ] || fail "setup file dry-run moved it"
+        else [ ! -e "$GS" ] || fail "setup file not moved"; fi ;;
+      *)
+        grep -q "symlink, not moved: $GS" <<<"$out" || fail "setup $kind [$mode]: no notice: $(grep -i setup <<<"$out" || true)"
+        [ -L "$GS" ] || fail "setup $kind [$mode]: link touched"
+        [ "$kind" = broken ] || [ "$(cat "$S/cfg/setup.md")" = keep ] || fail "setup link [$mode]: target changed"
+        [ ! -e "$S/backup" ] || [ -z "$(find "$S/backup" -name 'manifest-setup*')" ] || fail "setup $kind [$mode]: moved into backup" ;;
+    esac
+  done
+done
+# the notice belongs to --purge-setup only
+sbx nosetup; mkdir -p "$S/cfg"; echo keep > "$S/cfg/setup.md"; ln -s "$S/cfg/setup.md" "$S/osh/manifest-setup.local.md"
+out="$(run_un --dry-run)"
+grep -q "symlink, not moved" <<<"$out" && fail "notice without --purge-setup"
+
+echo "PASS uninstall N13 N14 setup-symlink"

@@ -92,7 +92,7 @@
 | 400 | `bad_selection` | `selection.check`가 거부함. `message`는 그 `ERROR:` 줄들을 줄바꿈으로 이은 것 |
 | 400 | `tool_not_installed` | 설치되지 않은 AI 툴을 고름(`selection.installed_tools`에 없음) |
 | 400 | `terminal_only` | `gstack`·`spec-kit`·`graphify` 중 하나가 `미설치`가 아님. `message`: `<이름>: 웹에서는 설치하지 않는다. 내려받기로 터미널 경로를 쓴다` |
-| 400 | `bad_setup_file` | 두 설정 파일이나 `.bak` 중 하나가 symlink이거나 일반 파일이 아님. 전역 설정 파일만 예외로, 링크 끝이 현재 사용자 소유의 일반 파일이면 받는다([F04](../setup-config/api_spec.md) 4.4절). 아무것도 쓰지 않는다. 메시지에는 보이는 이름만 넣고 링크 끝 경로는 넣지 않는다 |
+| 400 | `bad_setup_file` | 두 설정 파일이나 `.bak` 중 하나가 symlink이거나 일반 파일이 아님. 전역 설정 파일만 예외로, 링크 끝이 현재 사용자 소유의 일반 파일이면 받는다([F04](../setup-config/api_spec.md) 4.4절). 전역과 지역 설정 파일이 같은 파일이면(프로젝트 폴더가 곧 `OPENSKILL_HOME`이거나 링크 끝이 프로젝트 안) 둘 다 있을 때 `os.path.samefile`로 알아내 `read_setup`에서 같은 코드로 거부한다. 한쪽이나 둘 다 없으면 거부하지 않는다. 어느 경우든 아무것도 쓰지 않는다. 메시지에는 이유와 할 일(같은 파일이면 다른 프로젝트 폴더에서 서버를 띄운다)을 쉬운 말로 쓰고, 파일은 보이는 이름만 넣을 뿐 경로(링크 끝 경로 포함)는 넣지 않는다. 화면은 응답의 `message`를 그대로 보여 준다 |
 | 400 | `no_plan` | plan id가 지금 미리보기가 아님(없음, 이미 씀, 취소됨, 만료됨, 성공하지 않은 미리보기) |
 | 403 | `forbidden` | Host·Origin·토큰 검사 실패 |
 | 404 | `not_found` | 없는 경로, 지금 작업이 아닌 job id |
@@ -507,6 +507,7 @@ grep -n 'serve-picker' AGENTS.md README.md | head -3
 | N1 시작 줄과 stdout·stderr 전체에 `#t=`·토큰이 없음, 서버 실행 중 `ps -axo args`에 `#t=`가 없음(시험이 `open` 대신 열기 파일을 읽어도 서버 자신의 인자를 확인) | 자동 | 같음 |
 | N1 열기 파일 권한이 0600(`stat -f %Lp`, Linux `stat -c %a`), 미리 둔 symlink `open-<port>.html`을 따라가지 않고 링크 대상 파일이 그대로, 같은 포트의 옛 파일을 덮어씀 | 자동 | 같음 |
 | N1 SIGTERM·SIGINT로 끝난 뒤 열기 파일이 없음 | 자동 | 같음 |
+| SF1 전역·지역 설정 파일이 같은 파일이면(링크 끝이 프로젝트 안, `OPENSKILL_HOME`이 프로젝트) state·plan 400, 파일 내용 불변·`.bak`·새 파일 없음, 응답에 경로 없음. 한쪽이나 둘 다 없으면 200 | 자동 | `tests/web_install_test.sh` |
 | M2 `.bak` 또는 설정 파일이 symlink이면 `apply` 종료 1·서버 400 `bad_setup_file`, 대상 파일이 안 바뀜. 예외: 전역 설정 파일이 내 소유의 일반 파일로 가는 symlink이면 링크·끝 파일 권한을 두고 내용만 바뀌고(미리보기→취소·설치, `kill -9` 뒤 복구, 링크 끝 폴더에 남는 파일 없음), 링크 끝이 없거나 폴더·FIFO·남의 파일이면 거부 | 자동 | `tests/selection_test.sh`, `tests/web_install_test.sh` |
 | M3 가짜 clone의 폴더 이름 `<b>x</b>`가 로그·판정 줄에 나와도 화면 DOM에 `b` 요소가 생기지 않음, CSP 위반 0건 | 수동(`click.mjs`로 미리보기·설치 뒤 문서 전체 `document.querySelectorAll("b").length` = 0, `securitypolicyviolation` 이벤트 0건) | |
 | M3 `GET /` 응답에 CSP 헤더와 `<script nonce=…>`의 값이 같음, 요청마다 다름 | 자동 | `tests/web_install_test.sh` |

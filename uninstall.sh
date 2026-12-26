@@ -279,6 +279,9 @@ fi
 
 if [ "$PURGE_SETUP" = 1 ]; then
   log "## 8. global setup file"
+  if [ -L "$OPENSKILL_HOME/manifest-setup.local.md" ]; then
+    log "  symlink, not moved: $OPENSKILL_HOME/manifest-setup.local.md"
+  fi
   stash "$OPENSKILL_HOME/manifest-setup.local.md"
 fi
 
