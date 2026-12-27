@@ -160,6 +160,7 @@ while IFS= read -r old; do
     [ "$(readlink "$old" 2>/dev/null)" != "$OLD_SKILL_DIR" ] || old_still_linked=1
   else
     # Record only; nothing is on disk any more.
+    [ -f "$STATE_FILE" ] || continue
     tmp="$(mktemp)"; awk -F'\t' -v d="$old" -v o="$OLD_SKILL_NAME" '!($1 == d && $2 == o)' "$STATE_FILE" > "$tmp" && mv "$tmp" "$STATE_FILE"
   fi
 done <<< "$(old_candidates)"

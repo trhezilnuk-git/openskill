@@ -20,7 +20,7 @@
 | [skill-name-conflicts.md](skill-name-conflicts.md) | 같은 이름의 스킬을 여러 저장소가 제공할 때 다른 툴에 링크할 쪽의 현재 결정과 바꾸는 방법 |
 | [skill-excludes.md](skill-excludes.md) | 설치하는 저장소 안에서도 링크하지 않을 스킬 목록(현재 ECC 99개: Django, 기타 언어, 네트워크/홈랩, ML/벤치마크/리서치, 콘텐츠/마케팅/비즈니스, 산업 운영/의료/과학). `install.sh`가 읽는다 |
 | `bootstrap.sh` | 이 문서의 "설치 요청 처리 절차"·"초기화 절차"로 전역 스킬 `openskill`(`~/.openskill/skill/openskill/SKILL.md`)을 만들고, 설치된 AI 툴의 전역 스킬 디렉토리에 링크한다. 옛 이름 `openskill-install`의 링크·기록·폴더가 있으면 우리 것만 지우고 옮긴다. 옛 상태 폴더 `~/.openskill-install`이 있으면 `~/.openskill`로 옮긴다(옮기기 전에는 모든 스크립트가 옛 폴더를 계속 쓴다). 이 문서를 고치면 다시 실행한다 |
-| `install.sh`, `lib/` | 위 문서를 따라 설치·링크하는 스크립트. 프로젝트 폴더에서 `<저장소>/install.sh`로 실행한다. 옵션: `--dry-run`(명령만 출력), `--link-only`(설치 생략, 링크 재생성), `--update-clones`(기존 clone을 `git pull --ff-only`), `--prune`(선택에서 빠진 저장소의 링크 삭제, 없으면 `STALE`로 보고만 함), `--project <폴더>`(기본값 현재 폴더). `--dry-run`이 아니면 `$OPENSKILL_HOME/lock`을 잡고, 잡혀 있으면 `다른 설치가 실행 중`으로 멈춘다 |
+| `install.sh`, `lib/` | 위 문서를 따라 설치·링크하는 스크립트. 프로젝트 폴더에서 `<저장소>/install.sh`로 실행한다(저장소 폴더와 그 아래는 거절한다). 옵션: `--dry-run`(명령만 출력), `--link-only`(설치 생략, 링크 재생성), `--update-clones`(기존 clone을 `git pull --ff-only`), `--prune`(선택에서 빠진 저장소의 링크와 Claude 플러그인 삭제, 없으면 `STALE`로 보고만 함. 선택이 하나도 없어도 된다), `--project <폴더>`(기본값 현재 폴더). `--dry-run`이 아니면 `$OPENSKILL_HOME/lock`을 잡고, 잡혀 있으면 `다른 설치가 실행 중`으로 멈춘다 |
 | `uninstall.sh` | 설치한 것을 지우는 스크립트("초기화 절차"). 링크·플러그인만 삭제하고 실제 파일은 백업으로 옮긴다. `--dry-run`이 아니면 `install.sh`와 같은 잠금을 잡는다 |
 | `snapshot.sh` | 설치 상태(링크, 플러그인, 툴 디렉토리, 훅 등)를 파일로 남긴다. 실행끼리 `diff -r`로 비교한다 |
 | `tests/` | 스크립트 동작을 임시 HOME에서 확인하는 시험(`tests/*_test.sh`). 파일마다 통과하면 `PASS ...`를 출력하고 종료 0이다. 실제 HOME을 건드리지 않는다. 선택 계약은 `selection_test.sh`, 잠금은 `lock_test.sh`, 웹 서버는 `web_install_test.sh`가 확인한다 |
@@ -102,7 +102,7 @@
 6. **테스트.** 보고서를 쓰기 전에 `<저장소>/snapshot.sh <저장소>/reports/<run>/snapshot`을 실행하고, 그 결과로 판정한다.
    - 파일: `tool-dirs.tsv`에서 이번에 설치한 항목은 모두 `ok`여야 한다. 저장소 × 디렉토리별 링크 수는 `links-per-repo-dir.tsv`로 확인한다.
    - 로드 (CLI 모드, 지역 항목이 있으면 그 프로젝트 루트에서 실행):
-     - Gemini: `~/.agents/skills`(지역이면 `<프로젝트>/.agents/skills`)의 링크가 모두 `gemini-locations.txt`에 있으면 **맞음**. 지역이 같은 이름의 전역을 덮는 것(`Skill conflict detected: ... is overriding`)은 정상이며 보고서에 적는다.
+     - Gemini: `~/.agents/skills`(지역이면 `<프로젝트>/.agents/skills`)의 링크가 모두 `gemini-locations.txt`에 있으면 **맞음**. Gemini는 신뢰한 폴더의 지역 스킬만 보여 준다. 지역 링크가 목록에 없고 출력에 `untrusted folder`가 있으면 틀림이 아니라 **모름**으로 두고, 사용자에게 그 폴더에서 `gemini`를 열어 신뢰하도록 안내한 뒤 다시 확인한다. 에이전트가 신뢰 설정을 바꾸지 않는다. 지역이 같은 이름의 전역을 덮는 것(`Skill conflict detected: ... is overriding`)은 정상이며 보고서에 적는다.
      - Claude 플러그인: `claude-plugins.tsv`의 `enabled`로 설치만 **맞음**으로 판정한다.
      - 확인 프롬프트(사용자가 토큰 사용에 동의했을 때): `claude -p`, `codex exec`, `cursor-agent -p`, `agy -p`, `gemini -p`에 같은 프롬프트를 한 번씩 보낸다. 프롬프트는 "도구를 쓰지 말고, 지금 쓸 수 있는 스킬 목록만 보고 각 이름에 `name=yes|no`로 답하라"는 내용이다. 이름은 툴마다 전역·지역 대표 스킬과 **존재하지 않는 가짜 이름 하나**로 한다. 가짜 이름에 yes라고 하면 그 응답은 믿지 않는다(모름). 프롬프트와 출력은 `logs/cli/`에 저장한다. `codex exec`는 `</dev/null`이 없으면 stdin을 기다리며 멈춘다. `disable-model-invocation: true`인 스킬은 모델 목록에 나오지 않으므로 대표 스킬로 쓰지 않는다.
      - 판정: 실제 스킬은 yes, 가짜 이름은 no이면 **맞음**. 사용 한도·인증·네트워크 오류(429, `usage limit`, `login`, 503)는 **모름**으로 두고 오류 원문과 다시 시도할 시각을 적는다.
@@ -111,7 +111,7 @@
      - 명령이 없거나 동의하지 않은 툴은 **모름**.
    - 이전 실행이 있으면 `diff -r reports/<이전>/snapshot reports/<이번>/snapshot`을 실행하고, 차이를 보고서에 적는다.
    - `install.sh` 출력에서 `Broken links`, `Stale links`, `CONFLICT`, `SKIP`, `WARN`, `linked 0` 줄을 모은다.
-   - `STALE`은 설정에서 `미설치`로 바꾼 저장소의 링크가 남아 있다는 뜻이다. 남은 링크도 그 툴에 스킬로 보이고, 스킬 수 한도(Codex 등)를 넘기거나 이름 충돌을 만든다. 목록을 보여 주고 승인을 받은 뒤 `<저장소>/install.sh --prune`으로 지운다. 승인하지 않으면 보고서에 적는다.
+   - `STALE`은 설정에서 `미설치`로 바꾼 저장소의 링크가 남아 있다는 뜻이다. 남은 링크도 그 툴에 스킬로 보이고, 스킬 수 한도(Codex 등)를 넘기거나 이름 충돌을 만든다. 목록을 보여 주고 승인을 받은 뒤 `<저장소>/install.sh --prune`으로 지운다. `claude plugin <이름>`이 붙은 `STALE`은 Claude 플러그인이며 `--prune`이 함께 제거한다. 승인하지 않으면 보고서에 적는다.
    - 토큰을 쓰는 실행 테스트(`claude -p`, `codex exec` 등)는 사용자가 동의할 때만 한다.
 7. **설치보고서.** `<저장소>/reports/<run>/install-report.md`에 쓰고, 요약과 경로를 사용자에게 알린다.
    - 작성 일시, 설정 파일, AI 툴 확인 결과(설치됨 / 미설치 → 설치할 수 없음 / 확인할 수 없음)
@@ -169,6 +169,7 @@
    - 기존 심볼릭 링크는 교체하고, 실제 파일/폴더는 건드리지 않고 건너뛴다.
    - 링크 소유 정보는 `~/.openskill/install-links`(전역·모든 프로젝트, 절대 경로)에 기록한다. 같은 이름이 다른 저장소의 링크이거나 외부 링크이면 덮어쓰지 않고 건너뛰며, 충돌 목록을 출력한다. 어느 쪽을 링크할지의 결정은 [skill-name-conflicts.md](skill-name-conflicts.md)에 기록한다.
    - 기록된 링크의 저장소가 더 이상 선택되지 않았으면 `STALE`로 보고한다. 전역 디렉토리는 전역 파일, 이 프로젝트의 디렉토리는 프로젝트 파일로 판단하고, 다른 프로젝트의 링크는 건드리지 않는다. `--prune`이면 `works/` 또는 `.claude/skills/` 설치본을 가리키는 심볼릭 링크만 지우고 기록에서 뺀다. 지우는 일은 링크를 만들기 전에 해서, 같은 실행에서 충돌 결정의 승자가 그 이름을 받는다.
+   - `install.sh`가 설치한 Claude 플러그인은 `~/.openskill/install-plugins`에 기록하고 같은 기준으로 `STALE` 보고와 `--prune`을 한다(`claude plugin uninstall --keep-data`). 기록에 없는 플러그인(사용자가 직접 설치했거나 이 기록이 생기기 전에 설치한 것)은 건드리지 않는다.
    - 선택을 해제한 툴의 기존 링크는 지우지 않는다.
    - 예전 방식(Claude 원본)으로 설치한 환경에서는 `~/.claude/skills/`에 `skills add`가 복사한 실제 폴더가 남아 있다. 이 폴더는 `SKIP (not a symlink)`로 건너뛰므로 그대로 Claude가 쓴다. 원본 링크로 바꾸려면 사용자 확인 후 그 폴더를 옮기고 다시 실행한다.
 5. **검증**: 깨진 링크가 없는지 스크립트가 확인한다. 툴별 로드 확인은 설치 요청 처리 절차 6단계에서 에이전트가 한다.
@@ -241,6 +242,7 @@
 ~/.openskill/                      # OPENSKILL_HOME으로 변경 가능
  ├── manifest-setup.local.md       # 전역 설정: AI 툴, 전역 스킬, 도구
  ├── install-links                 # 링크 소유 정보 (전역·모든 프로젝트)
+ ├── install-plugins               # install.sh가 설치한 Claude 플러그인
  ├── lock/                         # 설치 잠금 (install.sh, uninstall.sh, selection.py apply, 서버. 실행 중만)
  ├── open-<port>.html              # 웹 경로 열기 파일 (서버 실행 중만, 0600)
  ├── repo                          # 저장소 절대 경로 (bootstrap.sh 기록)

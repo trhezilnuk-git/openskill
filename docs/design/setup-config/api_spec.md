@@ -18,9 +18,10 @@
 | `install.sh --prune` | [F06](../link-management/api_spec.md) | F04가 만든 선택 목록이 `stale_links`의 입력이 된다 |
 
 - `--project`에 값이 없으면 `ERROR: --project needs a directory`, 폴더가 없으면 `ERROR: project directory does not exist: <DIR>`, 둘 다 종료 1.
+- 프로젝트가 저장소 자신이거나 저장소 아래면(심볼릭 링크를 푼 실제 경로로 비교) `ERROR: 저장소 폴더에는 설치하지 않는다: 프로젝트 폴더에서 실행한다`, 종료 1. `--dry-run`도 같다. `selection.py`의 `project_dir`과 같은 규칙이다.
 - 값은 `cd "$PROJECT_DIR" && pwd`로 절대 경로가 된다. 지역 스킬의 링크 base와 `PROJECT_SETUP`(`<PROJECT_DIR>/manifest-setup.local.md`)이 이 값을 따른다.
 - 옵션 해석 루프 자체(`--dry-run` 등과 `Unknown option`)는 F05가 적는다.
-- 설정 파일은 사람이 직접 쓰지 않고 에이전트가 만든다. 만드는 절차(`cp -n`, `.bak` 백업, 체크 반영, `diff` 확인)는 코드가 아니라 [AGENTS.md](../../../AGENTS.md) "설치 요청 처리 절차" 4단계가 원본이다. 구현 뒤에는 에이전트가 이 절차 대신 `selection.py apply`를 실행한다(2.1절).
+- 설정 파일은 `selection.py apply`(2.1절)가 쓴다. 터미널 경로에서는 에이전트가 [AGENTS.md](../../../AGENTS.md) "설치 요청 처리 절차" 4단계에서 실행한다. AI 없이 설치할 때는 사람이 샘플을 `cp -n`으로 복사해 직접 체크해도 된다([README.md](../../../README.md)).
 
 ### 2.1 `scripts/selection.py`
 
@@ -79,7 +80,7 @@ python3 <저장소>/scripts/selection.py verdict <log>
 
 | 파일 | 경로 | 읽는 체크 | 만드는 때 |
 |------|------|-----------|-----------|
-| 전역 | `$OPENSKILL_HOME/manifest-setup.local.md` | "AI 툴 선택", 스킬의 `전역`, 도구의 `설치` | 에이전트가 `cp -n <저장소>/manifest-setup.md <파일>` 뒤 체크를 반영 |
+| 전역 | `$OPENSKILL_HOME/manifest-setup.local.md` | "AI 툴 선택", 스킬의 `전역`, 도구의 `설치` | `selection.py apply`, 또는 사람이 `cp -n <저장소>/manifest-setup.md <파일>` 뒤 체크 |
 | 지역 | `<프로젝트>/manifest-setup.local.md` | 스킬의 `지역` | 같음. 없으면 건너뛴다 |
 
 - 두 파일은 [F02](../manifest-catalog/api_spec.md) 4.2절의 샘플 `manifest-setup.md`의 복사본이다. 항목 모양(`## N. <이름>`, `**설치 선택**`)은 F02가 원본이다.
@@ -212,6 +213,7 @@ Python 표준 라이브러리만 쓴다. `build-picker.py`([F03](../picker/api_s
 |--------------------|--------|-----------|------|
 | `ERROR: --project needs a directory` | stderr | 옵션 루프 | 1 |
 | `ERROR: project directory does not exist: <DIR>` | stderr | 본문 | 1 |
+| `ERROR: 저장소 폴더에는 설치하지 않는다: 프로젝트 폴더에서 실행한다` | stderr | 본문 | 1 |
 | `ERROR: 전역 설정 파일이 없음: <GLOBAL_SETUP> (AGENTS.md 설치 요청 처리 절차로 만든다)` | stderr | 본문 | 1 |
 | `ERROR: 전역 설정 파일에 'AI 툴 선택' 구역이 없음: <GLOBAL_SETUP>` | stderr | 본문 | 1 |
 | `ERROR: AI 툴 선택에서 툴을 하나 이상 체크해야 함` | stderr | 본문(`-`일 때) | 1 |
@@ -222,7 +224,8 @@ Python 표준 라이브러리만 쓴다. `build-picker.py`([F03](../picker/api_s
 | `Global setup: <GLOBAL_SETUP>` | stdout | 본문 | |
 | `Project: <PROJECT_DIR> (setup: <PROJECT_SETUP 또는 none>)` | stdout | 본문 | |
 | `Link tools: <LINK_TOOLS>` | stdout | 본문 | |
-| `ERROR: Nothing selected.` | stderr | 본문(`entries`가 빔) | 1 |
+| `ERROR: Nothing selected. (선택에서 뺀 항목을 지우려면 --prune)` | stderr | 본문(`entries`가 비고 `--prune`이 아님) | 1 |
+| `Nothing selected: --prune only.` | stdout | 본문(`entries`가 비고 `--prune`). `stale_links`·`stale_plugins` 뒤에 끝낸다 | 0(깨진 링크가 있으면 1) |
 | `ERROR: <이름> : 미설치와 다른 옵션이 함께 체크됨` | stderr | 본문(`conflict`) | 1 |
 | `WARN: <이름>: 체크된 옵션이 없어 미설치로 처리함` | stderr | 항목 반복(`unset`, F05) | 계속. 그 항목은 건너뜀 |
 
@@ -249,7 +252,7 @@ Python 표준 라이브러리만 쓴다. `build-picker.py`([F03](../picker/api_s
 
 ## 8. 불일치
 
-고치지 않고 표시만 한다. 번호는 [feature_set.md](../feature_set.md)의 "불일치 목록"을 따른다. 이 feature의 불일치(N4·N16·N17)는 모두 해결되어 이 절에서 뺐다. 지금 이 feature에 남은 불일치는 없다.
+고치지 않고 표시만 한다. 번호는 [feature_set.md](../feature_set.md)의 "불일치 목록"을 따른다. 이 feature의 불일치(N4·N16·N17·N27·N29·N31)는 모두 해결되어 이 절에서 뺐다. 지금 이 feature에 남은 불일치는 없다.
 
 ## 9. 확인 방법
 

@@ -13,7 +13,7 @@
 flowchart TD
   A["에이전트: picker-selection.json 읽기<br/>selections 의 choice"] --> B["3단계: 선택 확인 표와 승인"]
   B -->|승인 안 함| B1["설정 파일 만들지 않음"]
-  B -->|승인| C["4단계: 설정 파일 쓰기<br/>없으면 cp -n, 있으면 .bak 백업 뒤 체크 반영"]
+  B -->|승인| C["4단계: selection.py apply<br/>있는 파일은 .bak 백업, 샘플에서 새로 쓰고 체크 반영"]
   C --> D["diff 로 체크 줄만 바뀌었는지 확인"]
   D --> E["install.sh 시작: 옵션 해석, --project"]
   E --> F{"PROJECT_DIR 있음?"}
@@ -43,14 +43,14 @@ flowchart TD
 |------|------|-------------|------|
 | 1. 선택 읽기 | `picker-selection.json` | 에이전트([AGENTS.md](../../../AGENTS.md) "설치 요청 처리 절차" 2단계 4~5번) | `selections[].choice` |
 | 2. 선택 확인 | 선택, 설정 파일 위치, clone 갱신 여부 | 에이전트가 표를 보이고 승인을 받음(3단계) | 승인 |
-| 3. 설정 파일 쓰기 | 승인된 선택, `manifest-setup.md` | 에이전트(4단계): 스킬 `전역`·도구 `설치`와 AI 툴은 전역 파일에, 스킬 `지역`은 지역 파일에 체크. 기존 파일은 `.bak` 백업 | 전역 `$OPENSKILL_HOME/manifest-setup.local.md`, 지역 `<프로젝트>/manifest-setup.local.md` |
+| 3. 설정 파일 쓰기 | 승인된 선택, `manifest-setup.md` | `selection.py apply`(에이전트가 4단계에서 실행): 스킬 `전역`·도구 `설치`와 AI 툴은 전역 파일에, 스킬 `지역`은 지역 파일에 체크. 기존 파일은 `.bak` 백업 | 전역 `$OPENSKILL_HOME/manifest-setup.local.md`, 지역 `<프로젝트>/manifest-setup.local.md` |
 | 4. 프로젝트 정하기 | `--project`, `$PWD` | `install.sh` 옵션 루프, `cd ... && pwd` | `PROJECT_DIR`, `PROJECT_SETUP` |
 | 5. AI 툴 해석 | 전역 파일 | `parse_ai_tools`, 허용 이름 검사 | `LINK_TOOLS` |
 | 6. 전역 줄 | 전역 파일 | `global_entries` → `parse_setup` | `이름\|global`, `이름\|tool`, `이름\|conflict`, `이름\|unset`. `local`은 경고 뒤 버림 |
 | 7. 지역 줄 | 지역 파일(있으면) | `project_entries` → `parse_setup`, `parse_ai_tools` | `이름\|local`, `이름\|conflict`. `global`·`tool`과 AI 툴 체크는 경고 뒤 버림 |
 | 8. 합치기 | 6, 7단계 출력 | `entries="$(global_entries; project_entries)"` 뒤 빈 줄 제거 | `entries` |
 | 9. 보고 | `GLOBAL_SETUP`, `PROJECT_DIR`, `LINK_TOOLS` | `log` | `Global setup`, `Project`, `Link tools` 줄 |
-| 10. 선택 검사 | `entries` | 본문 | 비면 `Nothing selected.`, `conflict`가 있으면 `미설치와 다른 옵션이 함께 체크됨` |
+| 10. 선택 검사 | `entries` | 본문 | 비면 `Nothing selected.`(`--prune`이면 지우기만 하고 끝냄), `conflict`가 있으면 `미설치와 다른 옵션이 함께 체크됨` |
 | 11. 넘기기 | `entries`, `LINK_TOOLS`, `PROJECT_DIR` | F06 `stale_links`(선택 목록으로 변환), F05 항목 반복 | 다음 흐름 |
 
 ## 4. 읽고 쓰는 파일
@@ -76,7 +76,7 @@ flowchart TD
 | 전역 파일에 `지역` 체크 | `WARN: <이름>: 전역 설정 파일의 '지역' 체크는 무시함 (지역은 프로젝트 파일에 기록)` | 그 체크만 버리고 계속 |
 | 지역 파일에 `전역`·`설치` 체크 | `WARN: <이름>: 프로젝트 설정 파일의 '<global\|tool>' 체크는 무시함 (전역 설정 파일에 기록)` | 그 체크만 버리고 계속 |
 | 지역 파일의 AI 툴 구역에 체크 | `WARN: 프로젝트 설정 파일의 AI 툴 체크는 무시함 (전역 설정 파일 기준)` | 계속. 툴은 전역 파일 기준 |
-| 모든 선택이 `미설치`이거나 무시됨 | `ERROR: Nothing selected.` | 종료 1 |
+| 모든 선택이 `미설치`이거나 무시됨 | `ERROR: Nothing selected.` | 종료 1. `--prune`이면 선택에서 뺀 것만 지우고 종료 0 |
 | 한 항목에 `미설치`와 다른 값이 함께 체크 | `ERROR: <이름> : 미설치와 다른 옵션이 함께 체크됨` | 종료 1. 에이전트는 이 상태로 두지 않는다 |
 | 항목에 아무것도 체크하지 않음 | `WARN: <이름>: 체크된 옵션이 없어 미설치로 처리함` | 그 항목을 건너뛰고 계속(F05) |
 | 체크를 `[ x]`로 씀 | 문구 없음 | `install.sh`와 picker 모두 체크로 읽는다 |

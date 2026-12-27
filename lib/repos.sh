@@ -8,15 +8,27 @@ GIT_HOST="https://github.com"
 
 claude_scope() { [ "$1" = "global" ] && echo user || echo project; }
 
-# <marketplace-source|""> <plugin-id> <scope> <base>
+# <plugin-id> <claude-scope> <base> : true when listed, or when the list cannot be read.
+plugin_installed() {
+  local listed
+  listed="$(cd "$3" && claude plugin list 2>/dev/null </dev/null)" || return 0
+  awk -v i="$1" -v s="$2" '/❯/ { id = $2 } /Scope:/ { if (id == i && $2 == s) f = 1; id = "" } END { exit !f }' <<< "$listed"
+}
+
+# <marketplace-source|""> <plugin-id> <scope> <base> <repo>
 plugin_install() {
-  local mkt="$1" id="$2" scope cscope base="$4"
+  local mkt="$1" id="$2" cscope base="$4"
   cscope="$(claude_scope "$3")"
   if [ -n "$mkt" ]; then
     run_in "$base" claude plugin marketplace add "$mkt" --scope "$cscope" \
       || warn "marketplace add failed for $mkt (already added?)"
   fi
+  # Already there without our record: the user's own plugin, so it is not recorded.
+  local own=1
+  if [ "$DRY_RUN" = 0 ] && [ "$LINK_ONLY" = 0 ] && ! plugin_recorded "$id" "$cscope" "$base" "$5" \
+     && plugin_installed "$id" "$cscope" "$base"; then own=0; fi
   run_in "$base" claude plugin install "$id" --scope "$cscope"
+  [ "$own" = 0 ] || record_plugin "$id" "$cscope" "$base" "$5"
 }
 
 # <clone-dir> <plugin-name> : plugin root inside a clone. A marketplace.json entry
@@ -43,7 +55,7 @@ plugin_repo() {
   local repo="$1" gh="$2" name="$3" mkt="$4" id="$5" scope="$6" base="$7" s found=0 kind=skill-nonclaude
   ensure_clone "$repo" "$gh"
   if tool_on Claude && command -v claude >/dev/null 2>&1; then
-    plugin_install "$mkt" "$id" "$scope" "$base"
+    plugin_install "$mkt" "$id" "$scope" "$base" "$repo"
   elif tool_on Claude; then
     # No claude CLI: fall back to the repos' manual route, skill folders into .claude/skills.
     kind=skill
@@ -392,7 +404,7 @@ repo_plannotator() {
   claude_required plannotator || { store_skills plannotator backnotprop/plannotator 'apps/skills/core/*'; stamp_reply_language plannotator; return 0; }
   ensure_clone plannotator backnotprop/plannotator
   if command -v claude >/dev/null 2>&1; then
-    plugin_install backnotprop/plannotator plannotator@plannotator "$scope" "$base"
+    plugin_install backnotprop/plannotator plannotator@plannotator "$scope" "$base" plannotator
     # Plugin owns Claude; emit non-Claude links only (LINK_TOOLS tweak is too late for link_sources).
     local d found=0
     for d in "$STORE_DIR/plannotator"/apps/skills/core/*; do

@@ -18,6 +18,7 @@ source "${REPO_ROOT}/lib/home.sh"
 # Origin of every linked skill; links break if it moves.
 STORE_DIR="${OPENSKILL_STORE:-$REPO_ROOT/works}"
 STATE_FILE="${OPENSKILL_HOME}/install-links"
+PLUGIN_FILE="${OPENSKILL_HOME}/install-plugins"
 GLOBAL_SETUP="${OPENSKILL_HOME}/manifest-setup.local.md"
 PROJECT_DIR="$PWD"
 
@@ -40,6 +41,10 @@ done
 
 [ -d "$PROJECT_DIR" ] || die "project directory does not exist: $PROJECT_DIR"
 PROJECT_DIR="$(cd "$PROJECT_DIR" && pwd)"
+# Same rule as project_dir in scripts/selection.py; pwd -P so a symlink cannot hide it.
+case "$(cd "$PROJECT_DIR" && pwd -P)/" in
+  "$(cd "$REPO_ROOT" && pwd -P)"/*) die "저장소 폴더에는 설치하지 않는다: 프로젝트 폴더에서 실행한다" ;;
+esac
 PROJECT_SETUP="${PROJECT_DIR}/manifest-setup.local.md"
 [ -f "$GLOBAL_SETUP" ] || die "전역 설정 파일이 없음: $GLOBAL_SETUP (AGENTS.md 설치 요청 처리 절차로 만든다)"
 
@@ -162,7 +167,7 @@ log "Global setup: $GLOBAL_SETUP"
 log "Project: $PROJECT_DIR (setup: $([ -f "$PROJECT_SETUP" ] && echo "$PROJECT_SETUP" || echo none))"
 log "dry-run=$DRY_RUN link-only=$LINK_ONLY update-clones=$UPDATE_CLONES store=$STORE_DIR"
 log "Link tools: $LINK_TOOLS"
-[ -n "$entries" ] || die "Nothing selected."
+[ -n "$entries" ] || [ "$PRUNE" = 1 ] || die "Nothing selected. (선택에서 뺀 항목을 지우려면 --prune)"
 # Before stale_links: a conflicted repo would otherwise count as unselected.
 conflicted="$(printf '%s\n' "$entries" | awk -F'|' '$2 == "conflict" {print $1}')"
 [ -z "$conflicted" ] || die "$(printf '%s ' $conflicted): 미설치와 다른 옵션이 함께 체크됨"
@@ -170,9 +175,16 @@ conflicted="$(printf '%s\n' "$entries" | awk -F'|' '$2 == "conflict" {print $1}'
 # Pruned before linking, so a conflict winner can take the freed name this run.
 # The install skill (openskill, and its old name openskill-install) comes from
 # bootstrap.sh, not from a selection.
-stale_links "$(printf '%s\n' "$entries" | awk -F'|' '$2 == "global" || $2 == "tool" {print "global|" $1} $2 == "local" {print "local|" $1}'
+selected="$(printf '%s\n' "$entries" | awk -F'|' '$2 == "global" || $2 == "tool" {print "global|" $1} $2 == "local" {print "local|" $1}'
                echo "global|openskill"
                echo "global|openskill-install")"
+stale_links "$selected"
+stale_plugins "$selected"
+if [ -z "$entries" ]; then
+  log "Nothing selected: --prune only."
+  if [ "$DRY_RUN" = 1 ]; then log "Dry run complete."; else verify_links; fi
+  exit 0
+fi
 
 installed_bases=()
 SOURCES_FILE="$(mktemp)"
