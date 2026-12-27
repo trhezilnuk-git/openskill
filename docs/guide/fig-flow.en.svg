@@ -1,0 +1,33 @@
+<svg class="fig" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 598" role="img" aria-label="Data flow: selection, setup files, download, link, record, check">
+<style>svg.fig{--fb:#fff;--fi:#1b2230;--fm:#566074;--fl:#7a8598;--fa:#e6efff;--ff:#eef2f7;--fo:#e3f3ea;--fw:#fff4d6;font-family:-apple-system,"Apple SD Gothic Neo","Segoe UI","Malgun Gothic",sans-serif}
+@media (prefers-color-scheme:dark){svg.fig{--fb:#131c30;--fi:#e2e8f0;--fm:#a3b1c4;--fl:#7487a0;--fa:#172a4a;--ff:#1c2740;--fo:#12301f;--fw:#3a2d0c}}</style><rect width="360" height="598" fill="var(--fb)"/>
+<defs><marker id="arr-flow-en" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="var(--fl)"/></marker></defs>
+<rect x="50" y="8" width="260" height="52" rx="7" fill="var(--fa)" stroke="var(--fl)"/>
+<text x="180" y="30" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fi)">1. Select</text>
+<text x="180" y="48" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fm)">picker.html</text>
+<rect x="50" y="114" width="260" height="52" rx="7" fill="var(--ff)" stroke="var(--fl)"/>
+<text x="180" y="136" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fi)">2. Write setup files</text>
+<text x="180" y="154" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fm)">manifest-setup.local.md</text>
+<rect x="50" y="220" width="260" height="52" rx="7" fill="var(--fa)" stroke="var(--fl)"/>
+<text x="180" y="242" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fi)">3. Download originals</text>
+<text x="180" y="260" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fm)">git clone → works/</text>
+<rect x="50" y="326" width="260" height="52" rx="7" fill="var(--fa)" stroke="var(--fl)"/>
+<text x="180" y="348" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fi)">4. Link into tool folders</text>
+<text x="180" y="366" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fm)">~/.claude/skills …</text>
+<rect x="50" y="432" width="260" height="52" rx="7" fill="var(--ff)" stroke="var(--fl)"/>
+<text x="180" y="454" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fi)">5. Record</text>
+<text x="180" y="472" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fm)">~/.openskill/install-links</text>
+<rect x="50" y="538" width="260" height="52" rx="7" fill="var(--fo)" stroke="var(--fl)"/>
+<text x="180" y="560" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fi)">6. Check</text>
+<text x="180" y="578" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fm)">Broken links: 0</text>
+<path d="M180 60L180 114" fill="none" stroke="var(--fl)" stroke-width="1.5" marker-end="url(#arr-flow-en)"/>
+<text x="192" y="91" text-anchor="start" font-size="12" font-weight="400" fill="var(--fm)">picker-selection.json</text>
+<path d="M180 166L180 220" fill="none" stroke="var(--fl)" stroke-width="1.5" marker-end="url(#arr-flow-en)"/>
+<text x="192" y="197" text-anchor="start" font-size="12" font-weight="400" fill="var(--fm)">chosen repos and scopes</text>
+<path d="M180 272L180 326" fill="none" stroke="var(--fl)" stroke-width="1.5" marker-end="url(#arr-flow-en)"/>
+<text x="192" y="303" text-anchor="start" font-size="12" font-weight="400" fill="var(--fm)">list of skill folders</text>
+<path d="M180 378L180 432" fill="none" stroke="var(--fl)" stroke-width="1.5" marker-end="url(#arr-flow-en)"/>
+<text x="192" y="409" text-anchor="start" font-size="12" font-weight="400" fill="var(--fm)">links created</text>
+<path d="M180 484L180 538" fill="none" stroke="var(--fl)" stroke-width="1.5" marker-end="url(#arr-flow-en)"/>
+<text x="192" y="515" text-anchor="start" font-size="12" font-weight="400" fill="var(--fm)">each link&#x27;s original</text>
+</svg>

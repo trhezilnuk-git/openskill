@@ -1,0 +1,28 @@
+<svg class="fig" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 324" role="img" aria-label="Link structure: tool folders in your home folder and in the project both point to one original">
+<style>svg.fig{--fb:#fff;--fi:#1b2230;--fm:#566074;--fl:#7a8598;--fa:#e6efff;--ff:#eef2f7;--fo:#e3f3ea;--fw:#fff4d6;font-family:-apple-system,"Apple SD Gothic Neo","Segoe UI","Malgun Gothic",sans-serif}
+@media (prefers-color-scheme:dark){svg.fig{--fb:#131c30;--fi:#e2e8f0;--fm:#a3b1c4;--fl:#7487a0;--fa:#172a4a;--ff:#1c2740;--fo:#12301f;--fw:#3a2d0c}}</style><rect width="360" height="324" fill="var(--fb)"/>
+<defs><marker id="arr-links-en" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="var(--fl)"/></marker></defs>
+<rect x="80" y="8" width="200" height="52" rx="7" fill="var(--ff)" stroke="var(--fl)"/>
+<text x="180" y="30" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fi)">One original</text>
+<text x="180" y="48" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fm)">works/archify</text>
+<rect x="8" y="116" width="166" height="200" rx="7" fill="var(--fb)" stroke="var(--fl)" stroke-dasharray="5 4"/>
+<text x="91" y="138" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fi)">Global: home folder</text>
+<rect x="186" y="116" width="166" height="200" rx="7" fill="var(--fb)" stroke="var(--fl)" stroke-dasharray="5 4"/>
+<text x="269" y="138" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fi)">Local: project</text>
+<rect x="18" y="150" width="146" height="32" rx="7" fill="var(--ff)" stroke="var(--fl)"/>
+<text x="91" y="171" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fi)">~/.claude/skills</text>
+<rect x="18" y="190" width="146" height="32" rx="7" fill="var(--ff)" stroke="var(--fl)"/>
+<text x="91" y="211" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fi)">~/.agents/skills</text>
+<rect x="18" y="230" width="146" height="32" rx="7" fill="var(--ff)" stroke="var(--fl)"/>
+<text x="91" y="251" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fi)">~/.cursor/skills</text>
+<rect x="18" y="270" width="146" height="32" rx="7" fill="var(--ff)" stroke="var(--fl)"/>
+<text x="91" y="291" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fi)">~/.gemini/…/skills</text>
+<rect x="196" y="150" width="146" height="32" rx="7" fill="var(--ff)" stroke="var(--fl)"/>
+<text x="269" y="171" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fi)">.claude/skills</text>
+<rect x="196" y="190" width="146" height="32" rx="7" fill="var(--ff)" stroke="var(--fl)"/>
+<text x="269" y="211" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fi)">.agents/skills</text>
+<path d="M91 116L140 60" fill="none" stroke="var(--fl)" stroke-width="1.5" marker-end="url(#arr-links-en)"/>
+<text x="86" y="92" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fm)">links</text>
+<path d="M269 116L220 60" fill="none" stroke="var(--fl)" stroke-width="1.5" marker-end="url(#arr-links-en)"/>
+<text x="274" y="92" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fm)">links</text>
+</svg>
