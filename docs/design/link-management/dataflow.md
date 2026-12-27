@@ -12,7 +12,7 @@
 ```mermaid
 flowchart TD
   A["install.sh: 옵션·설정 해석 (F04)"] --> B["migrate_state<br/>옛 .install-links 병합"]
-  B --> C["stale_links selected<br/>기록의 링크마다 범위 판정"]
+  B --> C["stale_links, stale_plugins selected<br/>기록의 링크·플러그인마다 범위 판정"]
   C -->|선택됨 또는 범위 밖| C1[줄 유지]
   C -->|선택 안 됨, 우리 symlink| C2{"PRUNE=1 이고<br/>DRY_RUN=0?"}
   C2 -->|예| C3["rm, pruned 출력, 줄 삭제"]

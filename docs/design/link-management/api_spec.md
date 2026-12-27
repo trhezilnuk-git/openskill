@@ -25,6 +25,7 @@ F06만의 실행 파일은 없다. `install.sh`의 옵션 하나를 소유하고
 |------|-------------|-----------|
 | `tests/stale_links_test.sh` | `stale_links`의 보고·dry-run·prune | `PASS stale_links` |
 | `tests/stale_links_nested_test.sh` | `PROJECT_DIR` 아래 다른 프로젝트의 링크는 STALE로 보지 않고 `--prune`도 지우지 않음(`PROJECT_DIR=$HOME`일 때 포함) | `PASS stale_links N11` |
+| `tests/prune_test.sh` | 빈 선택의 `--prune`, 플러그인 기록과 제거, 저장소 폴더 거절, 첫 `bootstrap.sh`의 출력 | `PASS prune N26 N29 N30 N31` |
 | `tests/plannotator_link_test.sh` | Claude 플러그인을 설치하면 plannotator 스킬을 `.claude/skills`에 다시 링크하지 않음, 폴더가 없으면 `note` | `PASS plannotator N10` |
 
 ## 3. 환경변수와 내부 변수
@@ -35,6 +36,7 @@ F06만의 실행 파일은 없다. `install.sh`의 옵션 하나를 소유하고
 | `OPENSKILL_STORE` | 환경변수 | `<저장소>/works` | [F05](../repo-install/api_spec.md) | `STORE_DIR`. `--prune`이 지울 수 있는 링크 대상 판정에 쓴다 |
 | `HOME` | 환경변수 | | [F04](../setup-config/api_spec.md) | 전역 base. `stale_links`의 전역 범위 판정 |
 | `STATE_FILE` | 내부 | `$OPENSKILL_HOME/install-links` | F06 | 링크 소유 기록 파일(4.1절). `install.sh`·`bootstrap.sh`·`snapshot.sh`·`uninstall.sh`가 각자 같은 값으로 정한다 |
+| `PLUGIN_FILE` | 내부 | `$OPENSKILL_HOME/install-plugins` | F06 | `install.sh`가 설치한 Claude 플러그인 기록(4.1절). `install.sh`·`uninstall.sh`가 각자 같은 값으로 정한다 |
 | `PRUNE` | 내부 | `0` (`lib/common.sh`) | F06 | `--prune`이면 `1` |
 | `CONFLICTS` | 내부 | `0` (`lib/common.sh`) | F06 | `link_one`이 CONFLICT마다 1 더한다. `verify_links`와 `bootstrap.sh`가 읽는다 |
 | `REPO_ROOT` | 내부 | 각 스크립트 위치 | 각 스크립트 | `skill-excludes.md`, `skill-name-conflicts.md`, 옛 기록 `<저장소>/.install-links`의 위치 |
@@ -52,6 +54,7 @@ F06만의 실행 파일은 없다. `install.sh`의 옵션 하나를 소유하고
 - 전역과 모든 프로젝트의 링크가 한 파일에 있다. 프로젝트 구분은 `dest` 경로로만 한다.
 - 쓰는 곳: `record_link`(F06. `link_one`에서 부름), `stale_links`(F06, `--prune` 때 다시 씀), `uninstall.sh`([F08](../uninstall/api_spec.md), 남긴 저장소의 줄만 남김). 읽는 곳: `snapshot.sh`([F07](../snapshot-report/api_spec.md), `herdr` 줄 제외), `uninstall.sh`.
 - 옛 위치 `<저장소>/.install-links`: `migrate_state`가 한 번 병합하고 지운다. 같은 `dest`가 두 파일에 있으면 현재 파일의 줄이 이긴다.
+- 플러그인 기록 `$OPENSKILL_HOME/install-plugins`: `plugin-id<TAB>claude 범위(user·project)<TAB>base<TAB>repo` 한 줄씩이다. `record_plugin`이 쓰고, `stale_plugins`가 지운 줄을 빼며, `uninstall.sh`가 제거에 성공한 줄을 뺀다(원본은 백업의 `install-plugins.orig`). 이 파일에 없는 플러그인은 `--prune`이 건드리지 않는다. 설치 전부터 있던 플러그인은 사용자의 것으로 보고 기록하지 않는다. 그래서 이 파일이 생기기 전에 `install.sh`로 설치한 플러그인도 기록되지 않으므로 직접 `claude plugin uninstall`로 지운다.
 
 ### 4.2 링크 대상 목록 `SOURCES_FILE` (R)
 
@@ -118,6 +121,8 @@ F06만의 실행 파일은 없다. `install.sh`의 옵션 하나를 소유하고
 |------|------|-----------|-----------|
 | `link_owner` | `<dest>` | 기록에서 `dest`의 `repo`를 stdout에 쓴다. 기록이 없으면 빈 값 | `link_one` |
 | `record_link` | `<dest> <repo>` | `dest`의 줄을 `dest<TAB>repo`로 바꾸거나 추가한다 | `link_one` |
+| `plugin_recorded` | `<plugin-id> <claude 범위> <base> <repo>` | 같은 줄이 `install-plugins`에 있으면 0 | `plugin_install`(F05) |
+| `record_plugin` | `<plugin-id> <claude 범위> <base> <repo>` | `install-plugins`에 한 줄을 추가한다(같은 줄은 하나만). `--dry-run`·`--link-only`면 아무것도 안 한다 | `plugin_install`(F05) |
 | `migrate_state` | 없음 | 4.1절의 옛 위치 병합. 옛 파일이 없으면 아무것도 하지 않는다 | `install.sh`, `bootstrap.sh`([F01](../bootstrap/api_spec.md)) |
 | `conflict_winner` | `<skill-name>` | 4.3절. 결정한 저장소 이름 또는 빈 값 | `link_one` |
 | `skill_excluded` | `<repo> <skill-name>` | 제외 목록에 있으면 참(0) | `link_sources` |
@@ -146,6 +151,7 @@ F06만의 실행 파일은 없다. `install.sh`의 옵션 하나를 소유하고
 | `cursor_rule_dirs` | `<scope> <base>` | 4.4절 표. 조건이 아니면 출력 없음 | `link_sources` |
 | `link_sources` | `<scope> <base>` | `SOURCES_FILE`의 줄마다: `cursor-rule`이 아니면 먼저 `skill_excluded`를 본다 → `kind`로 디렉토리를 정한다 → 디렉토리마다 `link_one <path> <dir>/<link-name> <repo>`. 끝에 `  linked <N> source(s) (<scope>: <base>)`, 제외가 있으면 `  excluded <M> skill(s) (skill-excludes.md)` | `install.sh` |
 | `stale_links` | `<selected>` | 5.4절 | `install.sh`, `tests/stale_links_test.sh` |
+| `stale_plugins` | `<selected>` | `install-plugins`의 줄을 `stale_links`와 같은 범위 기준으로 판정한다. `claude plugin list`에 이미 없으면 `--prune` 때 기록만 뺀다. `--prune`이면 `base`에서 `claude plugin uninstall <id> --scope <범위> --keep-data`를 실행하고, 실패하면 경고하고 기록을 남긴다. `--dry-run`·`--link-only`면 보고만 한다 | `install.sh`, `tests/prune_test.sh` |
 | `verify_links` | 없음 | 기록의 `dest` 중 깨진 symlink마다 `WARN: BROKEN: <dest> (<repo>)`, 끝에 `Broken links: <B> / Conflicts: <CONFLICTS>`. B가 0이면 0, 아니면 1 반환 | `install.sh` |
 
 `link_sources`의 N은 링크할 디렉토리가 하나 이상인 source의 수다. 그 source가 CONFLICT·SKIP이어도 센다. 제외된 것과 디렉토리가 없는 것(예: Claude만 고르고 `kind`가 `skill-nonclaude`)은 세지 않는다.
@@ -183,6 +189,10 @@ F06만의 실행 파일은 없다. `install.sh`의 옵션 하나를 소유하고
 | `WARN: STALE (kept, not our symlink): <dest> (<repo>)` | stderr | `stale_links` | 계속 |
 | `  pruned <dest> -> <target>` | stdout | `stale_links` | |
 | `Stale links: <S> (pruned <P>)` | stdout | `stale_links` | |
+| `WARN: STALE (<repo> not selected for <scope>): claude plugin <id>` | stderr | `stale_plugins` | 계속 |
+| `WARN: STALE (kept, claude plugin uninstall failed): claude plugin <id> (<repo>)` | stderr | `stale_plugins` | 계속 |
+| `  pruned claude plugin <id> (<범위>)` | stdout | `stale_plugins` | |
+| `Stale plugins: <S> (pruned <P>)` | stdout | `stale_plugins`(기록 파일이 있을 때) | |
 | `  remove with --prune (see AGENTS.md)` | stdout | `stale_links` | |
 | `WARN: BROKEN: <dest> (<repo>)` | stderr | `verify_links` | |
 | `Broken links: <B> / Conflicts: <C>` | stdout | `verify_links` | B가 1 이상이면 `install.sh` 종료 1(`set -e`) |
@@ -214,10 +224,11 @@ F06만의 실행 파일은 없다. `install.sh`의 옵션 하나를 소유하고
 ```sh
 tests/stale_links_test.sh                       # PASS stale_links, 종료 0
 tests/stale_links_nested_test.sh                # PASS stale_links N11
+tests/prune_test.sh                             # PASS prune N26 N29 N30 N31
 tests/plannotator_link_test.sh                  # PASS plannotator N10
 # 함수 목록 대조: 출력이 없으면 통과
-for n in log warn note die link_owner record_link migrate_state conflict_winner skill_excluded link_one \
-         tool_on any_tool_on skill_link_dirs cursor_rule_dirs link_sources stale_links verify_links; do
+for n in log warn note die link_owner record_link plugin_recorded record_plugin migrate_state conflict_winner skill_excluded link_one \
+         tool_on any_tool_on skill_link_dirs cursor_rule_dirs link_sources stale_links stale_plugins verify_links; do
   grep -qw "$n" docs/design/link-management/api_spec.md || echo "MISSING $n"; done
 ```
 

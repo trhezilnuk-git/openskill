@@ -18,6 +18,7 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${REPO_ROOT}/lib/home.sh"
 STORE_DIR="${OPENSKILL_STORE:-$REPO_ROOT/works}"
 STATE_FILE="${OPENSKILL_HOME}/install-links"
+PLUGIN_FILE="${OPENSKILL_HOME}/install-plugins"
 KEEP_MARKETPLACE="claude-plugins-official"
 UV_TOOLS="graphifyy specify-cli pr-agent"
 
@@ -130,6 +131,7 @@ log "backup: $B"
 if [ "$DRY_RUN" != 1 ]; then
   "$REPO_ROOT/snapshot.sh" "$B/before" >/dev/null 2>&1 || log "WARN: snapshot before failed"
   [ -f "$STATE_FILE" ] && cp "$STATE_FILE" "$B/install-links.orig"
+  [ -f "$PLUGIN_FILE" ] && cp "$PLUGIN_FILE" "$B/install-plugins.orig"
 fi
 
 log "## 1. symlinks recorded in $STATE_FILE"
@@ -217,6 +219,12 @@ while IFS= read -r base; do
 done < <(bases)
 
 log "## 3. Claude plugins (--keep-data)"
+# <id> <scope> <base> : drops install.sh's record, so a later --prune leaves a plugin the user reinstalls.
+forget_plugin() {
+  [ "$DRY_RUN" != 1 ] && [ -f "$PLUGIN_FILE" ] || return 0
+  local tmp; tmp="$(mktemp)"
+  awk -F'\t' -v i="$1" -v s="$2" -v b="$3" '!($1 == i && $2 == s && $3 == b)' "$PLUGIN_FILE" > "$tmp" && mv "$tmp" "$PLUGIN_FILE"
+}
 managed=" "
 while IFS=$'\t' read -r repo name; do kept "$repo" || managed="$managed$name "; done < <(plugin_names)
 markets=" "
@@ -224,7 +232,7 @@ while IFS=$'\t' read -r id scope; do
   [ -n "$id" ] || continue
   [[ "$managed" == *" ${id%%@*} "* ]] || continue
   if [ "$scope" = user ]; then
-    ACT_DIR="$HOME" act claude plugin uninstall "$id" --scope user --keep-data
+    ACT_DIR="$HOME" act claude plugin uninstall "$id" --scope user --keep-data && forget_plugin "$id" user "$HOME"
   else
     # A project-scoped plugin is removed from the project whose settings enable it.
     root=""
@@ -232,7 +240,7 @@ while IFS=$'\t' read -r id scope; do
       if grep -qF "\"$id\"" "$base/.claude/settings.json" 2>/dev/null; then root="$base"; break; fi
     done < <(bases | grep -vxF "$HOME"; printf '%s\n' "$REPO_ROOT")
     if [ -n "$root" ]; then
-      ACT_DIR="$root" act claude plugin uninstall "$id" --scope "$scope" --keep-data
+      ACT_DIR="$root" act claude plugin uninstall "$id" --scope "$scope" --keep-data && forget_plugin "$id" "$scope" "$root"
     else
       log "  WARN: $id ($scope) project not found - run 'claude plugin uninstall $id --scope $scope' from its project root"
       FAILS=$((FAILS + 1))

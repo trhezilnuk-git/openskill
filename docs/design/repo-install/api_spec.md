@@ -122,7 +122,8 @@ plugin_repo <repo> <github-path> <plugin-name> <marketplace-source|""> <plugin-i
 | 함수 | 인자 | 동작·출력 | 부르는 곳 |
 |------|------|-----------|-----------|
 | `claude_scope` | `<scope>` | `global`이면 `user`, 그 밖에는 `project`를 출력 | `plugin_install` |
-| `plugin_install` | `<marketplace-source\|""> <plugin-id> <scope> <base>` | marketplace가 비어 있지 않으면 `claude plugin marketplace add <mkt> --scope <s>`(실패하면 `marketplace add failed for <mkt> (already added?)`로 경고하고 계속). 이어서 `claude plugin install <id> --scope <s>`. 둘 다 `run_in <base>`. 설치 실패는 막지 않고 `set -e`로 종료한다 | `plugin_repo`, `repo_plannotator` |
+| `plugin_installed` | `<plugin-id> <claude 범위> <base>` | `base`에서 `claude plugin list`에 그 범위로 있으면 0. 목록을 읽지 못해도 0 | `plugin_install`, `stale_plugins`(F06) |
+| `plugin_install` | `<marketplace-source\|""> <plugin-id> <scope> <base> <repo>`. 설치 전에 없던 플러그인이면 성공 뒤 `record_plugin`([F06](../link-management/api_spec.md))으로 기록 | marketplace가 비어 있지 않으면 `claude plugin marketplace add <mkt> --scope <s>`(실패하면 `marketplace add failed for <mkt> (already added?)`로 경고하고 계속). 이어서 `claude plugin install <id> --scope <s>`. 둘 다 `run_in <base>`. 설치 실패는 막지 않고 `set -e`로 종료한다 | `plugin_repo`, `repo_plannotator` |
 | `plugin_root` | `<clone-dir> <plugin-name>` | clone의 `.claude-plugin/marketplace.json`에서 이름이 같고 `source`가 문자열인 플러그인의 폴더를 출력. 없으면 clone 루트. JSON을 못 읽어도 clone 루트 | `plugin_repo` |
 | `plugin_skill_dirs` | `<plugin-root>` | `.claude-plugin/plugin.json`의 `skills`(문자열 또는 목록)를 따라 스킬 폴더를 한 줄씩 출력. 항목이 `SKILL.md`를 가지면 그 폴더, 폴더이면 안의 `SKILL.md` 보유 하위 폴더. `skills`가 없으면 `skills/` | `plugin_repo` |
 | `plugin_repo` | `<repo> <github-path> <plugin-name> <marketplace-source\|""> <plugin-id> <scope> <base>` | 5.6절 "플러그인형" | `repo_*` |
@@ -250,7 +251,7 @@ plugin_repo <repo> <github-path> <plugin-name> <marketplace-source|""> <plugin-i
 
 ## 8. 불일치
 
-고치지 않고 표시만 한다. 번호는 [feature_set.md](../feature_set.md)의 "불일치 목록"을 따른다. 해결된 불일치(N5·N12·N23·N24·N25)는 이 절에서 뺐다.
+고치지 않고 표시만 한다. 번호는 [feature_set.md](../feature_set.md)의 "불일치 목록"을 따른다. 해결된 불일치(N5·N12·N23·N24·N25·N30)는 이 절에서 뺐다.
 
 남은 불일치 없음.
 
@@ -262,7 +263,7 @@ grep -cE '^repo_[A-Za-z0-9_]+\(\)' lib/repos.sh
 sed -n '/^install_repo/,/^}/p' lib/repos.sh | grep -cE '^\s+[A-Za-z0-9-]+\)\s+repo_'
 sed -n '/^install_repo/,/^}/p' lib/repos.sh | grep -B1 'repo_tool_unsupported "\$1"' | head -1 | tr '|' '\n' | grep -c .
 # 함수 목록 대조: 출력이 없으면 통과
-for n in claude_scope plugin_install plugin_root plugin_repo plugin_skill_dirs stamp_reply_language_file stamp_reply_language \
+for n in claude_scope plugin_installed plugin_install plugin_root plugin_repo plugin_skill_dirs stamp_reply_language_file stamp_reply_language \
          ensure_clone store_skills claude_required emit_claude_skills_named repo_on_hold repo_tool_unsupported install_repo \
          run_in run emit_source OPENSKILL_STORE STORE_DIR DRY_RUN LINK_ONLY UPDATE_CLONES SOURCES_FILE GIT_HOST CLONE_BRANCH \
          REPLY_LANG_BEGIN REPLY_LANG_END; do

@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>openskill 안내</title>
+<!-- Built by docs/guide/build.py from docs/guide/ko.md and en.md. Edit those, not guide.html. -->
+<style>
+:root { --bg: #f1f4f8; --raised: #fff; --ink: #1b2230; --muted: #566074; --line: #d5dbe5; --accent: #1f5fd0; --accent-ink: #fff; --code: #eaeff5;
+  --fb: #fff; --fi: #1b2230; --fm: #566074; --fl: #7a8598; --fa: #e6efff; --ff: #eef2f7; --fo: #e3f3ea; --fw: #fff4d6; color-scheme: light; }
+:root[data-theme="dark"] { --bg: #0b1120; --raised: #131c30; --ink: #e2e8f0; --muted: #a3b1c4; --line: #33415c; --accent: #60a5fa; --accent-ink: #0b1120; --code: #020617;
+  --fb: #131c30; --fi: #e2e8f0; --fm: #a3b1c4; --fl: #7487a0; --fa: #172a4a; --ff: #1c2740; --fo: #12301f; --fw: #3a2d0c; color-scheme: dark; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0b1120; --raised: #131c30; --ink: #e2e8f0; --muted: #a3b1c4; --line: #33415c; --accent: #60a5fa; --accent-ink: #0b1120; --code: #020617;
+  --fb: #131c30; --fi: #e2e8f0; --fm: #a3b1c4; --fl: #7487a0; --fa: #172a4a; --ff: #1c2740; --fo: #12301f; --fw: #3a2d0c; color-scheme: dark; } }
+html[data-lang="ko"] [lang="en"], html[data-lang="en"] [lang="ko"], [hidden] { display: none !important; }
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-padding-top: 5rem; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.7 -apple-system, "Apple SD Gothic Neo", "Segoe UI", "Malgun Gothic", sans-serif; overflow-wrap: anywhere; }
+html[data-lang="ko"] body { word-break: keep-all; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+a { color: var(--accent); text-underline-offset: 3px; }
+code, pre { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .875em; }
+code { background: var(--code); border-radius: 4px; padding: .1em .3em; }
+pre { background: var(--code); border-radius: 6px; padding: .8rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { padding: 0; background: none; font-size: 1em; }
+header { position: sticky; top: 0; z-index: 2; background: var(--bg); border-bottom: 1px solid var(--line); }
+.bar { max-width: 74rem; margin: 0 auto; padding: .6rem 1rem; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.brand { font-weight: 700; color: var(--ink); text-decoration: none; margin-right: auto; }
+button { font: inherit; font-size: .875rem; min-height: 2.25rem; padding: .25rem .7rem; color: var(--ink); background: var(--raised); border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
+button[aria-pressed="true"], button[aria-expanded="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.layout { max-width: 74rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 2.5rem; }
+nav ol { list-style: none; margin: 0; padding: 0; position: sticky; top: 5rem; }
+nav a { display: block; padding: .3rem 0; color: var(--muted); text-decoration: none; }
+nav a:hover { color: var(--accent); }
+main { max-width: 50rem; }
+h1 { margin: 0; font-size: 1.9rem; line-height: 1.3; }
+h2 { margin: 3rem 0 1rem; font-size: 1.4rem; line-height: 1.4; }
+h3 { margin: 0 0 .5rem; font-size: 1.1rem; line-height: 1.5; }
+.card { background: var(--raised); border: 1px solid var(--line); border-radius: 8px; padding: 1.1rem 1.25rem; margin: 0 0 1rem; }
+.card > :last-child { margin-bottom: 0; }
+.scroll { overflow-x: auto; margin: 1rem 0; }
+table { border-collapse: collapse; width: 100%; font-size: .94rem; }
+th, td { text-align: left; vertical-align: top; padding: .5rem .8rem .5rem 0; border-bottom: 1px solid var(--line); min-width: 6rem; }
+td code { white-space: nowrap; }
+figure { margin: 1rem 0; }
+svg.fig { display: block; width: 100%; max-width: 27rem; margin: 0 auto; }
+#md { margin-bottom: 2rem; }
+#md pre { max-height: 70vh; overflow: auto; white-space: pre-wrap; border: 1px solid var(--line); margin: 0; }
+@media (max-width: 56rem) { .layout { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; } nav ol { position: static; } header { position: static; } html { scroll-padding-top: 1rem; } }
+@media print { header, nav { display: none; } .layout { display: block; } }
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <a class="brand" href="#top">openskill</a>
+  <span role="group" aria-label="Language / 언어"><button type="button" data-set-lang="ko" aria-pressed="true" lang="">한국어</button> <button type="button" data-set-lang="en" aria-pressed="false" lang="">English</button></span>
+  <button type="button" id="theme"><span lang="ko">밝기 바꾸기</span><span lang="en">Light / dark</span></button>
+  <button type="button" id="md-toggle" aria-expanded="false" aria-controls="md" hidden><span lang="ko">Markdown 보기</span><span lang="en">Show Markdown</span></button>
+</div></header>
+<div class="layout" id="top">
+<nav aria-label="목차 / Contents">
+<ol lang="ko"><li><a href="#ko-1-openskill이-하는-일">1. openskill이 하는 일</a></li><li><a href="#ko-2-준비">2. 준비</a></li><li><a href="#ko-3-처음-한-번-설치">3. 처음 한 번 설치</a></li><li><a href="#ko-4-프로젝트에-스킬-설치">4. 프로젝트에 스킬 설치</a></li><li><a href="#ko-5-웹으로-설치">5. 웹으로 설치</a></li><li><a href="#ko-6-동작-원리">6. 동작 원리</a></li><li><a href="#ko-7-갱신과-삭제">7. 갱신과 삭제</a></li><li><a href="#ko-8-안전하게-시험하기">8. 안전하게 시험하기</a></li><li><a href="#ko-9-주의사항">9. 주의사항</a></li><li><a href="#ko-10-자주-겪는-문제">10. 자주 겪는 문제</a></li></ol>
+<ol lang="en"><li><a href="#en-1-what-openskill-does">1. What openskill does</a></li><li><a href="#en-2-get-ready">2. Get ready</a></li><li><a href="#en-3-first-time-setup">3. First-time setup</a></li><li><a href="#en-4-install-skills-in-a-project">4. Install skills in a project</a></li><li><a href="#en-5-install-from-the-web-page">5. Install from the web page</a></li><li><a href="#en-6-how-it-works">6. How it works</a></li><li><a href="#en-7-update-and-remove">7. Update and remove</a></li><li><a href="#en-8-try-it-safely">8. Try it safely</a></li><li><a href="#en-9-cautions">9. Cautions</a></li><li><a href="#en-10-common-problems">10. Common problems</a></li></ol>
+</nav>
+<main>
+<section id="md" aria-label="Markdown" hidden>
+<pre lang="ko" tabindex="0"># openskill 안내
+
+AI 코딩 툴 여러 개에 같은 스킬을 한 번에 설치하는 방법과, 그 안에서 일어나는 일을 설명합니다.
+
+## 1. openskill이 하는 일
+
+### 한 문장으로
+
+스킬 원본을 한 곳에 받아 두고, 고른 AI 툴의 스킬 폴더마다 **바로가기(심볼릭 링크)** 를 만듭니다.
+
+- **스킬**: AI가 읽고 따르는 작업 설명서입니다. `SKILL.md` 파일이 든 폴더 하나가 스킬 하나입니다.
+- **링크**: 파일을 복사하지 않고 원본을 가리키는 바로가기입니다. 원본을 고치면 링크한 모든 툴에 바로 반영됩니다.
+- 대상 툴은 Claude, Codex, Gemini, Antigravity, Cline, Cursor입니다.
+
+### 먼저 알아 둘 말
+
+| 말 | 뜻 |
+|---|---|
+| 전역 | 내 컴퓨터의 모든 프로젝트에서 씁니다 |
+| 지역 | 설치를 실행한 프로젝트에서만 씁니다 |
+| 미설치 | 설치하지 않습니다(기본값) |
+| 도구 | 스킬이 아닌 별도 프로그램입니다. `install.sh`는 도구를 설치하지 않습니다 |
+| STALE | 선택에서 뺐는데 아직 남아 있는 링크입니다 |
+
+## 2. 준비
+
+### 필요한 프로그램 확인하기
+
+**왜 하나:** 하나라도 없으면 설치가 중간에 멈춥니다.
+
+**할 일:** 터미널에서 실행합니다.
+
+```bash
+command -v bash git python3
+```
+
+**되면 보이는 것:** 경로 세 줄이 나옵니다. 일부 스킬은 `uv`나 Node.js도 필요합니다.
+
+### 저장소 받기
+
+**왜 하나:** 스킬 원본도 이 폴더 안의 `works/`에 저장됩니다. 나중에 옮기면 링크가 끊어지므로 오래 둘 자리를 고릅니다.
+
+**할 일:**
+
+```bash
+git clone https://github.com/trhezilnuk-git/openskill.git
+```
+
+**되면 보이는 것:** `openskill` 폴더가 생깁니다.
+
+## 3. 처음 한 번 설치
+
+### 설치 도우미 넣기
+
+**왜 하나:** `openskill`이라는 도우미 스킬이 있어야 어느 프로젝트에서든 AI에게 설치를 부탁할 수 있습니다.
+
+**할 일:** 받은 폴더에서 AI 툴을 열고 `스킬 설치해줘`라고 말합니다. 직접 하려면 다음을 실행합니다.
+
+```bash
+cd openskill
+./bootstrap.sh --dry-run
+./bootstrap.sh
+```
+
+**되면 보이는 것:** 설치된 AI 툴마다 `linked .../skills/openskill` 줄이 나옵니다.
+
+## 4. 프로젝트에 스킬 설치
+
+### AI에게 부탁하기
+
+**왜 하나:** 고르기, 미리보기, 확인까지 AI가 순서대로 안내합니다.
+
+**할 일:** 스킬을 쓸 **프로젝트 폴더**에서 AI 툴을 열고 `/openskill` 또는 `스킬 설치해줘`라고 말합니다.
+
+1. AI가 설치된 AI 툴을 확인합니다.
+2. 고르는 화면이 열리면 항목마다 전역, 지역, 미설치를 고릅니다.
+3. **이 선택으로 설치**를 누릅니다. 이 버튼은 `picker-selection.json`만 내려받습니다.
+4. AI에게 내려받았다고 알리고, 선택 표와 미리보기를 확인한 뒤 승인합니다.
+
+**되면 보이는 것:** `Broken links: 0`이 나오고, openskill 폴더의 `reports/`에 설치보고서가 생깁니다.
+
+### 명령으로 직접 하기
+
+**왜 하나:** AI 없이 설치하거나 자동화할 때 씁니다.
+
+**할 일:** openskill 폴더가 아니라 **스킬을 쓸 프로젝트 폴더**에서 합니다. `R`에는 받은 저장소의 경로를 넣습니다.
+
+```bash
+cd /path/to/project
+R=/path/to/openskill
+cp -n $R/manifest-setup.md ~/.openskill/manifest-setup.local.md
+cp -n $R/manifest-setup.md manifest-setup.local.md
+```
+
+두 파일을 열어 고를 항목의 `[ ]`를 `[x]`로 바꾸고, 그 항목의 `미설치` 체크는 지웁니다. 전역 스킬과 AI 툴은 첫 번째 파일에, 지역 스킬은 두 번째 파일에 체크합니다. 저장한 뒤 설치합니다.
+
+```bash
+$R/install.sh --dry-run
+$R/install.sh
+```
+
+**되면 보이는 것:** `Processed N/N entries.`와 `Broken links: 0 / Conflicts: 0`이 나옵니다.
+
+## 5. 웹으로 설치
+
+### 브라우저에서 고르고 설치하기
+
+**왜 하나:** AI나 설정 파일 편집 없이, 바뀔 내용을 표로 보고 설치할 수 있습니다.
+
+**할 일:** 프로젝트 폴더에서 서버를 켭니다.
+
+```bash
+python3 /path/to/openskill/scripts/serve-picker.py
+```
+
+1. 출력된 줄에서 `open:` 뒤의 파일을 `open &lt;파일&gt;`로 엽니다.
+2. AI 툴과 스킬을 고르고 **미리보기**를 누릅니다.
+3. 표가 맞으면 **이대로 설치**를 누릅니다.
+4. 끝나면 터미널에서 `Ctrl-C`로 서버를 끕니다.
+
+**되면 보이는 것:** 화면에 성공, 확인 필요, 실패 중 하나가 나옵니다. 서버는 내 컴퓨터(`127.0.0.1`)에서만 열립니다. 포트가 사용 중이면 `--port 8800`처럼 바꿉니다. 미리보기를 취소하면 설정 파일이 이전으로 돌아갑니다.
+
+### 웹에서 할 수 없는 일
+
+gstack, spec-kit, graphify 설치, 도구 설치, 원본 최신화(`--update-clones`), 남은 링크 지우기(`--prune`), 초기화는 AI나 명령으로 합니다.
+
+## 6. 동작 원리
+
+### 전체 구성
+
+![전체 구성도: 선택이 설정 파일 두 개에 저장되고, install.sh가 원본을 받아 툴 폴더에 링크한다](fig-overview.ko.svg)
+
+설정 파일이 두 개인 이유는 범위가 다르기 때문입니다. 전역 파일은 모든 프로젝트가 함께 쓰고, 지역 파일은 그 프로젝트에만 있습니다.
+
+기능별 상세 설계는 [기능 목록](../design/feature_set.md)에서 찾을 수 있습니다.
+
+### 설치할 때 데이터가 흐르는 순서
+
+![데이터 흐름도: 선택, 설정 파일, 원본 받기, 링크, 기록, 검사 순서](fig-flow.ko.svg)
+
+| 단계 | 읽는 것 | 만드는 것 | 상세 설계 |
+|---|---|---|---|
+| 선택 | `picker.html` | `picker-selection.json` | [선택 화면](../design/picker/dataflow.md) |
+| 설정 | `picker-selection.json` | 설정 파일 두 개 | [설정 파일](../design/setup-config/dataflow.md) |
+| 원본 받기 | 설정 파일 | `works/&lt;저장소&gt;` | [저장소 설치](../design/repo-install/dataflow.md) |
+| 링크 | 스킬 폴더 목록 | 툴 폴더의 링크 | [링크 관리](../design/link-management/dataflow.md) |
+| 기록과 검사 | 만든 링크 | `~/.openskill/install-links`, 깨진 링크 수 | [상태 기록](../design/snapshot-report/dataflow.md) |
+
+### 전역과 지역 링크
+
+![링크 구조: 원본 하나를 전역은 홈 폴더의 툴 폴더가, 지역은 프로젝트의 툴 폴더가 가리킨다](fig-links.ko.svg)
+
+| 툴 | 전역 폴더 | 지역 폴더 |
+|---|---|---|
+| Claude | `~/.claude/skills` | `.claude/skills` |
+| Codex, Cline, Gemini | `~/.agents/skills` | `.agents/skills` |
+| Cursor | `~/.cursor/skills` | `.agents/skills` |
+| Antigravity | `~/.gemini/antigravity/skills` | `.agents/skills` |
+
+폴더를 함께 쓰는 툴은 스킬도 함께 봅니다. 예를 들어 Codex만 골라도 Gemini에 같은 스킬이 보입니다.
+
+### Claude 플러그인은 다르게 설치됩니다
+
+superpowers 같은 플러그인형 저장소는 Claude에 `claude plugin install`로 들어갑니다. Claude가 따로 복사본을 만들기 때문에, `works/`의 원본을 고쳐도 Claude에는 반영되지 않습니다. 다른 툴은 원본을 링크합니다.
+
+### 설치 상태가 바뀌는 과정
+
+![상태 변화: 미설치에서 설치됨, 선택에서 빼면 STALE, prune으로 정리되고, 초기화하면 백업으로 옮겨진다](fig-states.ko.svg)
+
+선택에서 빼도 링크가 바로 지워지지는 않습니다. STALE로 알려 주기만 하고, `--prune`을 실행해야 지웁니다.
+
+## 7. 갱신과 삭제
+
+### 스킬 원본 최신화
+
+**왜 하나:** 원본은 처음 받은 상태로 남아 있습니다. 최신 내용은 직접 받아야 합니다.
+
+**할 일:** 프로젝트 폴더에서 실행합니다.
+
+```bash
+$R/install.sh --dry-run --update-clones
+$R/install.sh --update-clones
+```
+
+**되면 보이는 것:** `Broken links: 0`이 나옵니다.
+
+### 고른 스킬 빼기
+
+**왜 하나:** 남은 링크도 툴에는 스킬로 보입니다.
+
+**할 일:** 설정 파일에서 그 항목을 `미설치`로 바꾸고 실행합니다.
+
+```bash
+$R/install.sh
+$R/install.sh --prune
+```
+
+**되면 보이는 것:** 첫 명령은 `STALE` 줄로 지울 링크를 알려 주고, 두 번째 명령은 `pruned` 줄로 지운 링크와 Claude 플러그인을 알려 줍니다. 남은 스킬을 전부 뺐다면 첫 번째 명령은 `Nothing selected.`로 멈추므로 `--prune`만 실행합니다.
+
+`--prune`은 `install.sh`가 설치하고 기록한 플러그인만 지웁니다. 직접 설치한 플러그인이나 이 기능이 생기기 전에 설치한 플러그인은 `claude plugin uninstall &lt;이름&gt;`으로 지웁니다.
+
+### 모두 지우기
+
+**왜 하나:** 처음부터 다시 설치하거나 더 쓰지 않을 때 씁니다. **모든 프로젝트의 링크**가 대상입니다.
+
+**할 일:** 미리보기로 지울 목록을 확인한 뒤 실행합니다.
+
+```bash
+$R/uninstall.sh --dry-run
+$R/uninstall.sh
+```
+
+**되면 보이는 것:** `done fails=0 backup=...`이 나옵니다. 되돌릴 기록은 `~/.openskill-backup/`에 남습니다.
+
+설치 도우미 `openskill`도 지워집니다. 남기려면 두 명령에 `--keep openskill`을 붙이고, 다시 넣으려면 `./bootstrap.sh`를 실행합니다. 받은 원본과 전역 설정 파일은 남습니다. 함께 치우려면 `--purge-store --purge-setup`을 붙입니다.
+
+## 8. 안전하게 시험하기
+
+### .venv만으로는 격리되지 않습니다
+
+Python 가상환경(`.venv`)은 Python 패키지만 분리합니다. openskill은 홈 폴더(`HOME`)에 설치하므로, `.venv` 안에 **가짜 홈 폴더**를 만들고 `HOME`을 그쪽으로 바꿔야 합니다.
+
+### 시험 상자 만들기
+
+**왜 하나:** 실제 AI 툴 설정을 건드리지 않고 설치부터 삭제까지 해 볼 수 있습니다.
+
+**할 일:** openskill 저장소 **밖의** 빈 폴더에서 실행합니다.
+
+```bash
+python3 -m venv .venv
+BOX="$PWD/.venv/box"
+mkdir -p "$BOX/home" "$BOX/project"
+git clone https://github.com/trhezilnuk-git/openskill.git "$BOX/repo"
+cd "$BOX/project"
+box() { env -i PATH="$PATH" LANG="$LANG" HOME="$BOX/home" "$@"; }
+box "$BOX/repo/bootstrap.sh" --dry-run
+```
+
+**되면 보이는 것:** `link` 줄의 경로가 모두 `.venv/box/home` 아래입니다. 다른 경로가 보이면 멈춥니다. 맞으면 실제로 실행합니다.
+
+```bash
+box "$BOX/repo/bootstrap.sh"
+```
+
+### 상자 안에서 설치하고 지우기
+
+**할 일:** 같은 터미널에서 이어서 실행합니다. 서버가 켜지면 2초 뒤 [웹으로 설치](#5-웹으로-설치)와 같은 화면이 열립니다.
+
+```bash
+(sleep 2; open "$BOX/home/.openskill/open-8765.html") &amp;
+box python3 "$BOX/repo/scripts/serve-picker.py"
+```
+
+출력되는 `open: ~/.openskill/...`의 `~`는 상자 안의 홈을 뜻합니다. 그대로 복사하면 실제 홈 폴더를 찾으므로, 다시 열 때도 위의 `$BOX/home/...` 경로를 씁니다.
+
+설치한 뒤 `Ctrl-C`로 서버를 끄고, 상자 안의 설치를 지웁니다.
+
+```bash
+box "$BOX/repo/uninstall.sh" --dry-run
+box "$BOX/repo/uninstall.sh"
+```
+
+**되면 보이는 것:** 실제 `~/.claude/skills`는 그대로입니다. 다 쓴 상자는 `.venv` 폴더째 휴지통으로 옮기면 됩니다.
+
+### 이 방법으로 확인한 결과
+
+2026-12-27, macOS에서 커밋 `17ee294`로 시험했습니다. AI 툴은 Claude, Codex, Gemini, Antigravity, Cursor를 골랐습니다.
+
+| 확인한 것 | 결과 |
+|---|---|
+| 저장소 4개 설치(전역 3, 지역 1) | 4/4 처리, 깨진 링크 0, 충돌 0 |
+| 같은 설치를 한 번 더 | 설치 상태 차이 없음 |
+| archify를 선택에서 뺌 | STALE 4개 보고, `--prune`으로 4개 삭제 |
+| 초기화 | 링크 55개 삭제, 실패 0 |
+| 실제 홈 폴더의 스킬 링크와 설정 | 시험 전후 같음 |
+
+AI 툴이 대화에서 스킬을 실제로 쓰는지는 확인하지 않았습니다. Gemini만 `gemini skills list`로 목록에 나오는 것을 확인했습니다. 지역 스킬은 폴더를 신뢰한 뒤에만 나왔습니다.
+
+## 9. 주의사항
+
+### 저장소를 옮기거나 지우지 않습니다
+
+링크가 `works/`를 가리키므로 모두 끊어집니다. 옮겼다면 `./bootstrap.sh`를 실행하고, 스킬을 설치한 프로젝트마다 `install.sh --link-only`를 실행합니다.
+
+### 전역 선택은 모든 프로젝트에 영향을 줍니다
+
+한 프로젝트에서 전역 스킬을 빼면 다른 프로젝트에서도 빠집니다. 한 곳에서만 쓸 스킬은 지역으로 고릅니다.
+
+### 스킬은 남이 쓴 지시문입니다
+
+AI가 그대로 읽고 따르며, Claude 플러그인은 명령을 자동 실행하는 훅을 포함할 수 있습니다. 설치하기 전에 저장소를 확인합니다.
+
+### AGENTS.md를 고쳤다면 다시 실행합니다
+
+설치 도우미는 `AGENTS.md`에서 만들어집니다. 고친 뒤 `./bootstrap.sh`를 실행해야 반영됩니다.
+
+## 10. 자주 겪는 문제
+
+### "저장소 폴더에는 설치하지 않는다"가 나옴
+
+openskill 저장소나 그 아래 폴더에서 실행했습니다. 스킬을 쓸 프로젝트 폴더로 이동해 다시 실행합니다.
+
+### "전역 설정 파일이 없음"이 나옴
+
+아직 스킬을 고르지 않았습니다. [프로젝트에 스킬 설치](#4-프로젝트에-스킬-설치)부터 합니다.
+
+### "다른 설치가 실행 중"이 나옴
+
+터미널과 웹에서 동시에 설치했습니다. 먼저 시작한 쪽이 끝난 뒤 다시 실행합니다.
+
+### CONFLICT 줄이 나옴
+
+이름이 같은 스킬이 이미 있어 덮어쓰지 않았습니다. 어느 쪽을 쓸지는 [이름 충돌 결정](../../skill-name-conflicts.md)에 적혀 있습니다.
+
+### Gemini에 지역 스킬이 안 보임
+
+Gemini는 신뢰한 폴더에서만 지역 스킬을 읽습니다. 그 프로젝트 폴더에서 `gemini`를 실행해 폴더를 신뢰하도록 고른 뒤, `gemini skills list`로 확인합니다.
+</pre>
+<pre lang="en" tabindex="0"># openskill guide
+
+How to install the same skills into several AI coding tools at once, and what happens inside when you do.
+
+## 1. What openskill does
+
+### In one sentence
+
+It keeps one copy of each skill in one place, and creates a **shortcut (symbolic link)** in the skill folder of every AI tool you choose.
+
+- **Skill**: written instructions that an AI reads and follows. One folder with a `SKILL.md` file is one skill.
+- **Link**: a shortcut to the original instead of a copy. Edit the original and every linked tool sees the change.
+- The supported tools are Claude, Codex, Gemini, Antigravity, Cline and Cursor.
+
+### Words to know first
+
+The setup files and screens are in Korean, so the Korean word is given too.
+
+| Word | Meaning |
+|---|---|
+| Global (`전역`) | Used in every project on your computer |
+| Local (`지역`) | Used only in the project where you ran the install |
+| Not installed (`미설치`) | Not installed (the default) |
+| Tool (`도구`) | A separate program, not a skill. `install.sh` does not install tools |
+| STALE | A link that is still there after you removed the skill from your selection |
+
+## 2. Get ready
+
+### Check the programs you need
+
+**Why:** If one is missing, the install stops partway.
+
+**Do this:** Run this in a terminal.
+
+```bash
+command -v bash git python3
+```
+
+**What you should see:** Three paths. Some skills also need `uv` or Node.js.
+
+### Get the repository
+
+**Why:** The original skills are also stored here, in `works/`. Moving the folder later breaks the links, so pick a permanent place.
+
+**Do this:**
+
+```bash
+git clone https://github.com/trhezilnuk-git/openskill.git
+```
+
+**What you should see:** A new `openskill` folder.
+
+## 3. First-time setup
+
+### Add the install helper
+
+**Why:** With the helper skill, `openskill`, you can ask your AI to install skills from any project.
+
+**Do this:** Open an AI tool in the folder you cloned and say `스킬 설치해줘` ("install skills"). To do it yourself, run:
+
+```bash
+cd openskill
+./bootstrap.sh --dry-run
+./bootstrap.sh
+```
+
+**What you should see:** A `linked .../skills/openskill` line for each AI tool you have.
+
+## 4. Install skills in a project
+
+### Ask your AI
+
+**Why:** The AI walks you through choosing, previewing and checking.
+
+**Do this:** Open an AI tool in the **project folder** where you want the skills and say `/openskill` or `스킬 설치해줘`.
+
+1. The AI checks which AI tools you have.
+2. A selection page opens. Choose global, local or not installed for each item.
+3. Press **이 선택으로 설치** ("Install this selection"). This button only downloads `picker-selection.json`.
+4. Tell the AI you downloaded it, check the selection table and the preview, then approve.
+
+**What you should see:** `Broken links: 0`, and an install report in `reports/` inside the openskill folder.
+
+### Run the commands yourself
+
+**Why:** Use this to install without an AI, or to automate it.
+
+**Do this:** Work in the **project folder where you want the skills**, not in the openskill folder. Set `R` to the path of the repository.
+
+```bash
+cd /path/to/project
+R=/path/to/openskill
+cp -n $R/manifest-setup.md ~/.openskill/manifest-setup.local.md
+cp -n $R/manifest-setup.md manifest-setup.local.md
+```
+
+Open both files, change `[ ]` to `[x]` for what you want, and clear the `미설치` check on those items. Check global skills and AI tools in the first file, and local skills in the second. Save, then install.
+
+```bash
+$R/install.sh --dry-run
+$R/install.sh
+```
+
+**What you should see:** `Processed N/N entries.` and `Broken links: 0 / Conflicts: 0`.
+
+## 5. Install from the web page
+
+### Choose and install in a browser
+
+**Why:** You see what will change in a table before you install, with no AI and no files to edit.
+
+**Do this:** Start the server in your project folder.
+
+```bash
+python3 /path/to/openskill/scripts/serve-picker.py
+```
+
+1. In the printed line, find the file after `open:` and run `open &lt;file&gt;`.
+2. Choose AI tools and skills, then press **미리보기** ("Preview").
+3. If the table is right, press **이대로 설치** ("Install as shown").
+4. When it finishes, stop the server with `Ctrl-C`.
+
+**What you should see:** The page shows success, needs checking, or failed. The server is reachable only from your own computer (`127.0.0.1`). If the port is in use, change it, for example with `--port 8800`. Cancelling a preview restores your setup files.
+
+### What the web page cannot do
+
+Use an AI or the commands to install gstack, spec-kit, graphify or any tool, to update originals (`--update-clones`), to remove leftover links (`--prune`), and to uninstall.
+
+## 6. How it works
+
+### The whole picture
+
+![Overview: your selection is saved in two setup files, and install.sh downloads the originals and links them into the tool folders](fig-overview.en.svg)
+
+There are two setup files because the scopes differ. All projects share the global file. The local file belongs to one project.
+
+The detailed design of each feature is in the [feature list](../design/feature_set.md) (in Korean).
+
+### How data flows during an install
+
+![Data flow: selection, setup files, download, link, record, check](fig-flow.en.svg)
+
+| Step | Reads | Creates | Detailed design (Korean) |
+|---|---|---|---|
+| Select | `picker.html` | `picker-selection.json` | [Selection page](../design/picker/dataflow.md) |
+| Set up | `picker-selection.json` | The two setup files | [Setup files](../design/setup-config/dataflow.md) |
+| Download | The setup files | `works/&lt;repo&gt;` | [Repository install](../design/repo-install/dataflow.md) |
+| Link | The list of skill folders | Links in the tool folders | [Link management](../design/link-management/dataflow.md) |
+| Record and check | The new links | `~/.openskill/install-links`, broken link count | [State records](../design/snapshot-report/dataflow.md) |
+
+### Global and local links
+
+![Link structure: tool folders in your home folder and in the project both point to one original](fig-links.en.svg)
+
+| Tool | Global folder | Local folder |
+|---|---|---|
+| Claude | `~/.claude/skills` | `.claude/skills` |
+| Codex, Cline, Gemini | `~/.agents/skills` | `.agents/skills` |
+| Cursor | `~/.cursor/skills` | `.agents/skills` |
+| Antigravity | `~/.gemini/antigravity/skills` | `.agents/skills` |
+
+Tools that share a folder also share its skills. For example, if you choose only Codex, Gemini sees the same skills.
+
+### Claude plugins are installed differently
+
+Plugin repositories such as superpowers go into Claude through `claude plugin install`. Claude keeps its own copy, so editing the original in `works/` does not change Claude. Other tools link to the original.
+
+### How the install state changes
+
+![State changes: not installed, installed, STALE after deselecting, removed by prune, or moved to a backup by uninstall](fig-states.en.svg)
+
+Deselecting a skill does not remove its links right away. They are only reported as STALE until you run `--prune`.
+
+## 7. Update and remove
+
+### Update the originals
+
+**Why:** The originals stay as they were when first downloaded, until you update them.
+
+**Do this:** Run this in your project folder.
+
+```bash
+$R/install.sh --dry-run --update-clones
+$R/install.sh --update-clones
+```
+
+**What you should see:** `Broken links: 0`.
+
+### Remove a skill you chose
+
+**Why:** Tools still see leftover links as skills.
+
+**Do this:** Set the item back to `미설치` in the setup file, then run:
+
+```bash
+$R/install.sh
+$R/install.sh --prune
+```
+
+**What you should see:** The first command lists the links to remove as `STALE`. The second lists the removed links and Claude plugins as `pruned`. If you removed every skill you had left, the first command stops with `Nothing selected.`, so run only the `--prune` command.
+
+`--prune` removes only plugins that `install.sh` installed and recorded. For plugins you installed yourself, or that were installed before this feature existed, run `claude plugin uninstall &lt;name&gt;`.
+
+### Remove everything
+
+**Why:** To start over, or to stop using openskill. This covers the links in **every project**.
+
+**Do this:** Check the preview, then run it for real.
+
+```bash
+$R/uninstall.sh --dry-run
+$R/uninstall.sh
+```
+
+**What you should see:** `done fails=0 backup=...`. The records you need to undo it are kept in `~/.openskill-backup/`.
+
+This also removes the install helper, `openskill`. To keep it, add `--keep openskill` to both commands. To add it again, run `./bootstrap.sh`. The downloaded originals and the global setup file stay. To move them out too, add `--purge-store --purge-setup`.
+
+## 8. Try it safely
+
+### .venv alone does not isolate the install
+
+A Python virtual environment (`.venv`) only separates Python packages. openskill installs into your home folder (`HOME`), so you need a **fake home folder** inside `.venv`, with `HOME` pointing to it.
+
+### Make a test box
+
+**Why:** You can try everything from install to uninstall without touching your real AI tool settings.
+
+**Do this:** Run this in an empty folder **outside** the openskill repository.
+
+```bash
+python3 -m venv .venv
+BOX="$PWD/.venv/box"
+mkdir -p "$BOX/home" "$BOX/project"
+git clone https://github.com/trhezilnuk-git/openskill.git "$BOX/repo"
+cd "$BOX/project"
+box() { env -i PATH="$PATH" LANG="$LANG" HOME="$BOX/home" "$@"; }
+box "$BOX/repo/bootstrap.sh" --dry-run
+```
+
+**What you should see:** Every path in the `link` lines is under `.venv/box/home`. If you see any other path, stop. If they are right, run it for real.
+
+```bash
+box "$BOX/repo/bootstrap.sh"
+```
+
+### Install and uninstall inside the box
+
+**Do this:** Continue in the same terminal. Two seconds after the server starts, the page from [Install from the web page](#5-install-from-the-web-page) opens.
+
+```bash
+(sleep 2; open "$BOX/home/.openskill/open-8765.html") &amp;
+box python3 "$BOX/repo/scripts/serve-picker.py"
+```
+
+In the printed `open: ~/.openskill/...`, `~` means the home folder inside the box. If you copy it, your terminal looks in your real home folder, so use the `$BOX/home/...` path above to open the page again.
+
+After installing, stop the server with `Ctrl-C` and uninstall inside the box.
+
+```bash
+box "$BOX/repo/uninstall.sh" --dry-run
+box "$BOX/repo/uninstall.sh"
+```
+
+**What you should see:** Your real `~/.claude/skills` is unchanged. When you are done, move the whole `.venv` folder to the trash.
+
+### Results from this method
+
+Tested on 2026-12-27 on macOS with commit `17ee294`, with Claude, Codex, Gemini, Antigravity and Cursor selected.
+
+| Checked | Result |
+|---|---|
+| Install 4 repositories (3 global, 1 local) | 4/4 processed, 0 broken links, 0 conflicts |
+| Install again | No change in the installed state |
+| Deselect archify | 4 STALE links reported, 4 removed by `--prune` |
+| Uninstall | 55 links removed, 0 failures |
+| Skill links and settings in the real home folder | Same before and after |
+
+We did not check that the AI tools use the skills in a conversation. Only Gemini was checked, by listing the skills with `gemini skills list`. The local skill appeared only after the folder was trusted.
+
+## 9. Cautions
+
+### Do not move or delete the repository
+
+The links point into `works/`, so they would all break. If you moved it, run `./bootstrap.sh`, then run `install.sh --link-only` in each project where you installed skills.
+
+### Global choices affect every project
+
+If you remove a global skill in one project, it is gone from the others too. Choose local for a skill you need in only one place.
+
+### Skills are instructions written by other people
+
+Your AI reads and follows them, and Claude plugins can include hooks that run commands automatically. Look at a repository before you install it.
+
+### Run bootstrap again after editing AGENTS.md
+
+The install helper is built from `AGENTS.md`. Run `./bootstrap.sh` after an edit to apply it.
+
+## 10. Common problems
+
+### "저장소 폴더에는 설치하지 않는다" (will not install into the repository folder)
+
+You ran it in the openskill repository or a folder inside it. Go to the project where you want the skills and run it again.
+
+### "전역 설정 파일이 없음" (no global setup file)
+
+You have not chosen any skills yet. Start with [Install skills in a project](#4-install-skills-in-a-project).
+
+### "다른 설치가 실행 중" (another install is running)
+
+You are installing from the terminal and the web page at the same time. Wait for the first one to finish, then run it again.
+
+### A CONFLICT line appears
+
+A skill with the same name already exists, so it was not overwritten. The [name conflict decisions](../../skill-name-conflicts.md) (in Korean) say which one to use.
+
+### Gemini does not show local skills
+
+Gemini reads local skills only in folders you trust. Run `gemini` in that project folder, choose to trust it, then check with `gemini skills list`.
+</pre>
+</section>
+<div lang="ko"><h1>openskill 안내</h1>
+<p>AI 코딩 툴 여러 개에 같은 스킬을 한 번에 설치하는 방법과, 그 안에서 일어나는 일을 설명합니다.</p>
+<h2 id="ko-1-openskill이-하는-일">1. openskill이 하는 일</h2>
+<article class="card"><h3 id="ko-한-문장으로">한 문장으로</h3>
+<p>스킬 원본을 한 곳에 받아 두고, 고른 AI 툴의 스킬 폴더마다 <strong>바로가기(심볼릭 링크)</strong> 를 만듭니다.</p>
+<ul><li><strong>스킬</strong>: AI가 읽고 따르는 작업 설명서입니다. <code>SKILL.md</code> 파일이 든 폴더 하나가 스킬 하나입니다.</li><li><strong>링크</strong>: 파일을 복사하지 않고 원본을 가리키는 바로가기입니다. 원본을 고치면 링크한 모든 툴에 바로 반영됩니다.</li><li>대상 툴은 Claude, Codex, Gemini, Antigravity, Cline, Cursor입니다.</li></ul>
+</article>
+<article class="card"><h3 id="ko-먼저-알아-둘-말">먼저 알아 둘 말</h3>
+<div class="scroll" tabindex="0"><table><thead><tr><th>말</th><th>뜻</th></tr></thead><tbody><tr><td>전역</td><td>내 컴퓨터의 모든 프로젝트에서 씁니다</td></tr><tr><td>지역</td><td>설치를 실행한 프로젝트에서만 씁니다</td></tr><tr><td>미설치</td><td>설치하지 않습니다(기본값)</td></tr><tr><td>도구</td><td>스킬이 아닌 별도 프로그램입니다. <code>install.sh</code>는 도구를 설치하지 않습니다</td></tr><tr><td>STALE</td><td>선택에서 뺐는데 아직 남아 있는 링크입니다</td></tr></tbody></table></div>
+</article>
+<h2 id="ko-2-준비">2. 준비</h2>
+<article class="card"><h3 id="ko-필요한-프로그램-확인하기">필요한 프로그램 확인하기</h3>
+<p><strong>왜 하나:</strong> 하나라도 없으면 설치가 중간에 멈춥니다.</p>
+<p><strong>할 일:</strong> 터미널에서 실행합니다.</p>
+<pre tabindex="0"><code>command -v bash git python3</code></pre>
+<p><strong>되면 보이는 것:</strong> 경로 세 줄이 나옵니다. 일부 스킬은 <code>uv</code>나 Node.js도 필요합니다.</p>
+</article>
+<article class="card"><h3 id="ko-저장소-받기">저장소 받기</h3>
+<p><strong>왜 하나:</strong> 스킬 원본도 이 폴더 안의 <code>works/</code>에 저장됩니다. 나중에 옮기면 링크가 끊어지므로 오래 둘 자리를 고릅니다.</p>
+<p><strong>할 일:</strong></p>
+<pre tabindex="0"><code>git clone https://github.com/trhezilnuk-git/openskill.git</code></pre>
+<p><strong>되면 보이는 것:</strong> <code>openskill</code> 폴더가 생깁니다.</p>
+</article>
+<h2 id="ko-3-처음-한-번-설치">3. 처음 한 번 설치</h2>
+<article class="card"><h3 id="ko-설치-도우미-넣기">설치 도우미 넣기</h3>
+<p><strong>왜 하나:</strong> <code>openskill</code>이라는 도우미 스킬이 있어야 어느 프로젝트에서든 AI에게 설치를 부탁할 수 있습니다.</p>
+<p><strong>할 일:</strong> 받은 폴더에서 AI 툴을 열고 <code>스킬 설치해줘</code>라고 말합니다. 직접 하려면 다음을 실행합니다.</p>
+<pre tabindex="0"><code>cd openskill
+./bootstrap.sh --dry-run
+./bootstrap.sh</code></pre>
+<p><strong>되면 보이는 것:</strong> 설치된 AI 툴마다 <code>linked .../skills/openskill</code> 줄이 나옵니다.</p>
+</article>
+<h2 id="ko-4-프로젝트에-스킬-설치">4. 프로젝트에 스킬 설치</h2>
+<article class="card"><h3 id="ko-ai에게-부탁하기">AI에게 부탁하기</h3>
+<p><strong>왜 하나:</strong> 고르기, 미리보기, 확인까지 AI가 순서대로 안내합니다.</p>
+<p><strong>할 일:</strong> 스킬을 쓸 <strong>프로젝트 폴더</strong>에서 AI 툴을 열고 <code>/openskill</code> 또는 <code>스킬 설치해줘</code>라고 말합니다.</p>
+<ol><li>AI가 설치된 AI 툴을 확인합니다.</li><li>고르는 화면이 열리면 항목마다 전역, 지역, 미설치를 고릅니다.</li><li><strong>이 선택으로 설치</strong>를 누릅니다. 이 버튼은 <code>picker-selection.json</code>만 내려받습니다.</li><li>AI에게 내려받았다고 알리고, 선택 표와 미리보기를 확인한 뒤 승인합니다.</li></ol>
+<p><strong>되면 보이는 것:</strong> <code>Broken links: 0</code>이 나오고, openskill 폴더의 <code>reports/</code>에 설치보고서가 생깁니다.</p>
+</article>
+<article class="card"><h3 id="ko-명령으로-직접-하기">명령으로 직접 하기</h3>
+<p><strong>왜 하나:</strong> AI 없이 설치하거나 자동화할 때 씁니다.</p>
+<p><strong>할 일:</strong> openskill 폴더가 아니라 <strong>스킬을 쓸 프로젝트 폴더</strong>에서 합니다. <code>R</code>에는 받은 저장소의 경로를 넣습니다.</p>
+<pre tabindex="0"><code>cd /path/to/project
+R=/path/to/openskill
+cp -n $R/manifest-setup.md ~/.openskill/manifest-setup.local.md
+cp -n $R/manifest-setup.md manifest-setup.local.md</code></pre>
+<p>두 파일을 열어 고를 항목의 <code>[ ]</code>를 <code>[x]</code>로 바꾸고, 그 항목의 <code>미설치</code> 체크는 지웁니다. 전역 스킬과 AI 툴은 첫 번째 파일에, 지역 스킬은 두 번째 파일에 체크합니다. 저장한 뒤 설치합니다.</p>
+<pre tabindex="0"><code>$R/install.sh --dry-run
+$R/install.sh</code></pre>
+<p><strong>되면 보이는 것:</strong> <code>Processed N/N entries.</code>와 <code>Broken links: 0 / Conflicts: 0</code>이 나옵니다.</p>
+</article>
+<h2 id="ko-5-웹으로-설치">5. 웹으로 설치</h2>
+<article class="card"><h3 id="ko-브라우저에서-고르고-설치하기">브라우저에서 고르고 설치하기</h3>
+<p><strong>왜 하나:</strong> AI나 설정 파일 편집 없이, 바뀔 내용을 표로 보고 설치할 수 있습니다.</p>
+<p><strong>할 일:</strong> 프로젝트 폴더에서 서버를 켭니다.</p>
+<pre tabindex="0"><code>python3 /path/to/openskill/scripts/serve-picker.py</code></pre>
+<ol><li>출력된 줄에서 <code>open:</code> 뒤의 파일을 <code>open &lt;파일&gt;</code>로 엽니다.</li><li>AI 툴과 스킬을 고르고 <strong>미리보기</strong>를 누릅니다.</li><li>표가 맞으면 <strong>이대로 설치</strong>를 누릅니다.</li><li>끝나면 터미널에서 <code>Ctrl-C</code>로 서버를 끕니다.</li></ol>
+<p><strong>되면 보이는 것:</strong> 화면에 성공, 확인 필요, 실패 중 하나가 나옵니다. 서버는 내 컴퓨터(<code>127.0.0.1</code>)에서만 열립니다. 포트가 사용 중이면 <code>--port 8800</code>처럼 바꿉니다. 미리보기를 취소하면 설정 파일이 이전으로 돌아갑니다.</p>
+</article>
+<article class="card"><h3 id="ko-웹에서-할-수-없는-일">웹에서 할 수 없는 일</h3>
+<p>gstack, spec-kit, graphify 설치, 도구 설치, 원본 최신화(<code>--update-clones</code>), 남은 링크 지우기(<code>--prune</code>), 초기화는 AI나 명령으로 합니다.</p>
+</article>
+<h2 id="ko-6-동작-원리">6. 동작 원리</h2>
+<article class="card"><h3 id="ko-전체-구성">전체 구성</h3>
+<figure><svg class="fig" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 424" role="img" aria-label="전체 구성도: 선택이 설정 파일 두 개에 저장되고, install.sh가 원본을 받아 툴 폴더에 링크한다">
+<defs><marker id="arr-overview-ko" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="var(--fl)"/></marker></defs>
+<rect x="90" y="8" width="180" height="50" rx="7" fill="var(--fa)" stroke="var(--fl)"/>
+<text x="180" y="30" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fi)">고르기</text>
+<text x="180" y="48" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fm)">선택 화면 또는 AI</text>
+<rect x="8" y="104" width="166" height="56" rx="7" fill="var(--ff)" stroke="var(--fl)"/>
+<text x="91" y="126" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fi)">전역 설정 파일</text>
+<text x="91" y="144" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fm)">~/.openskill/</text>
+<rect x="186" y="104" width="166" height="56" rx="7" fill="var(--ff)" stroke="var(--fl)"/>
+<text x="269" y="126" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fi)">지역 설정 파일</text>
+<text x="269" y="144" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fm)">프로젝트 폴더</text>
+<rect x="90" y="206" width="180" height="50" rx="7" fill="var(--fa)" stroke="var(--fl)"/>
+<text x="180" y="228" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fi)">install.sh</text>
+<text x="180" y="246" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fm)">받고, 링크하고, 검사</text>
+<rect x="8" y="302" width="166" height="56" rx="7" fill="var(--ff)" stroke="var(--fl)"/>
+<text x="91" y="324" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fi)">스킬 원본</text>
+<text x="91" y="342" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fm)">works/</text>
+<rect x="186" y="302" width="166" height="56" rx="7" fill="var(--ff)" stroke="var(--fl)"/>
+<text x="269" y="324" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fi)">AI 툴의 스킬 폴더</text>
+<text x="269" y="342" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fm)">원본을 가리키는 링크</text>
+<path d="M140 58L91 104" fill="none" stroke="var(--fl)" stroke-width="1.5" marker-end="url(#arr-overview-ko)"/>
+<path d="M220 58L269 104" fill="none" stroke="var(--fl)" stroke-width="1.5" marker-end="url(#arr-overview-ko)"/>
+<path d="M91 160L140 206" fill="none" stroke="var(--fl)" stroke-width="1.5" marker-end="url(#arr-overview-ko)"/>
+<path d="M269 160L220 206" fill="none" stroke="var(--fl)" stroke-width="1.5" marker-end="url(#arr-overview-ko)"/>
+<path d="M140 256L91 302" fill="none" stroke="var(--fl)" stroke-width="1.5" marker-end="url(#arr-overview-ko)"/>
+<text x="70" y="284" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fm)">받기</text>
+<path d="M220 256L269 302" fill="none" stroke="var(--fl)" stroke-width="1.5" marker-end="url(#arr-overview-ko)"/>
+<text x="294" y="284" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fm)">링크 만들기</text>
+<path d="M269 358L269 390L91 390L91 358" fill="none" stroke="var(--fl)" stroke-width="1.5" marker-end="url(#arr-overview-ko)"/>
+<text x="180" y="410" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fm)">링크가 원본을 가리킴</text>
+</svg>
+</figure>
+<p>설정 파일이 두 개인 이유는 범위가 다르기 때문입니다. 전역 파일은 모든 프로젝트가 함께 쓰고, 지역 파일은 그 프로젝트에만 있습니다.</p>
+<p>기능별 상세 설계는 <a href="design/feature_set.md">기능 목록</a>에서 찾을 수 있습니다.</p>
+</article>
+<article class="card"><h3 id="ko-설치할-때-데이터가-흐르는-순서">설치할 때 데이터가 흐르는 순서</h3>
+<figure><svg class="fig" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 598" role="img" aria-label="데이터 흐름도: 선택, 설정 파일, 원본 받기, 링크, 기록, 검사 순서">
+<defs><marker id="arr-flow-ko" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="var(--fl)"/></marker></defs>
+<rect x="50" y="8" width="260" height="52" rx="7" fill="var(--fa)" stroke="var(--fl)"/>
+<text x="180" y="30" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fi)">1. 고르기</text>
+<text x="180" y="48" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fm)">picker.html</text>
+<rect x="50" y="114" width="260" height="52" rx="7" fill="var(--ff)" stroke="var(--fl)"/>
+<text x="180" y="136" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fi)">2. 설정 파일 쓰기</text>
+<text x="180" y="154" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fm)">manifest-setup.local.md</text>
+<rect x="50" y="220" width="260" height="52" rx="7" fill="var(--fa)" stroke="var(--fl)"/>
+<text x="180" y="242" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fi)">3. 원본 받기</text>
+<text x="180" y="260" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fm)">git clone → works/</text>
+<rect x="50" y="326" width="260" height="52" rx="7" fill="var(--fa)" stroke="var(--fl)"/>
+<text x="180" y="348" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fi)">4. 툴 폴더에 링크</text>
+<text x="180" y="366" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fm)">~/.claude/skills …</text>
+<rect x="50" y="432" width="260" height="52" rx="7" fill="var(--ff)" stroke="var(--fl)"/>
+<text x="180" y="454" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fi)">5. 기록하기</text>
+<text x="180" y="472" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fm)">~/.openskill/install-links</text>
+<rect x="50" y="538" width="260" height="52" rx="7" fill="var(--fo)" stroke="var(--fl)"/>
+<text x="180" y="560" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fi)">6. 검사하기</text>
+<text x="180" y="578" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fm)">Broken links: 0</text>
+<path d="M180 60L180 114" fill="none" stroke="var(--fl)" stroke-width="1.5" marker-end="url(#arr-flow-ko)"/>
+<text x="192" y="91" text-anchor="start" font-size="12" font-weight="400" fill="var(--fm)">picker-selection.json</text>
+<path d="M180 166L180 220" fill="none" stroke="var(--fl)" stroke-width="1.5" marker-end="url(#arr-flow-ko)"/>
+<text x="192" y="197" text-anchor="start" font-size="12" font-weight="400" fill="var(--fm)">고른 저장소와 범위</text>
+<path d="M180 272L180 326" fill="none" stroke="var(--fl)" stroke-width="1.5" marker-end="url(#arr-flow-ko)"/>
+<text x="192" y="303" text-anchor="start" font-size="12" font-weight="400" fill="var(--fm)">스킬 폴더 목록</text>
+<path d="M180 378L180 432" fill="none" stroke="var(--fl)" stroke-width="1.5" marker-end="url(#arr-flow-ko)"/>
+<text x="192" y="409" text-anchor="start" font-size="12" font-weight="400" fill="var(--fm)">만든 링크</text>
+<path d="M180 484L180 538" fill="none" stroke="var(--fl)" stroke-width="1.5" marker-end="url(#arr-flow-ko)"/>
+<text x="192" y="515" text-anchor="start" font-size="12" font-weight="400" fill="var(--fm)">링크마다 원본 확인</text>
+</svg>
+</figure>
+<div class="scroll" tabindex="0"><table><thead><tr><th>단계</th><th>읽는 것</th><th>만드는 것</th><th>상세 설계</th></tr></thead><tbody><tr><td>선택</td><td><code>picker.html</code></td><td><code>picker-selection.json</code></td><td><a href="design/picker/dataflow.md">선택 화면</a></td></tr><tr><td>설정</td><td><code>picker-selection.json</code></td><td>설정 파일 두 개</td><td><a href="design/setup-config/dataflow.md">설정 파일</a></td></tr><tr><td>원본 받기</td><td>설정 파일</td><td><code>works/&lt;저장소&gt;</code></td><td><a href="design/repo-install/dataflow.md">저장소 설치</a></td></tr><tr><td>링크</td><td>스킬 폴더 목록</td><td>툴 폴더의 링크</td><td><a href="design/link-management/dataflow.md">링크 관리</a></td></tr><tr><td>기록과 검사</td><td>만든 링크</td><td><code>~/.openskill/install-links</code>, 깨진 링크 수</td><td><a href="design/snapshot-report/dataflow.md">상태 기록</a></td></tr></tbody></table></div>
+</article>
+<article class="card"><h3 id="ko-전역과-지역-링크">전역과 지역 링크</h3>
+<figure><svg class="fig" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 324" role="img" aria-label="링크 구조: 원본 하나를 전역은 홈 폴더의 툴 폴더가, 지역은 프로젝트의 툴 폴더가 가리킨다">
+<defs><marker id="arr-links-ko" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="var(--fl)"/></marker></defs>
+<rect x="80" y="8" width="200" height="52" rx="7" fill="var(--ff)" stroke="var(--fl)"/>
+<text x="180" y="30" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fi)">원본 하나</text>
+<text x="180" y="48" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fm)">works/archify</text>
+<rect x="8" y="116" width="166" height="200" rx="7" fill="var(--fb)" stroke="var(--fl)" stroke-dasharray="5 4"/>
+<text x="91" y="138" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fi)">전역: 홈 폴더</text>
+<rect x="186" y="116" width="166" height="200" rx="7" fill="var(--fb)" stroke="var(--fl)" stroke-dasharray="5 4"/>
+<text x="269" y="138" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fi)">지역: 프로젝트</text>
+<rect x="18" y="150" width="146" height="32" rx="7" fill="var(--ff)" stroke="var(--fl)"/>
+<text x="91" y="171" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fi)">~/.claude/skills</text>
+<rect x="18" y="190" width="146" height="32" rx="7" fill="var(--ff)" stroke="var(--fl)"/>
+<text x="91" y="211" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fi)">~/.agents/skills</text>
+<rect x="18" y="230" width="146" height="32" rx="7" fill="var(--ff)" stroke="var(--fl)"/>
+<text x="91" y="251" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fi)">~/.cursor/skills</text>
+<rect x="18" y="270" width="146" height="32" rx="7" fill="var(--ff)" stroke="var(--fl)"/>
+<text x="91" y="291" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fi)">~/.gemini/…/skills</text>
+<rect x="196" y="150" width="146" height="32" rx="7" fill="var(--ff)" stroke="var(--fl)"/>
+<text x="269" y="171" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fi)">.claude/skills</text>
+<rect x="196" y="190" width="146" height="32" rx="7" fill="var(--ff)" stroke="var(--fl)"/>
+<text x="269" y="211" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fi)">.agents/skills</text>
+<path d="M91 116L140 60" fill="none" stroke="var(--fl)" stroke-width="1.5" marker-end="url(#arr-links-ko)"/>
+<text x="86" y="92" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fm)">링크</text>
+<path d="M269 116L220 60" fill="none" stroke="var(--fl)" stroke-width="1.5" marker-end="url(#arr-links-ko)"/>
+<text x="274" y="92" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fm)">링크</text>
+</svg>
+</figure>
+<div class="scroll" tabindex="0"><table><thead><tr><th>툴</th><th>전역 폴더</th><th>지역 폴더</th></tr></thead><tbody><tr><td>Claude</td><td><code>~/.claude/skills</code></td><td><code>.claude/skills</code></td></tr><tr><td>Codex, Cline, Gemini</td><td><code>~/.agents/skills</code></td><td><code>.agents/skills</code></td></tr><tr><td>Cursor</td><td><code>~/.cursor/skills</code></td><td><code>.agents/skills</code></td></tr><tr><td>Antigravity</td><td><code>~/.gemini/antigravity/skills</code></td><td><code>.agents/skills</code></td></tr></tbody></table></div>
+<p>폴더를 함께 쓰는 툴은 스킬도 함께 봅니다. 예를 들어 Codex만 골라도 Gemini에 같은 스킬이 보입니다.</p>
+</article>
+<article class="card"><h3 id="ko-claude-플러그인은-다르게-설치됩니다">Claude 플러그인은 다르게 설치됩니다</h3>
+<p>superpowers 같은 플러그인형 저장소는 Claude에 <code>claude plugin install</code>로 들어갑니다. Claude가 따로 복사본을 만들기 때문에, <code>works/</code>의 원본을 고쳐도 Claude에는 반영되지 않습니다. 다른 툴은 원본을 링크합니다.</p>
+</article>
+<article class="card"><h3 id="ko-설치-상태가-바뀌는-과정">설치 상태가 바뀌는 과정</h3>
+<figure><svg class="fig" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 424" role="img" aria-label="상태 변화: 미설치에서 설치됨, 선택에서 빼면 STALE, prune으로 정리되고, 초기화하면 백업으로 옮겨진다">
+<defs><marker id="arr-states-ko" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="var(--fl)"/></marker></defs>
+<rect x="90" y="8" width="180" height="48" rx="7" fill="var(--ff)" stroke="var(--fl)"/>
+<text x="180" y="37" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fi)">미설치</text>
+<rect x="90" y="118" width="180" height="48" rx="7" fill="var(--fo)" stroke="var(--fl)"/>
+<text x="180" y="147" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fi)">설치됨</text>
+<rect x="90" y="228" width="180" height="48" rx="7" fill="var(--fw)" stroke="var(--fl)"/>
+<text x="180" y="250" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fi)">STALE</text>
+<text x="180" y="268" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fm)">링크가 아직 남음</text>
+<rect x="90" y="338" width="180" height="48" rx="7" fill="var(--ff)" stroke="var(--fl)"/>
+<text x="180" y="367" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fi)">링크 삭제됨</text>
+<path d="M180 56L180 118" fill="none" stroke="var(--fl)" stroke-width="1.5" marker-end="url(#arr-states-ko)"/>
+<text x="192" y="91" text-anchor="start" font-size="12" font-weight="400" fill="var(--fm)">install.sh</text>
+<path d="M180 166L180 228" fill="none" stroke="var(--fl)" stroke-width="1.5" marker-end="url(#arr-states-ko)"/>
+<text x="192" y="201" text-anchor="start" font-size="12" font-weight="400" fill="var(--fm)">선택에서 뺌</text>
+<path d="M180 276L180 338" fill="none" stroke="var(--fl)" stroke-width="1.5" marker-end="url(#arr-states-ko)"/>
+<text x="192" y="311" text-anchor="start" font-size="12" font-weight="400" fill="var(--fm)">install.sh --prune</text>
+<path d="M90 142L40 142L40 362L90 362" fill="none" stroke="var(--fl)" stroke-width="1.5" marker-end="url(#arr-states-ko)"/>
+<text x="40" y="410" text-anchor="start" font-size="12" font-weight="400" fill="var(--fm)">uninstall.sh (기록은 백업에 남음)</text>
+</svg>
+</figure>
+<p>선택에서 빼도 링크가 바로 지워지지는 않습니다. STALE로 알려 주기만 하고, <code>--prune</code>을 실행해야 지웁니다.</p>
+</article>
+<h2 id="ko-7-갱신과-삭제">7. 갱신과 삭제</h2>
+<article class="card"><h3 id="ko-스킬-원본-최신화">스킬 원본 최신화</h3>
+<p><strong>왜 하나:</strong> 원본은 처음 받은 상태로 남아 있습니다. 최신 내용은 직접 받아야 합니다.</p>
+<p><strong>할 일:</strong> 프로젝트 폴더에서 실행합니다.</p>
+<pre tabindex="0"><code>$R/install.sh --dry-run --update-clones
+$R/install.sh --update-clones</code></pre>
+<p><strong>되면 보이는 것:</strong> <code>Broken links: 0</code>이 나옵니다.</p>
+</article>
+<article class="card"><h3 id="ko-고른-스킬-빼기">고른 스킬 빼기</h3>
+<p><strong>왜 하나:</strong> 남은 링크도 툴에는 스킬로 보입니다.</p>
+<p><strong>할 일:</strong> 설정 파일에서 그 항목을 <code>미설치</code>로 바꾸고 실행합니다.</p>
+<pre tabindex="0"><code>$R/install.sh
+$R/install.sh --prune</code></pre>
+<p><strong>되면 보이는 것:</strong> 첫 명령은 <code>STALE</code> 줄로 지울 링크를 알려 주고, 두 번째 명령은 <code>pruned</code> 줄로 지운 링크와 Claude 플러그인을 알려 줍니다. 남은 스킬을 전부 뺐다면 첫 번째 명령은 <code>Nothing selected.</code>로 멈추므로 <code>--prune</code>만 실행합니다.</p>
+<p><code>--prune</code>은 <code>install.sh</code>가 설치하고 기록한 플러그인만 지웁니다. 직접 설치한 플러그인이나 이 기능이 생기기 전에 설치한 플러그인은 <code>claude plugin uninstall &lt;이름&gt;</code>으로 지웁니다.</p>
+</article>
+<article class="card"><h3 id="ko-모두-지우기">모두 지우기</h3>
+<p><strong>왜 하나:</strong> 처음부터 다시 설치하거나 더 쓰지 않을 때 씁니다. <strong>모든 프로젝트의 링크</strong>가 대상입니다.</p>
+<p><strong>할 일:</strong> 미리보기로 지울 목록을 확인한 뒤 실행합니다.</p>
+<pre tabindex="0"><code>$R/uninstall.sh --dry-run
+$R/uninstall.sh</code></pre>
+<p><strong>되면 보이는 것:</strong> <code>done fails=0 backup=...</code>이 나옵니다. 되돌릴 기록은 <code>~/.openskill-backup/</code>에 남습니다.</p>
+<p>설치 도우미 <code>openskill</code>도 지워집니다. 남기려면 두 명령에 <code>--keep openskill</code>을 붙이고, 다시 넣으려면 <code>./bootstrap.sh</code>를 실행합니다. 받은 원본과 전역 설정 파일은 남습니다. 함께 치우려면 <code>--purge-store --purge-setup</code>을 붙입니다.</p>
+</article>
+<h2 id="ko-8-안전하게-시험하기">8. 안전하게 시험하기</h2>
+<article class="card"><h3 id="ko-venv만으로는-격리되지-않습니다">.venv만으로는 격리되지 않습니다</h3>
+<p>Python 가상환경(<code>.venv</code>)은 Python 패키지만 분리합니다. openskill은 홈 폴더(<code>HOME</code>)에 설치하므로, <code>.venv</code> 안에 <strong>가짜 홈 폴더</strong>를 만들고 <code>HOME</code>을 그쪽으로 바꿔야 합니다.</p>
+</article>
+<article class="card"><h3 id="ko-시험-상자-만들기">시험 상자 만들기</h3>
+<p><strong>왜 하나:</strong> 실제 AI 툴 설정을 건드리지 않고 설치부터 삭제까지 해 볼 수 있습니다.</p>
+<p><strong>할 일:</strong> openskill 저장소 <strong>밖의</strong> 빈 폴더에서 실행합니다.</p>
+<pre tabindex="0"><code>python3 -m venv .venv
+BOX="$PWD/.venv/box"
+mkdir -p "$BOX/home" "$BOX/project"
+git clone https://github.com/trhezilnuk-git/openskill.git "$BOX/repo"
+cd "$BOX/project"
+box() { env -i PATH="$PATH" LANG="$LANG" HOME="$BOX/home" "$@"; }
+box "$BOX/repo/bootstrap.sh" --dry-run</code></pre>
+<p><strong>되면 보이는 것:</strong> <code>link</code> 줄의 경로가 모두 <code>.venv/box/home</code> 아래입니다. 다른 경로가 보이면 멈춥니다. 맞으면 실제로 실행합니다.</p>
+<pre tabindex="0"><code>box "$BOX/repo/bootstrap.sh"</code></pre>
+</article>
+<article class="card"><h3 id="ko-상자-안에서-설치하고-지우기">상자 안에서 설치하고 지우기</h3>
+<p><strong>할 일:</strong> 같은 터미널에서 이어서 실행합니다. 서버가 켜지면 2초 뒤 <a href="#ko-5-웹으로-설치">웹으로 설치</a>와 같은 화면이 열립니다.</p>
+<pre tabindex="0"><code>(sleep 2; open "$BOX/home/.openskill/open-8765.html") &amp;
+box python3 "$BOX/repo/scripts/serve-picker.py"</code></pre>
+<p>출력되는 <code>open: ~/.openskill/...</code>의 <code>~</code>는 상자 안의 홈을 뜻합니다. 그대로 복사하면 실제 홈 폴더를 찾으므로, 다시 열 때도 위의 <code>$BOX/home/...</code> 경로를 씁니다.</p>
+<p>설치한 뒤 <code>Ctrl-C</code>로 서버를 끄고, 상자 안의 설치를 지웁니다.</p>
+<pre tabindex="0"><code>box "$BOX/repo/uninstall.sh" --dry-run
+box "$BOX/repo/uninstall.sh"</code></pre>
+<p><strong>되면 보이는 것:</strong> 실제 <code>~/.claude/skills</code>는 그대로입니다. 다 쓴 상자는 <code>.venv</code> 폴더째 휴지통으로 옮기면 됩니다.</p>
+</article>
+<article class="card"><h3 id="ko-이-방법으로-확인한-결과">이 방법으로 확인한 결과</h3>
+<p>2026-12-27, macOS에서 커밋 <code>17ee294</code>로 시험했습니다. AI 툴은 Claude, Codex, Gemini, Antigravity, Cursor를 골랐습니다.</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th>확인한 것</th><th>결과</th></tr></thead><tbody><tr><td>저장소 4개 설치(전역 3, 지역 1)</td><td>4/4 처리, 깨진 링크 0, 충돌 0</td></tr><tr><td>같은 설치를 한 번 더</td><td>설치 상태 차이 없음</td></tr><tr><td>archify를 선택에서 뺌</td><td>STALE 4개 보고, <code>--prune</code>으로 4개 삭제</td></tr><tr><td>초기화</td><td>링크 55개 삭제, 실패 0</td></tr><tr><td>실제 홈 폴더의 스킬 링크와 설정</td><td>시험 전후 같음</td></tr></tbody></table></div>
+<p>AI 툴이 대화에서 스킬을 실제로 쓰는지는 확인하지 않았습니다. Gemini만 <code>gemini skills list</code>로 목록에 나오는 것을 확인했습니다. 지역 스킬은 폴더를 신뢰한 뒤에만 나왔습니다.</p>
+</article>
+<h2 id="ko-9-주의사항">9. 주의사항</h2>
+<article class="card"><h3 id="ko-저장소를-옮기거나-지우지-않습니다">저장소를 옮기거나 지우지 않습니다</h3>
+<p>링크가 <code>works/</code>를 가리키므로 모두 끊어집니다. 옮겼다면 <code>./bootstrap.sh</code>를 실행하고, 스킬을 설치한 프로젝트마다 <code>install.sh --link-only</code>를 실행합니다.</p>
+</article>
+<article class="card"><h3 id="ko-전역-선택은-모든-프로젝트에-영향을-줍니다">전역 선택은 모든 프로젝트에 영향을 줍니다</h3>
+<p>한 프로젝트에서 전역 스킬을 빼면 다른 프로젝트에서도 빠집니다. 한 곳에서만 쓸 스킬은 지역으로 고릅니다.</p>
+</article>
+<article class="card"><h3 id="ko-스킬은-남이-쓴-지시문입니다">스킬은 남이 쓴 지시문입니다</h3>
+<p>AI가 그대로 읽고 따르며, Claude 플러그인은 명령을 자동 실행하는 훅을 포함할 수 있습니다. 설치하기 전에 저장소를 확인합니다.</p>
+</article>
+<article class="card"><h3 id="ko-agentsmd를-고쳤다면-다시-실행합니다">AGENTS.md를 고쳤다면 다시 실행합니다</h3>
+<p>설치 도우미는 <code>AGENTS.md</code>에서 만들어집니다. 고친 뒤 <code>./bootstrap.sh</code>를 실행해야 반영됩니다.</p>
+</article>
+<h2 id="ko-10-자주-겪는-문제">10. 자주 겪는 문제</h2>
+<article class="card"><h3 id="ko-저장소-폴더에는-설치하지-않는다가-나옴">"저장소 폴더에는 설치하지 않는다"가 나옴</h3>
+<p>openskill 저장소나 그 아래 폴더에서 실행했습니다. 스킬을 쓸 프로젝트 폴더로 이동해 다시 실행합니다.</p>
+</article>
+<article class="card"><h3 id="ko-전역-설정-파일이-없음이-나옴">"전역 설정 파일이 없음"이 나옴</h3>
+<p>아직 스킬을 고르지 않았습니다. <a href="#ko-4-프로젝트에-스킬-설치">프로젝트에 스킬 설치</a>부터 합니다.</p>
+</article>
+<article class="card"><h3 id="ko-다른-설치가-실행-중이-나옴">"다른 설치가 실행 중"이 나옴</h3>
+<p>터미널과 웹에서 동시에 설치했습니다. 먼저 시작한 쪽이 끝난 뒤 다시 실행합니다.</p>
+</article>
+<article class="card"><h3 id="ko-conflict-줄이-나옴">CONFLICT 줄이 나옴</h3>
+<p>이름이 같은 스킬이 이미 있어 덮어쓰지 않았습니다. 어느 쪽을 쓸지는 <a href="../skill-name-conflicts.md">이름 충돌 결정</a>에 적혀 있습니다.</p>
+</article>
+<article class="card"><h3 id="ko-gemini에-지역-스킬이-안-보임">Gemini에 지역 스킬이 안 보임</h3>
+<p>Gemini는 신뢰한 폴더에서만 지역 스킬을 읽습니다. 그 프로젝트 폴더에서 <code>gemini</code>를 실행해 폴더를 신뢰하도록 고른 뒤, <code>gemini skills list</code>로 확인합니다.</p>
+</article></div>
+<div lang="en"><h1>openskill guide</h1>
+<p>How to install the same skills into several AI coding tools at once, and what happens inside when you do.</p>
+<h2 id="en-1-what-openskill-does">1. What openskill does</h2>
+<article class="card"><h3 id="en-in-one-sentence">In one sentence</h3>
+<p>It keeps one copy of each skill in one place, and creates a <strong>shortcut (symbolic link)</strong> in the skill folder of every AI tool you choose.</p>
+<ul><li><strong>Skill</strong>: written instructions that an AI reads and follows. One folder with a <code>SKILL.md</code> file is one skill.</li><li><strong>Link</strong>: a shortcut to the original instead of a copy. Edit the original and every linked tool sees the change.</li><li>The supported tools are Claude, Codex, Gemini, Antigravity, Cline and Cursor.</li></ul>
+</article>
+<article class="card"><h3 id="en-words-to-know-first">Words to know first</h3>
+<p>The setup files and screens are in Korean, so the Korean word is given too.</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th>Word</th><th>Meaning</th></tr></thead><tbody><tr><td>Global (<code>전역</code>)</td><td>Used in every project on your computer</td></tr><tr><td>Local (<code>지역</code>)</td><td>Used only in the project where you ran the install</td></tr><tr><td>Not installed (<code>미설치</code>)</td><td>Not installed (the default)</td></tr><tr><td>Tool (<code>도구</code>)</td><td>A separate program, not a skill. <code>install.sh</code> does not install tools</td></tr><tr><td>STALE</td><td>A link that is still there after you removed the skill from your selection</td></tr></tbody></table></div>
+</article>
+<h2 id="en-2-get-ready">2. Get ready</h2>
+<article class="card"><h3 id="en-check-the-programs-you-need">Check the programs you need</h3>
+<p><strong>Why:</strong> If one is missing, the install stops partway.</p>
+<p><strong>Do this:</strong> Run this in a terminal.</p>
+<pre tabindex="0"><code>command -v bash git python3</code></pre>
+<p><strong>What you should see:</strong> Three paths. Some skills also need <code>uv</code> or Node.js.</p>
+</article>
+<article class="card"><h3 id="en-get-the-repository">Get the repository</h3>
+<p><strong>Why:</strong> The original skills are also stored here, in <code>works/</code>. Moving the folder later breaks the links, so pick a permanent place.</p>
+<p><strong>Do this:</strong></p>
+<pre tabindex="0"><code>git clone https://github.com/trhezilnuk-git/openskill.git</code></pre>
+<p><strong>What you should see:</strong> A new <code>openskill</code> folder.</p>
+</article>
+<h2 id="en-3-first-time-setup">3. First-time setup</h2>
+<article class="card"><h3 id="en-add-the-install-helper">Add the install helper</h3>
+<p><strong>Why:</strong> With the helper skill, <code>openskill</code>, you can ask your AI to install skills from any project.</p>
+<p><strong>Do this:</strong> Open an AI tool in the folder you cloned and say <code>스킬 설치해줘</code> ("install skills"). To do it yourself, run:</p>
+<pre tabindex="0"><code>cd openskill
+./bootstrap.sh --dry-run
+./bootstrap.sh</code></pre>
+<p><strong>What you should see:</strong> A <code>linked .../skills/openskill</code> line for each AI tool you have.</p>
+</article>
+<h2 id="en-4-install-skills-in-a-project">4. Install skills in a project</h2>
+<article class="card"><h3 id="en-ask-your-ai">Ask your AI</h3>
+<p><strong>Why:</strong> The AI walks you through choosing, previewing and checking.</p>
+<p><strong>Do this:</strong> Open an AI tool in the <strong>project folder</strong> where you want the skills and say <code>/openskill</code> or <code>스킬 설치해줘</code>.</p>
+<ol><li>The AI checks which AI tools you have.</li><li>A selection page opens. Choose global, local or not installed for each item.</li><li>Press <strong>이 선택으로 설치</strong> ("Install this selection"). This button only downloads <code>picker-selection.json</code>.</li><li>Tell the AI you downloaded it, check the selection table and the preview, then approve.</li></ol>
+<p><strong>What you should see:</strong> <code>Broken links: 0</code>, and an install report in <code>reports/</code> inside the openskill folder.</p>
+</article>
+<article class="card"><h3 id="en-run-the-commands-yourself">Run the commands yourself</h3>
+<p><strong>Why:</strong> Use this to install without an AI, or to automate it.</p>
+<p><strong>Do this:</strong> Work in the <strong>project folder where you want the skills</strong>, not in the openskill folder. Set <code>R</code> to the path of the repository.</p>
+<pre tabindex="0"><code>cd /path/to/project
+R=/path/to/openskill
+cp -n $R/manifest-setup.md ~/.openskill/manifest-setup.local.md
+cp -n $R/manifest-setup.md manifest-setup.local.md</code></pre>
+<p>Open both files, change <code>[ ]</code> to <code>[x]</code> for what you want, and clear the <code>미설치</code> check on those items. Check global skills and AI tools in the first file, and local skills in the second. Save, then install.</p>
+<pre tabindex="0"><code>$R/install.sh --dry-run
+$R/install.sh</code></pre>
+<p><strong>What you should see:</strong> <code>Processed N/N entries.</code> and <code>Broken links: 0 / Conflicts: 0</code>.</p>
+</article>
+<h2 id="en-5-install-from-the-web-page">5. Install from the web page</h2>
+<article class="card"><h3 id="en-choose-and-install-in-a-browser">Choose and install in a browser</h3>
+<p><strong>Why:</strong> You see what will change in a table before you install, with no AI and no files to edit.</p>
+<p><strong>Do this:</strong> Start the server in your project folder.</p>
+<pre tabindex="0"><code>python3 /path/to/openskill/scripts/serve-picker.py</code></pre>
+<ol><li>In the printed line, find the file after <code>open:</code> and run <code>open &lt;file&gt;</code>.</li><li>Choose AI tools and skills, then press <strong>미리보기</strong> ("Preview").</li><li>If the table is right, press <strong>이대로 설치</strong> ("Install as shown").</li><li>When it finishes, stop the server with <code>Ctrl-C</code>.</li></ol>
+<p><strong>What you should see:</strong> The page shows success, needs checking, or failed. The server is reachable only from your own computer (<code>127.0.0.1</code>). If the port is in use, change it, for example with <code>--port 8800</code>. Cancelling a preview restores your setup files.</p>
+</article>
+<article class="card"><h3 id="en-what-the-web-page-cannot-do">What the web page cannot do</h3>
+<p>Use an AI or the commands to install gstack, spec-kit, graphify or any tool, to update originals (<code>--update-clones</code>), to remove leftover links (<code>--prune</code>), and to uninstall.</p>
+</article>
+<h2 id="en-6-how-it-works">6. How it works</h2>
+<article class="card"><h3 id="en-the-whole-picture">The whole picture</h3>
+<figure><svg class="fig" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 424" role="img" aria-label="Overview: your selection is saved in two setup files, and install.sh downloads the originals and links them into the tool folders">
+<defs><marker id="arr-overview-en" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="var(--fl)"/></marker></defs>
+<rect x="90" y="8" width="180" height="50" rx="7" fill="var(--fa)" stroke="var(--fl)"/>
+<text x="180" y="30" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fi)">Choose</text>
+<text x="180" y="48" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fm)">selection page or AI</text>
+<rect x="8" y="104" width="166" height="56" rx="7" fill="var(--ff)" stroke="var(--fl)"/>
+<text x="91" y="126" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fi)">Global setup file</text>
+<text x="91" y="144" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fm)">~/.openskill/</text>
+<rect x="186" y="104" width="166" height="56" rx="7" fill="var(--ff)" stroke="var(--fl)"/>
+<text x="269" y="126" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fi)">Local setup file</text>
+<text x="269" y="144" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fm)">project folder</text>
+<rect x="90" y="206" width="180" height="50" rx="7" fill="var(--fa)" stroke="var(--fl)"/>
+<text x="180" y="228" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fi)">install.sh</text>
+<text x="180" y="246" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fm)">download, link, check</text>
+<rect x="8" y="302" width="166" height="56" rx="7" fill="var(--ff)" stroke="var(--fl)"/>
+<text x="91" y="324" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fi)">Original skills</text>
+<text x="91" y="342" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fm)">works/</text>
+<rect x="186" y="302" width="166" height="56" rx="7" fill="var(--ff)" stroke="var(--fl)"/>
+<text x="269" y="324" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fi)">AI tool folders</text>
+<text x="269" y="342" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fm)">links to the originals</text>
+<path d="M140 58L91 104" fill="none" stroke="var(--fl)" stroke-width="1.5" marker-end="url(#arr-overview-en)"/>
+<path d="M220 58L269 104" fill="none" stroke="var(--fl)" stroke-width="1.5" marker-end="url(#arr-overview-en)"/>
+<path d="M91 160L140 206" fill="none" stroke="var(--fl)" stroke-width="1.5" marker-end="url(#arr-overview-en)"/>
+<path d="M269 160L220 206" fill="none" stroke="var(--fl)" stroke-width="1.5" marker-end="url(#arr-overview-en)"/>
+<path d="M140 256L91 302" fill="none" stroke="var(--fl)" stroke-width="1.5" marker-end="url(#arr-overview-en)"/>
+<text x="70" y="284" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fm)">download</text>
+<path d="M220 256L269 302" fill="none" stroke="var(--fl)" stroke-width="1.5" marker-end="url(#arr-overview-en)"/>
+<text x="294" y="284" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fm)">create links</text>
+<path d="M269 358L269 390L91 390L91 358" fill="none" stroke="var(--fl)" stroke-width="1.5" marker-end="url(#arr-overview-en)"/>
+<text x="180" y="410" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fm)">links point to the originals</text>
+</svg>
+</figure>
+<p>There are two setup files because the scopes differ. All projects share the global file. The local file belongs to one project.</p>
+<p>The detailed design of each feature is in the <a href="design/feature_set.md">feature list</a> (in Korean).</p>
+</article>
+<article class="card"><h3 id="en-how-data-flows-during-an-install">How data flows during an install</h3>
+<figure><svg class="fig" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 598" role="img" aria-label="Data flow: selection, setup files, download, link, record, check">
+<defs><marker id="arr-flow-en" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="var(--fl)"/></marker></defs>
+<rect x="50" y="8" width="260" height="52" rx="7" fill="var(--fa)" stroke="var(--fl)"/>
+<text x="180" y="30" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fi)">1. Select</text>
+<text x="180" y="48" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fm)">picker.html</text>
+<rect x="50" y="114" width="260" height="52" rx="7" fill="var(--ff)" stroke="var(--fl)"/>
+<text x="180" y="136" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fi)">2. Write setup files</text>
+<text x="180" y="154" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fm)">manifest-setup.local.md</text>
+<rect x="50" y="220" width="260" height="52" rx="7" fill="var(--fa)" stroke="var(--fl)"/>
+<text x="180" y="242" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fi)">3. Download originals</text>
+<text x="180" y="260" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fm)">git clone → works/</text>
+<rect x="50" y="326" width="260" height="52" rx="7" fill="var(--fa)" stroke="var(--fl)"/>
+<text x="180" y="348" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fi)">4. Link into tool folders</text>
+<text x="180" y="366" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fm)">~/.claude/skills …</text>
+<rect x="50" y="432" width="260" height="52" rx="7" fill="var(--ff)" stroke="var(--fl)"/>
+<text x="180" y="454" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fi)">5. Record</text>
+<text x="180" y="472" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fm)">~/.openskill/install-links</text>
+<rect x="50" y="538" width="260" height="52" rx="7" fill="var(--fo)" stroke="var(--fl)"/>
+<text x="180" y="560" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fi)">6. Check</text>
+<text x="180" y="578" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fm)">Broken links: 0</text>
+<path d="M180 60L180 114" fill="none" stroke="var(--fl)" stroke-width="1.5" marker-end="url(#arr-flow-en)"/>
+<text x="192" y="91" text-anchor="start" font-size="12" font-weight="400" fill="var(--fm)">picker-selection.json</text>
+<path d="M180 166L180 220" fill="none" stroke="var(--fl)" stroke-width="1.5" marker-end="url(#arr-flow-en)"/>
+<text x="192" y="197" text-anchor="start" font-size="12" font-weight="400" fill="var(--fm)">chosen repos and scopes</text>
+<path d="M180 272L180 326" fill="none" stroke="var(--fl)" stroke-width="1.5" marker-end="url(#arr-flow-en)"/>
+<text x="192" y="303" text-anchor="start" font-size="12" font-weight="400" fill="var(--fm)">list of skill folders</text>
+<path d="M180 378L180 432" fill="none" stroke="var(--fl)" stroke-width="1.5" marker-end="url(#arr-flow-en)"/>
+<text x="192" y="409" text-anchor="start" font-size="12" font-weight="400" fill="var(--fm)">links created</text>
+<path d="M180 484L180 538" fill="none" stroke="var(--fl)" stroke-width="1.5" marker-end="url(#arr-flow-en)"/>
+<text x="192" y="515" text-anchor="start" font-size="12" font-weight="400" fill="var(--fm)">each link&#x27;s original</text>
+</svg>
+</figure>
+<div class="scroll" tabindex="0"><table><thead><tr><th>Step</th><th>Reads</th><th>Creates</th><th>Detailed design (Korean)</th></tr></thead><tbody><tr><td>Select</td><td><code>picker.html</code></td><td><code>picker-selection.json</code></td><td><a href="design/picker/dataflow.md">Selection page</a></td></tr><tr><td>Set up</td><td><code>picker-selection.json</code></td><td>The two setup files</td><td><a href="design/setup-config/dataflow.md">Setup files</a></td></tr><tr><td>Download</td><td>The setup files</td><td><code>works/&lt;repo&gt;</code></td><td><a href="design/repo-install/dataflow.md">Repository install</a></td></tr><tr><td>Link</td><td>The list of skill folders</td><td>Links in the tool folders</td><td><a href="design/link-management/dataflow.md">Link management</a></td></tr><tr><td>Record and check</td><td>The new links</td><td><code>~/.openskill/install-links</code>, broken link count</td><td><a href="design/snapshot-report/dataflow.md">State records</a></td></tr></tbody></table></div>
+</article>
+<article class="card"><h3 id="en-global-and-local-links">Global and local links</h3>
+<figure><svg class="fig" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 324" role="img" aria-label="Link structure: tool folders in your home folder and in the project both point to one original">
+<defs><marker id="arr-links-en" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="var(--fl)"/></marker></defs>
+<rect x="80" y="8" width="200" height="52" rx="7" fill="var(--ff)" stroke="var(--fl)"/>
+<text x="180" y="30" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fi)">One original</text>
+<text x="180" y="48" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fm)">works/archify</text>
+<rect x="8" y="116" width="166" height="200" rx="7" fill="var(--fb)" stroke="var(--fl)" stroke-dasharray="5 4"/>
+<text x="91" y="138" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fi)">Global: home folder</text>
+<rect x="186" y="116" width="166" height="200" rx="7" fill="var(--fb)" stroke="var(--fl)" stroke-dasharray="5 4"/>
+<text x="269" y="138" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fi)">Local: project</text>
+<rect x="18" y="150" width="146" height="32" rx="7" fill="var(--ff)" stroke="var(--fl)"/>
+<text x="91" y="171" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fi)">~/.claude/skills</text>
+<rect x="18" y="190" width="146" height="32" rx="7" fill="var(--ff)" stroke="var(--fl)"/>
+<text x="91" y="211" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fi)">~/.agents/skills</text>
+<rect x="18" y="230" width="146" height="32" rx="7" fill="var(--ff)" stroke="var(--fl)"/>
+<text x="91" y="251" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fi)">~/.cursor/skills</text>
+<rect x="18" y="270" width="146" height="32" rx="7" fill="var(--ff)" stroke="var(--fl)"/>
+<text x="91" y="291" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fi)">~/.gemini/…/skills</text>
+<rect x="196" y="150" width="146" height="32" rx="7" fill="var(--ff)" stroke="var(--fl)"/>
+<text x="269" y="171" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fi)">.claude/skills</text>
+<rect x="196" y="190" width="146" height="32" rx="7" fill="var(--ff)" stroke="var(--fl)"/>
+<text x="269" y="211" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fi)">.agents/skills</text>
+<path d="M91 116L140 60" fill="none" stroke="var(--fl)" stroke-width="1.5" marker-end="url(#arr-links-en)"/>
+<text x="86" y="92" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fm)">links</text>
+<path d="M269 116L220 60" fill="none" stroke="var(--fl)" stroke-width="1.5" marker-end="url(#arr-links-en)"/>
+<text x="274" y="92" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fm)">links</text>
+</svg>
+</figure>
+<div class="scroll" tabindex="0"><table><thead><tr><th>Tool</th><th>Global folder</th><th>Local folder</th></tr></thead><tbody><tr><td>Claude</td><td><code>~/.claude/skills</code></td><td><code>.claude/skills</code></td></tr><tr><td>Codex, Cline, Gemini</td><td><code>~/.agents/skills</code></td><td><code>.agents/skills</code></td></tr><tr><td>Cursor</td><td><code>~/.cursor/skills</code></td><td><code>.agents/skills</code></td></tr><tr><td>Antigravity</td><td><code>~/.gemini/antigravity/skills</code></td><td><code>.agents/skills</code></td></tr></tbody></table></div>
+<p>Tools that share a folder also share its skills. For example, if you choose only Codex, Gemini sees the same skills.</p>
+</article>
+<article class="card"><h3 id="en-claude-plugins-are-installed-differently">Claude plugins are installed differently</h3>
+<p>Plugin repositories such as superpowers go into Claude through <code>claude plugin install</code>. Claude keeps its own copy, so editing the original in <code>works/</code> does not change Claude. Other tools link to the original.</p>
+</article>
+<article class="card"><h3 id="en-how-the-install-state-changes">How the install state changes</h3>
+<figure><svg class="fig" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 424" role="img" aria-label="State changes: not installed, installed, STALE after deselecting, removed by prune, or moved to a backup by uninstall">
+<defs><marker id="arr-states-en" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="var(--fl)"/></marker></defs>
+<rect x="90" y="8" width="180" height="48" rx="7" fill="var(--ff)" stroke="var(--fl)"/>
+<text x="180" y="37" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fi)">Not installed</text>
+<rect x="90" y="118" width="180" height="48" rx="7" fill="var(--fo)" stroke="var(--fl)"/>
+<text x="180" y="147" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fi)">Installed</text>
+<rect x="90" y="228" width="180" height="48" rx="7" fill="var(--fw)" stroke="var(--fl)"/>
+<text x="180" y="250" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fi)">STALE</text>
+<text x="180" y="268" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fm)">links still there</text>
+<rect x="90" y="338" width="180" height="48" rx="7" fill="var(--ff)" stroke="var(--fl)"/>
+<text x="180" y="367" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fi)">Links removed</text>
+<path d="M180 56L180 118" fill="none" stroke="var(--fl)" stroke-width="1.5" marker-end="url(#arr-states-en)"/>
+<text x="192" y="91" text-anchor="start" font-size="12" font-weight="400" fill="var(--fm)">install.sh</text>
+<path d="M180 166L180 228" fill="none" stroke="var(--fl)" stroke-width="1.5" marker-end="url(#arr-states-en)"/>
+<text x="192" y="201" text-anchor="start" font-size="12" font-weight="400" fill="var(--fm)">deselect</text>
+<path d="M180 276L180 338" fill="none" stroke="var(--fl)" stroke-width="1.5" marker-end="url(#arr-states-en)"/>
+<text x="192" y="311" text-anchor="start" font-size="12" font-weight="400" fill="var(--fm)">install.sh --prune</text>
+<path d="M90 142L40 142L40 362L90 362" fill="none" stroke="var(--fl)" stroke-width="1.5" marker-end="url(#arr-states-en)"/>
+<text x="40" y="410" text-anchor="start" font-size="12" font-weight="400" fill="var(--fm)">uninstall.sh (records kept in a backup)</text>
+</svg>
+</figure>
+<p>Deselecting a skill does not remove its links right away. They are only reported as STALE until you run <code>--prune</code>.</p>
+</article>
+<h2 id="en-7-update-and-remove">7. Update and remove</h2>
+<article class="card"><h3 id="en-update-the-originals">Update the originals</h3>
+<p><strong>Why:</strong> The originals stay as they were when first downloaded, until you update them.</p>
+<p><strong>Do this:</strong> Run this in your project folder.</p>
+<pre tabindex="0"><code>$R/install.sh --dry-run --update-clones
+$R/install.sh --update-clones</code></pre>
+<p><strong>What you should see:</strong> <code>Broken links: 0</code>.</p>
+</article>
+<article class="card"><h3 id="en-remove-a-skill-you-chose">Remove a skill you chose</h3>
+<p><strong>Why:</strong> Tools still see leftover links as skills.</p>
+<p><strong>Do this:</strong> Set the item back to <code>미설치</code> in the setup file, then run:</p>
+<pre tabindex="0"><code>$R/install.sh
+$R/install.sh --prune</code></pre>
+<p><strong>What you should see:</strong> The first command lists the links to remove as <code>STALE</code>. The second lists the removed links and Claude plugins as <code>pruned</code>. If you removed every skill you had left, the first command stops with <code>Nothing selected.</code>, so run only the <code>--prune</code> command.</p>
+<p><code>--prune</code> removes only plugins that <code>install.sh</code> installed and recorded. For plugins you installed yourself, or that were installed before this feature existed, run <code>claude plugin uninstall &lt;name&gt;</code>.</p>
+</article>
+<article class="card"><h3 id="en-remove-everything">Remove everything</h3>
+<p><strong>Why:</strong> To start over, or to stop using openskill. This covers the links in <strong>every project</strong>.</p>
+<p><strong>Do this:</strong> Check the preview, then run it for real.</p>
+<pre tabindex="0"><code>$R/uninstall.sh --dry-run
+$R/uninstall.sh</code></pre>
+<p><strong>What you should see:</strong> <code>done fails=0 backup=...</code>. The records you need to undo it are kept in <code>~/.openskill-backup/</code>.</p>
+<p>This also removes the install helper, <code>openskill</code>. To keep it, add <code>--keep openskill</code> to both commands. To add it again, run <code>./bootstrap.sh</code>. The downloaded originals and the global setup file stay. To move them out too, add <code>--purge-store --purge-setup</code>.</p>
+</article>
+<h2 id="en-8-try-it-safely">8. Try it safely</h2>
+<article class="card"><h3 id="en-venv-alone-does-not-isolate-the-install">.venv alone does not isolate the install</h3>
+<p>A Python virtual environment (<code>.venv</code>) only separates Python packages. openskill installs into your home folder (<code>HOME</code>), so you need a <strong>fake home folder</strong> inside <code>.venv</code>, with <code>HOME</code> pointing to it.</p>
+</article>
+<article class="card"><h3 id="en-make-a-test-box">Make a test box</h3>
+<p><strong>Why:</strong> You can try everything from install to uninstall without touching your real AI tool settings.</p>
+<p><strong>Do this:</strong> Run this in an empty folder <strong>outside</strong> the openskill repository.</p>
+<pre tabindex="0"><code>python3 -m venv .venv
+BOX="$PWD/.venv/box"
+mkdir -p "$BOX/home" "$BOX/project"
+git clone https://github.com/trhezilnuk-git/openskill.git "$BOX/repo"
+cd "$BOX/project"
+box() { env -i PATH="$PATH" LANG="$LANG" HOME="$BOX/home" "$@"; }
+box "$BOX/repo/bootstrap.sh" --dry-run</code></pre>
+<p><strong>What you should see:</strong> Every path in the <code>link</code> lines is under <code>.venv/box/home</code>. If you see any other path, stop. If they are right, run it for real.</p>
+<pre tabindex="0"><code>box "$BOX/repo/bootstrap.sh"</code></pre>
+</article>
+<article class="card"><h3 id="en-install-and-uninstall-inside-the-box">Install and uninstall inside the box</h3>
+<p><strong>Do this:</strong> Continue in the same terminal. Two seconds after the server starts, the page from <a href="#en-5-install-from-the-web-page">Install from the web page</a> opens.</p>
+<pre tabindex="0"><code>(sleep 2; open "$BOX/home/.openskill/open-8765.html") &amp;
+box python3 "$BOX/repo/scripts/serve-picker.py"</code></pre>
+<p>In the printed <code>open: ~/.openskill/...</code>, <code>~</code> means the home folder inside the box. If you copy it, your terminal looks in your real home folder, so use the <code>$BOX/home/...</code> path above to open the page again.</p>
+<p>After installing, stop the server with <code>Ctrl-C</code> and uninstall inside the box.</p>
+<pre tabindex="0"><code>box "$BOX/repo/uninstall.sh" --dry-run
+box "$BOX/repo/uninstall.sh"</code></pre>
+<p><strong>What you should see:</strong> Your real <code>~/.claude/skills</code> is unchanged. When you are done, move the whole <code>.venv</code> folder to the trash.</p>
+</article>
+<article class="card"><h3 id="en-results-from-this-method">Results from this method</h3>
+<p>Tested on 2026-12-27 on macOS with commit <code>17ee294</code>, with Claude, Codex, Gemini, Antigravity and Cursor selected.</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th>Checked</th><th>Result</th></tr></thead><tbody><tr><td>Install 4 repositories (3 global, 1 local)</td><td>4/4 processed, 0 broken links, 0 conflicts</td></tr><tr><td>Install again</td><td>No change in the installed state</td></tr><tr><td>Deselect archify</td><td>4 STALE links reported, 4 removed by <code>--prune</code></td></tr><tr><td>Uninstall</td><td>55 links removed, 0 failures</td></tr><tr><td>Skill links and settings in the real home folder</td><td>Same before and after</td></tr></tbody></table></div>
+<p>We did not check that the AI tools use the skills in a conversation. Only Gemini was checked, by listing the skills with <code>gemini skills list</code>. The local skill appeared only after the folder was trusted.</p>
+</article>
+<h2 id="en-9-cautions">9. Cautions</h2>
+<article class="card"><h3 id="en-do-not-move-or-delete-the-repository">Do not move or delete the repository</h3>
+<p>The links point into <code>works/</code>, so they would all break. If you moved it, run <code>./bootstrap.sh</code>, then run <code>install.sh --link-only</code> in each project where you installed skills.</p>
+</article>
+<article class="card"><h3 id="en-global-choices-affect-every-project">Global choices affect every project</h3>
+<p>If you remove a global skill in one project, it is gone from the others too. Choose local for a skill you need in only one place.</p>
+</article>
+<article class="card"><h3 id="en-skills-are-instructions-written-by-other-people">Skills are instructions written by other people</h3>
+<p>Your AI reads and follows them, and Claude plugins can include hooks that run commands automatically. Look at a repository before you install it.</p>
+</article>
+<article class="card"><h3 id="en-run-bootstrap-again-after-editing-agentsmd">Run bootstrap again after editing AGENTS.md</h3>
+<p>The install helper is built from <code>AGENTS.md</code>. Run <code>./bootstrap.sh</code> after an edit to apply it.</p>
+</article>
+<h2 id="en-10-common-problems">10. Common problems</h2>
+<article class="card"><h3 id="en-저장소-폴더에는-설치하지-않는다-will-not-install-into-the-repository-folder">"저장소 폴더에는 설치하지 않는다" (will not install into the repository folder)</h3>
+<p>You ran it in the openskill repository or a folder inside it. Go to the project where you want the skills and run it again.</p>
+</article>
+<article class="card"><h3 id="en-전역-설정-파일이-없음-no-global-setup-file">"전역 설정 파일이 없음" (no global setup file)</h3>
+<p>You have not chosen any skills yet. Start with <a href="#en-4-install-skills-in-a-project">Install skills in a project</a>.</p>
+</article>
+<article class="card"><h3 id="en-다른-설치가-실행-중-another-install-is-running">"다른 설치가 실행 중" (another install is running)</h3>
+<p>You are installing from the terminal and the web page at the same time. Wait for the first one to finish, then run it again.</p>
+</article>
+<article class="card"><h3 id="en-a-conflict-line-appears">A CONFLICT line appears</h3>
+<p>A skill with the same name already exists, so it was not overwritten. The <a href="../skill-name-conflicts.md">name conflict decisions</a> (in Korean) say which one to use.</p>
+</article>
+<article class="card"><h3 id="en-gemini-does-not-show-local-skills">Gemini does not show local skills</h3>
+<p>Gemini reads local skills only in folders you trust. Run <code>gemini</code> in that project folder, choose to trust it, then check with <code>gemini skills list</code>.</p>
+</article></div>
+</main>
+</div>
+<script>
+(() => {
+  const root = document.documentElement;
+  const stored = (key, value) => { try { return value === undefined ? localStorage.getItem(key) : localStorage.setItem(key, value); } catch { return null; } };
+  const setLang = (lang) => {
+    root.dataset.lang = root.lang = lang;
+    document.title = lang === "ko" ? "openskill 안내" : "openskill guide";
+    document.querySelectorAll("[data-set-lang]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.setLang === lang)));
+  };
+  // A link into one language opens that language.
+  const fromHash = () => (/^#(ko|en)-/.exec(decodeURIComponent(location.hash)) || [])[1];
+  const follow = () => { const lang = fromHash(); if (lang) { setLang(lang); document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView(); } };
+  setLang(fromHash() || (stored("openskill-lang") === "en" ? "en" : "ko"));
+  addEventListener("hashchange", follow); follow();
+  document.querySelectorAll("[data-set-lang]").forEach((b) => b.addEventListener("click", () => { setLang(b.dataset.setLang); stored("openskill-lang", b.dataset.setLang); }));
+  const theme = stored("openskill-theme"); if (theme === "light" || theme === "dark") root.dataset.theme = theme;
+  document.getElementById("theme").addEventListener("click", () => {
+    const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark"; stored("openskill-theme", root.dataset.theme);
+  });
+  const toggle = document.getElementById("md-toggle"), md = document.getElementById("md");
+  toggle.hidden = false;
+  toggle.addEventListener("click", () => {
+    md.hidden = !md.hidden; toggle.setAttribute("aria-expanded", String(!md.hidden));
+    toggle.querySelector('[lang="ko"]').textContent = md.hidden ? "Markdown 보기" : "Markdown 닫기";
+    toggle.querySelector('[lang="en"]').textContent = md.hidden ? "Show Markdown" : "Hide Markdown";
+    if (!md.hidden) md.scrollIntoView({ block: "start" });
+  });
+})();
+</script>
+</body>
+</html>

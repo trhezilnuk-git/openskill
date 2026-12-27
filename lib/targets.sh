@@ -98,6 +98,39 @@ stale_links() {
   [ "$stale" -eq 0 ] || [ "$PRUNE" = 1 ] || log "  remove with --prune (see AGENTS.md)"
 }
 
+# stale_plugins <selected> : the same for Claude plugins recorded in PLUGIN_FILE. Reports
+# them; with PRUNE=1 uninstalls them (plugin data kept). A failed uninstall stays recorded.
+stale_plugins() {
+  local selected="$1" id cscope base repo scope stale=0 pruned=0 tmp
+  [ -f "$PLUGIN_FILE" ] || return 0
+  tmp="$(mktemp)"
+  while IFS=$'\t' read -r id cscope base repo; do
+    scope=""
+    if [ "$cscope" = user ]; then scope=global; elif [ "$base" = "$PROJECT_DIR" ]; then scope=local; fi
+    if [ -z "$scope" ] || grep -qxF -- "$scope|$repo" <<< "$selected"; then
+      printf '%s\t%s\t%s\t%s\n' "$id" "$cscope" "$base" "$repo" >> "$tmp"; continue
+    fi
+    # Already removed by hand: --prune drops the record.
+    if ! plugin_installed "$id" "$cscope" "$base"; then
+      [ "$PRUNE" = 1 ] && [ "$DRY_RUN" = 0 ] || printf '%s\t%s\t%s\t%s\n' "$id" "$cscope" "$base" "$repo" >> "$tmp"
+      continue
+    fi
+    stale=$((stale + 1))
+    if [ "$PRUNE" = 1 ] && [ "$DRY_RUN" = 0 ] && [ "$LINK_ONLY" = 0 ]; then
+      if (cd "$base" && claude plugin uninstall "$id" --scope "$cscope" --keep-data) </dev/null; then
+        pruned=$((pruned + 1)); log "  pruned claude plugin $id ($cscope)"; continue
+      fi
+      warn "STALE (kept, claude plugin uninstall failed): claude plugin $id ($repo)"
+    else
+      warn "STALE ($repo not selected for $scope): claude plugin $id"
+    fi
+    printf '%s\t%s\t%s\t%s\n' "$id" "$cscope" "$base" "$repo" >> "$tmp"
+  done < "$PLUGIN_FILE"
+  if [ "$PRUNE" = 1 ] && [ "$DRY_RUN" = 0 ]; then mv "$tmp" "$PLUGIN_FILE"; else rm -f "$tmp"; fi
+  log "Stale plugins: $stale (pruned $pruned)"
+  [ "$stale" -eq 0 ] || [ "$PRUNE" = 1 ] || log "  remove with --prune (see AGENTS.md)"
+}
+
 # Reports broken links recorded in STATE_FILE; returns non-zero if any.
 verify_links() {
   local dest repo broken=0

@@ -45,6 +45,20 @@ record_link() {
   mv "$tmp" "$STATE_FILE"
 }
 
+# PLUGIN_FILE lines: plugin-id<TAB>claude-scope<TAB>base<TAB>repo, one per Claude plugin
+# install.sh installed. --prune removes only these, never a plugin the user added alone.
+plugin_recorded() {
+  [ -f "$PLUGIN_FILE" ] && grep -qxF -- "$(printf '%s\t%s\t%s\t%s' "$@")" "$PLUGIN_FILE"
+}
+record_plugin() {
+  if [ "$DRY_RUN" = 1 ] || [ "$LINK_ONLY" = 1 ]; then return 0; fi
+  local line tmp
+  line="$(printf '%s\t%s\t%s\t%s' "$@")"
+  tmp="$(mktemp)"
+  { [ ! -f "$PLUGIN_FILE" ] || grep -vxF -- "$line" "$PLUGIN_FILE" || true; printf '%s\n' "$line"; } > "$tmp"
+  mv "$tmp" "$PLUGIN_FILE"
+}
+
 # Merges the state file from its old in-repo location (<repo>/.install-links) once.
 migrate_state() {
   [ -f "${REPO_ROOT}/.install-links" ] || return 0

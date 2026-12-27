@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>openskill 안내</title>
+<!-- Built by docs/guide/build.py from docs/guide/ko.md and en.md. Edit those, not guide.html. -->
+<style>
+:root { --bg: #f1f4f8; --raised: #fff; --ink: #1b2230; --muted: #566074; --line: #d5dbe5; --accent: #1f5fd0; --accent-ink: #fff; --code: #eaeff5;
+  --fb: #fff; --fi: #1b2230; --fm: #566074; --fl: #7a8598; --fa: #e6efff; --ff: #eef2f7; --fo: #e3f3ea; --fw: #fff4d6; color-scheme: light; }
+:root[data-theme="dark"] { --bg: #0b1120; --raised: #131c30; --ink: #e2e8f0; --muted: #a3b1c4; --line: #33415c; --accent: #60a5fa; --accent-ink: #0b1120; --code: #020617;
+  --fb: #131c30; --fi: #e2e8f0; --fm: #a3b1c4; --fl: #7487a0; --fa: #172a4a; --ff: #1c2740; --fo: #12301f; --fw: #3a2d0c; color-scheme: dark; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0b1120; --raised: #131c30; --ink: #e2e8f0; --muted: #a3b1c4; --line: #33415c; --accent: #60a5fa; --accent-ink: #0b1120; --code: #020617;
+  --fb: #131c30; --fi: #e2e8f0; --fm: #a3b1c4; --fl: #7487a0; --fa: #172a4a; --ff: #1c2740; --fo: #12301f; --fw: #3a2d0c; color-scheme: dark; } }
+html[data-lang="ko"] [lang="en"], html[data-lang="en"] [lang="ko"], [hidden] { display: none !important; }
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-padding-top: 5rem; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.7 -apple-system, "Apple SD Gothic Neo", "Segoe UI", "Malgun Gothic", sans-serif; overflow-wrap: anywhere; }
+html[data-lang="ko"] body { word-break: keep-all; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+a { color: var(--accent); text-underline-offset: 3px; }
+code, pre { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .875em; }
+code { background: var(--code); border-radius: 4px; padding: .1em .3em; }
+pre { background: var(--code); border-radius: 6px; padding: .8rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { padding: 0; background: none; font-size: 1em; }
+header { position: sticky; top: 0; z-index: 2; background: var(--bg); border-bottom: 1px solid var(--line); }
+.bar { max-width: 74rem; margin: 0 auto; padding: .6rem 1rem; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.brand { font-weight: 700; color: var(--ink); text-decoration: none; margin-right: auto; }
+button { font: inherit; font-size: .875rem; min-height: 2.25rem; padding: .25rem .7rem; color: var(--ink); background: var(--raised); border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
+button[aria-pressed="true"], button[aria-expanded="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.layout { max-width: 74rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 2.5rem; }
+nav ol { list-style: none; margin: 0; padding: 0; position: sticky; top: 5rem; }
+nav a { display: block; padding: .3rem 0; color: var(--muted); text-decoration: none; }
+nav a:hover { color: var(--accent); }
+main { max-width: 50rem; }
+h1 { margin: 0; font-size: 1.9rem; line-height: 1.3; }
+h2 { margin: 3rem 0 1rem; font-size: 1.4rem; line-height: 1.4; }
+h3 { margin: 0 0 .5rem; font-size: 1.1rem; line-height: 1.5; }
+.card { background: var(--raised); border: 1px solid var(--line); border-radius: 8px; padding: 1.1rem 1.25rem; margin: 0 0 1rem; }
+.card > :last-child { margin-bottom: 0; }
+.scroll { overflow-x: auto; margin: 1rem 0; }
+table { border-collapse: collapse; width: 100%; font-size: .94rem; }
+th, td { text-align: left; vertical-align: top; padding: .5rem .8rem .5rem 0; border-bottom: 1px solid var(--line); min-width: 6rem; }
+td code { white-space: nowrap; }
+figure { margin: 1rem 0; }
+svg.fig { display: block; width: 100%; max-width: 27rem; margin: 0 auto; }
+#md { margin-bottom: 2rem; }
+#md pre { max-height: 70vh; overflow: auto; white-space: pre-wrap; border: 1px solid var(--line); margin: 0; }
+@media (max-width: 56rem) { .layout { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; } nav ol { position: static; } header { position: static; } html { scroll-padding-top: 1rem; } }
+@media print { header, nav { display: none; } .layout { display: block; } }
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <a class="brand" href="#top">openskill</a>
+  <span role="group" aria-label="Language / 언어"><button type="button" data-set-lang="ko" aria-pressed="true" lang="">한국어</button> <button type="button" data-set-lang="en" aria-pressed="false" lang="">English</button></span>
+  <button type="button" id="theme"><span lang="ko">밝기 바꾸기</span><span lang="en">Light / dark</span></button>
+  <button type="button" id="md-toggle" aria-expanded="false" aria-controls="md" hidden><span lang="ko">Markdown 보기</span><span lang="en">Show Markdown</span></button>
+</div></header>
+<div class="layout" id="top">
+<nav aria-label="목차 / Contents">
+<!--TOC-->
+</nav>
+<main>
+<section id="md" aria-label="Markdown" hidden>
+<!--MARKDOWN-->
+</section>
+<!--CONTENT-->
+</main>
+</div>
+<script>
+(() => {
+  const root = document.documentElement;
+  const stored = (key, value) => { try { return value === undefined ? localStorage.getItem(key) : localStorage.setItem(key, value); } catch { return null; } };
+  const setLang = (lang) => {
+    root.dataset.lang = root.lang = lang;
+    document.title = lang === "ko" ? "openskill 안내" : "openskill guide";
+    document.querySelectorAll("[data-set-lang]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.setLang === lang)));
+  };
+  // A link into one language opens that language.
+  const fromHash = () => (/^#(ko|en)-/.exec(decodeURIComponent(location.hash)) || [])[1];
+  const follow = () => { const lang = fromHash(); if (lang) { setLang(lang); document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView(); } };
+  setLang(fromHash() || (stored("openskill-lang") === "en" ? "en" : "ko"));
+  addEventListener("hashchange", follow); follow();
+  document.querySelectorAll("[data-set-lang]").forEach((b) => b.addEventListener("click", () => { setLang(b.dataset.setLang); stored("openskill-lang", b.dataset.setLang); }));
+  const theme = stored("openskill-theme"); if (theme === "light" || theme === "dark") root.dataset.theme = theme;
+  document.getElementById("theme").addEventListener("click", () => {
+    const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark"; stored("openskill-theme", root.dataset.theme);
+  });
+  const toggle = document.getElementById("md-toggle"), md = document.getElementById("md");
+  toggle.hidden = false;
+  toggle.addEventListener("click", () => {
+    md.hidden = !md.hidden; toggle.setAttribute("aria-expanded", String(!md.hidden));
+    toggle.querySelector('[lang="ko"]').textContent = md.hidden ? "Markdown 보기" : "Markdown 닫기";
+    toggle.querySelector('[lang="en"]').textContent = md.hidden ? "Show Markdown" : "Hide Markdown";
+    if (!md.hidden) md.scrollIntoView({ block: "start" });
+  });
+})();
+</script>
+</body>
+</html>

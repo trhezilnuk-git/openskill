@@ -72,7 +72,7 @@
   | F03 `build-picker.py` | `# 스킬`·`# 도구` 아래 모든 항목과 필드 | `sections`(머리 `## N. 이름`), `fields_of`(`- **필드**: 값`), `note_of` |
   | F03 `build-picker.py` | 설정 파일에서 체크 | `checks_of`. 샘플 자체의 체크는 읽지 않고, 두 설정 파일의 체크만 읽는다 |
   | F04 `install.sh` | 설정 파일(샘플의 복사본)의 `## N. 이름`과 체크 줄, `# AI 툴` 구역 | `parse_setup`, `parse_ai_tools`. 형식은 [F04 api_spec](../setup-config/api_spec.md) |
-  | 에이전트 | 샘플 전체 | `cp -n <저장소>/manifest-setup.md <파일>`로 설정 파일 생성, `diff`로 확인 |
+  | `scripts/selection.py apply` | 샘플 전체 | 샘플에 체크를 반영해 설정 파일 생성. 에이전트가 `diff`로 확인 |
 
 - 샘플이 바뀌면(항목 추가·설명 수정) 기존 설정 파일은 샘플의 "기존 설정 유지" 절차(항목 이름 기준으로 체크를 옮김)로 갱신한다. 절차 원본은 이 파일 머리글이다.
 

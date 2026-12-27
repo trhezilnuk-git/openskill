@@ -1,0 +1,33 @@
+<svg class="fig" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 424" role="img" aria-label="전체 구성도: 선택이 설정 파일 두 개에 저장되고, install.sh가 원본을 받아 툴 폴더에 링크한다">
+<style>svg.fig{--fb:#fff;--fi:#1b2230;--fm:#566074;--fl:#7a8598;--fa:#e6efff;--ff:#eef2f7;--fo:#e3f3ea;--fw:#fff4d6;font-family:-apple-system,"Apple SD Gothic Neo","Segoe UI","Malgun Gothic",sans-serif}
+@media (prefers-color-scheme:dark){svg.fig{--fb:#131c30;--fi:#e2e8f0;--fm:#a3b1c4;--fl:#7487a0;--fa:#172a4a;--ff:#1c2740;--fo:#12301f;--fw:#3a2d0c}}</style><rect width="360" height="424" fill="var(--fb)"/>
+<defs><marker id="arr-overview-ko" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="var(--fl)"/></marker></defs>
+<rect x="90" y="8" width="180" height="50" rx="7" fill="var(--fa)" stroke="var(--fl)"/>
+<text x="180" y="30" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fi)">고르기</text>
+<text x="180" y="48" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fm)">선택 화면 또는 AI</text>
+<rect x="8" y="104" width="166" height="56" rx="7" fill="var(--ff)" stroke="var(--fl)"/>
+<text x="91" y="126" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fi)">전역 설정 파일</text>
+<text x="91" y="144" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fm)">~/.openskill/</text>
+<rect x="186" y="104" width="166" height="56" rx="7" fill="var(--ff)" stroke="var(--fl)"/>
+<text x="269" y="126" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fi)">지역 설정 파일</text>
+<text x="269" y="144" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fm)">프로젝트 폴더</text>
+<rect x="90" y="206" width="180" height="50" rx="7" fill="var(--fa)" stroke="var(--fl)"/>
+<text x="180" y="228" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fi)">install.sh</text>
+<text x="180" y="246" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fm)">받고, 링크하고, 검사</text>
+<rect x="8" y="302" width="166" height="56" rx="7" fill="var(--ff)" stroke="var(--fl)"/>
+<text x="91" y="324" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fi)">스킬 원본</text>
+<text x="91" y="342" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fm)">works/</text>
+<rect x="186" y="302" width="166" height="56" rx="7" fill="var(--ff)" stroke="var(--fl)"/>
+<text x="269" y="324" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fi)">AI 툴의 스킬 폴더</text>
+<text x="269" y="342" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fm)">원본을 가리키는 링크</text>
+<path d="M140 58L91 104" fill="none" stroke="var(--fl)" stroke-width="1.5" marker-end="url(#arr-overview-ko)"/>
+<path d="M220 58L269 104" fill="none" stroke="var(--fl)" stroke-width="1.5" marker-end="url(#arr-overview-ko)"/>
+<path d="M91 160L140 206" fill="none" stroke="var(--fl)" stroke-width="1.5" marker-end="url(#arr-overview-ko)"/>
+<path d="M269 160L220 206" fill="none" stroke="var(--fl)" stroke-width="1.5" marker-end="url(#arr-overview-ko)"/>
+<path d="M140 256L91 302" fill="none" stroke="var(--fl)" stroke-width="1.5" marker-end="url(#arr-overview-ko)"/>
+<text x="70" y="284" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fm)">받기</text>
+<path d="M220 256L269 302" fill="none" stroke="var(--fl)" stroke-width="1.5" marker-end="url(#arr-overview-ko)"/>
+<text x="294" y="284" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fm)">링크 만들기</text>
+<path d="M269 358L269 390L91 390L91 358" fill="none" stroke="var(--fl)" stroke-width="1.5" marker-end="url(#arr-overview-ko)"/>
+<text x="180" y="410" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fm)">링크가 원본을 가리킴</text>
+</svg>

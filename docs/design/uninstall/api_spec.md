@@ -57,6 +57,7 @@ dry-run에서는 만들지 않는다. 초 단위 이름이라 같은 초에 두 
 | `uninstall.log` | 실행 출력 전체(`log`가 `tee -a`) | 전부 |
 | `before/`, `after/` | `snapshot.sh`의 출력 13개 | 시작 직후, 끝. 형식 원본은 [F07 api_spec](../snapshot-report/api_spec.md) 4.1절. 실패하면 `WARN: snapshot before failed`, `WARN: snapshot after failed`만 적고 계속 |
 | `install-links.orig` | 지우기 전 `install-links` 복사본 | 시작 직후(파일이 있을 때) |
+| `install-plugins.orig` | 지우기 전 `install-plugins` 복사본. 플러그인 제거에 성공하면 원본에서 그 줄을 뺀다(`forget_plugin`) | 시작 직후(파일이 있을 때) |
 | `removed-links.tsv` | `dest<TAB>링크 대상(readlink)<TAB>repo`, 지운 링크마다 한 줄 | 단계 1 |
 | `moved.tsv` | `원래 경로<TAB>백업 경로`, 옮긴 것마다 한 줄 | `stash`가 `mv`에 성공할 때마다 |
 | `files/<원래 절대 경로>` | 옮긴 실제 파일·폴더 | `stash` |

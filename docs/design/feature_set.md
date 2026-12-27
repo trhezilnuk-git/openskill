@@ -30,7 +30,7 @@
 
 ## 불일치 목록
 
-코드와 AGENTS.md, 문서끼리 다른 곳이다. 설계 문서에서는 고치지 않고 표시만 한다. 상태는 `남음`(아직 안 고쳐짐), `해결 (#8)`(1차 수정, main에 머지됨), `해결 (#9)`(2차 수정과 문서 정리), `해결 (#10)`(CRLF 수정), `해결 (#1)`(웹 설치 구현)다. 해결된 항목은 상세 문서 8절에서 뺐고 이 표에만 남긴다. 남은 항목의 상세는 링크한 문서 8절에 있다. 새 불일치를 찾으면 다음 번호(N26부터)를 붙이고 이 표와 해당 문서 8절에 함께 적는다.
+코드와 AGENTS.md, 문서끼리 다른 곳이다. 설계 문서에서는 고치지 않고 표시만 한다. 상태는 `남음`(아직 안 고쳐짐), `해결 (#8)`(1차 수정, main에 머지됨), `해결 (#9)`(2차 수정과 문서 정리), `해결 (#10)`(CRLF 수정), `해결 (#1)`(웹 설치 구현), `해결 (문서)`(코드 변경 없이 문서만 수정), `해결 (시험)`(`tests/prune_test.sh`가 확인)다. 해결된 항목은 상세 문서 8절에서 뺐고 이 표에만 남긴다. 남은 항목의 상세는 링크한 문서 8절에 있다. 새 불일치를 찾으면 다음 번호(N32부터)를 붙이고 이 표와 해당 문서 8절에 함께 적는다.
 
 | 번호 | 한 줄 요약 | 상태 | 상세 |
 |------|-----------|------|------|
@@ -59,6 +59,12 @@
 | N23 | reply-language 블록이 든 SKILL.md를 업스트림이 바꾸면 `--update-clones`의 `git pull`이 거부되어 갱신되지 않는다(경고만 나온다) | 해결 (#8) | [F05](repo-install/api_spec.md) |
 | N24 | `--update-clones`에서 clone에 reply-language 블록이 든 `SKILL.md`가 없으면 `ensure_clone`의 파이프가 1을 내 `install.sh`가 문구 없이 종료 1로 멈춘다(`pull`이 성공해도 같다) | 해결 (#8) | [F05](repo-install/api_spec.md) |
 | N25 | reply-language 블록을 넣고 뺄 때 SKILL.md의 CRLF 줄바꿈이 LF로 바뀌어, 업스트림이 그 파일을 바꾸면 `--update-clones`의 `git pull`이 여전히 거부된다 | 해결 (#10) | [F05](repo-install/api_spec.md) |
+| N26 | 기록 파일이 없는 첫 `bootstrap.sh` 실행에서 `awk: can't open file .../install-links`가 나온다(설치 결과는 정상, 종료 0) | 해결 (시험) | [F01](bootstrap/api_spec.md) |
+| N27 | 설정 파일을 에이전트가 `cp -n`으로 만든다고 적혀 있지만 실제로는 `selection.py apply`가 쓴다 | 해결 (문서) | [F04](setup-config/api_spec.md), [F02](manifest-catalog/api_spec.md) |
+| N28 | AGENTS.md의 Gemini 판정에 폴더 신뢰 조건이 없어, 신뢰하지 않은 프로젝트의 지역 스킬이 정상 설치되어도 목록에 나오지 않는다 | 해결 (문서) | [F07](snapshot-report/api_spec.md) |
+| N29 | 남은 스킬을 전부 `미설치`로 바꾸면 `install.sh --prune`이 `Nothing selected.`로 멈춰 링크가 남는다 | 해결 (시험) | [F04](setup-config/api_spec.md) |
+| N30 | `--prune`이 Claude 플러그인을 지우지 않아, 선택에서 뺀 플러그인형 스킬이 Claude에 남는다 | 해결 (시험) | [F05](repo-install/api_spec.md) |
+| N31 | `install.sh`는 저장소 폴더 안의 프로젝트를 거절하지 않는다(`selection.py`와 웹 서버는 거절한다) | 해결 (시험) | [F04](setup-config/api_spec.md) |
 
 ## 상태값
 
