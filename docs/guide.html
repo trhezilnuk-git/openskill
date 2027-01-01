@@ -250,6 +250,52 @@ $R/install.sh --update-clones
 
 **되면 보이는 것:** `Broken links: 0`이 나옵니다.
 
+### 매일 자동 갱신
+
+![자동 갱신 흐름도: 매일 6시에 openskill 저장소, 스킬 원본과 플러그인을 차례로 갱신하고 결과를 기록해 알린다](fig-update.ko.svg)
+
+**왜 하나:** 등록해 두면 매일 오전 6시에 openskill 저장소, 설치한 스킬의 원본, Claude 플러그인을 묻지 않고 최신으로 바꿉니다. macOS에서만 됩니다.
+
+**할 일:** 한 번만 등록합니다. 시각은 `--at 07:30`처럼 바꿀 수 있습니다.
+
+```bash
+$R/schedule.sh install
+$R/schedule.sh status
+```
+
+오늘 6시가 지났으면 바로 첫 갱신이 시작됩니다. `openskill-update`가 문서 폴더에 접근하려 한다는 창이 나오면 **허용**을 누릅니다.
+
+**되면 보이는 것:** `등록됨: 매일 06:00`이 나오고, 갱신이 끝나면 `12개 갱신` 같은 알림이 뜹니다. 잠자기 중이었으면 깨어난 뒤, 꺼져 있었으면 다음 로그인 때 실행됩니다.
+
+| 하고 싶은 일 | 명령 |
+|---|---|
+| 지금 바로 갱신 | `$R/schedule.sh run` |
+| 마지막 결과 보기 | `$R/schedule.sh status` |
+| 자동 갱신 끄기 | `$R/schedule.sh remove` |
+
+새로 설치하지는 않습니다. 하나가 실패해도 나머지는 계속 갱신하고, 받지 못한 저장소는 이전 상태로 남습니다. 직접 고친 스킬 파일은 덮어쓰지 않습니다.
+
+**주의:** 다른 사람이 바꾼 지시문과 자동 실행 훅이 검토 없이 들어옵니다. 걱정되는 저장소는 아래 방법으로 빼 두세요.
+
+### 갱신 되돌리기
+
+**왜 하나:** 갱신한 뒤 스킬이 이상해졌을 때 이전 내용으로 돌립니다.
+
+**할 일:** 기록에서 이전 커밋(두 번째 칸)을 찾고, 그 저장소를 갱신에서 뺀 뒤 되돌립니다. 아래는 `impeccable`을 되돌리는 예입니다.
+
+```bash
+cat ~/.openskill/updates/*/changes.tsv
+echo impeccable &gt;&gt; ~/.openskill/update-hold
+git -C $R/works/impeccable reset --keep &lt;이전 커밋&gt;
+$R/install.sh --link-only
+```
+
+지역으로 설치한 스킬이면 마지막 명령을 그 스킬을 쓰는 프로젝트 폴더마다 실행합니다.
+
+**되면 보이는 것:** `Broken links: 0`이 나오고, 다음 갱신부터 `update-hold에 있어 건너뜀`으로 기록됩니다. 다시 갱신하려면 `update-hold`에서 그 줄을 지웁니다.
+
+`reset`이 실패하면 그 폴더에 고친 파일이 있다는 뜻입니다. `git -C $R/works/impeccable diff`로 확인합니다. `hallmark` 같은 일부 저장소에는 openskill이 `reply-language` 문단을 넣어 둡니다. 바뀐 것이 그 문단뿐이면 `git -C $R/works/hallmark checkout -- .`로 지우고 `reset`부터 다시 합니다. 문단은 `--link-only`가 다시 넣습니다. Claude 플러그인은 이 방법으로 되돌아가지 않으므로 `claude plugin disable &lt;이름&gt;`으로 끕니다.
+
 ### 고른 스킬 빼기
 
 **왜 하나:** 남은 링크도 툴에는 스킬로 보입니다.
@@ -278,7 +324,7 @@ $R/uninstall.sh
 
 **되면 보이는 것:** `done fails=0 backup=...`이 나옵니다. 되돌릴 기록은 `~/.openskill-backup/`에 남습니다.
 
-설치 도우미 `openskill`도 지워집니다. 남기려면 두 명령에 `--keep openskill`을 붙이고, 다시 넣으려면 `./bootstrap.sh`를 실행합니다. 받은 원본과 전역 설정 파일은 남습니다. 함께 치우려면 `--purge-store --purge-setup`을 붙입니다.
+설치 도우미 `openskill`과 매일 자동 갱신 등록도 지워집니다. 남기려면 두 명령에 `--keep openskill`을 붙이고, 다시 넣으려면 `./bootstrap.sh`를 실행합니다(자동 갱신은 `./schedule.sh install`). 받은 원본과 전역 설정 파일은 남습니다. 함께 치우려면 `--purge-store --purge-setup`을 붙입니다.
 
 ## 8. 안전하게 시험하기
 
@@ -570,6 +616,52 @@ $R/install.sh --update-clones
 
 **What you should see:** `Broken links: 0`.
 
+### Update automatically every day
+
+![Automatic update flow: every day at 6:00 it updates the openskill repository, then the originals and plugins, records the result and notifies you](fig-update.en.svg)
+
+**Why:** Once registered, this updates the openskill repository, the originals of your installed skills, and their Claude plugins every day at 6:00 a.m., without asking. macOS only.
+
+**Do this:** Register it once. To use another time, add an option such as `--at 07:30`.
+
+```bash
+$R/schedule.sh install
+$R/schedule.sh status
+```
+
+If it is already past 6:00 today, the first update starts right away. When a dialog says `openskill-update` wants to access your Documents folder, click **Allow**.
+
+**What you should see:** `등록됨: 매일 06:00` (registered, every day at 06:00). When an update finishes, a notification such as `12개 갱신` (12 updated) appears. If the computer was asleep, the update runs after it wakes. If it was off, it runs at the next login.
+
+| To do this | Run |
+|---|---|
+| Update right now | `$R/schedule.sh run` |
+| See the last result | `$R/schedule.sh status` |
+| Turn automatic updates off | `$R/schedule.sh remove` |
+
+It never installs anything new. If one item fails, the others are still updated. A repository that could not be downloaded stays as it was. Skill files you edited are not overwritten.
+
+**Caution:** Instructions and automatic hooks changed by other people arrive without a review. Hold back any repository you are worried about, as shown below.
+
+### Undo an update
+
+**Why:** To go back when a skill misbehaves after an update.
+
+**Do this:** Find the previous commit (second column) in the records, hold the repository back from updates, then reset it. This example uses `impeccable`.
+
+```bash
+cat ~/.openskill/updates/*/changes.tsv
+echo impeccable &gt;&gt; ~/.openskill/update-hold
+git -C $R/works/impeccable reset --keep &lt;previous commit&gt;
+$R/install.sh --link-only
+```
+
+For a skill installed for a project (`지역`), run the last command in each project folder that uses it.
+
+**What you should see:** `Broken links: 0`. Later updates record `update-hold에 있어 건너뜀` (skipped because it is held). To update it again, delete its line from `update-hold`.
+
+If `reset` fails, that folder has edited files. Check them with `git -C $R/works/impeccable diff`. openskill adds a `reply-language` paragraph to some repositories, such as `hallmark`. If that paragraph is the only change, remove it with `git -C $R/works/hallmark checkout -- .` and start again from `reset`. `--link-only` puts the paragraph back. This does not roll back a Claude plugin. Turn it off with `claude plugin disable &lt;name&gt;`.
+
 ### Remove a skill you chose
 
 **Why:** Tools still see leftover links as skills.
@@ -598,7 +690,7 @@ $R/uninstall.sh
 
 **What you should see:** `done fails=0 backup=...`. The records you need to undo it are kept in `~/.openskill-backup/`.
 
-This also removes the install helper, `openskill`. To keep it, add `--keep openskill` to both commands. To add it again, run `./bootstrap.sh`. The downloaded originals and the global setup file stay. To move them out too, add `--purge-store --purge-setup`.
+This also removes the install helper, `openskill`, and the daily update schedule. To keep it, add `--keep openskill` to both commands. To add it again, run `./bootstrap.sh` (and `./schedule.sh install` for automatic updates). The downloaded originals and the global setup file stay. To move them out too, add `--purge-store --purge-setup`.
 
 ## 8. Try it safely
 
@@ -903,6 +995,54 @@ $R/install.sh</code></pre>
 $R/install.sh --update-clones</code></pre>
 <p><strong>되면 보이는 것:</strong> <code>Broken links: 0</code>이 나옵니다.</p>
 </article>
+<article class="card"><h3 id="ko-매일-자동-갱신">매일 자동 갱신</h3>
+<figure><svg class="fig" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 492" role="img" aria-label="자동 갱신 흐름도: 매일 6시에 openskill 저장소, 스킬 원본과 플러그인을 차례로 갱신하고 결과를 기록해 알린다">
+<defs><marker id="arr-update-ko" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="var(--fl)"/></marker></defs>
+<rect x="50" y="8" width="260" height="52" rx="7" fill="var(--fa)" stroke="var(--fl)"/>
+<text x="180" y="30" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fi)">1. 매일 오전 6시</text>
+<text x="180" y="48" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fm)">openskill-update.app</text>
+<rect x="50" y="114" width="260" height="52" rx="7" fill="var(--fa)" stroke="var(--fl)"/>
+<text x="180" y="136" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fi)">2. openskill 저장소 갱신</text>
+<text x="180" y="154" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fm)">git pull</text>
+<rect x="50" y="220" width="260" height="52" rx="7" fill="var(--fa)" stroke="var(--fl)"/>
+<text x="180" y="242" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fi)">3. 원본과 플러그인 갱신</text>
+<text x="180" y="260" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fm)">install.sh --update</text>
+<rect x="50" y="326" width="260" height="52" rx="7" fill="var(--ff)" stroke="var(--fl)"/>
+<text x="180" y="348" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fi)">4. 바뀐 내용 기록</text>
+<text x="180" y="366" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fm)">~/.openskill/updates/</text>
+<rect x="50" y="432" width="260" height="52" rx="7" fill="var(--fo)" stroke="var(--fl)"/>
+<text x="180" y="454" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fi)">5. 결과 알림</text>
+<text x="180" y="472" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fm)">갱신한 수, 실패한 이름</text>
+<path d="M180 60L180 114" fill="none" stroke="var(--fl)" stroke-width="1.5" marker-end="url(#arr-update-ko)"/>
+<text x="192" y="91" text-anchor="start" font-size="12" font-weight="400" fill="var(--fm)">오늘 아직 안 했으면</text>
+<path d="M180 166L180 220" fill="none" stroke="var(--fl)" stroke-width="1.5" marker-end="url(#arr-update-ko)"/>
+<text x="192" y="197" text-anchor="start" font-size="12" font-weight="400" fill="var(--fm)">새 스크립트로 계속</text>
+<path d="M180 272L180 326" fill="none" stroke="var(--fl)" stroke-width="1.5" marker-end="url(#arr-update-ko)"/>
+<text x="192" y="303" text-anchor="start" font-size="12" font-weight="400" fill="var(--fm)">이전과 이후 커밋</text>
+<path d="M180 378L180 432" fill="none" stroke="var(--fl)" stroke-width="1.5" marker-end="url(#arr-update-ko)"/>
+</svg>
+</figure>
+<p><strong>왜 하나:</strong> 등록해 두면 매일 오전 6시에 openskill 저장소, 설치한 스킬의 원본, Claude 플러그인을 묻지 않고 최신으로 바꿉니다. macOS에서만 됩니다.</p>
+<p><strong>할 일:</strong> 한 번만 등록합니다. 시각은 <code>--at 07:30</code>처럼 바꿀 수 있습니다.</p>
+<pre tabindex="0"><code>$R/schedule.sh install
+$R/schedule.sh status</code></pre>
+<p>오늘 6시가 지났으면 바로 첫 갱신이 시작됩니다. <code>openskill-update</code>가 문서 폴더에 접근하려 한다는 창이 나오면 <strong>허용</strong>을 누릅니다.</p>
+<p><strong>되면 보이는 것:</strong> <code>등록됨: 매일 06:00</code>이 나오고, 갱신이 끝나면 <code>12개 갱신</code> 같은 알림이 뜹니다. 잠자기 중이었으면 깨어난 뒤, 꺼져 있었으면 다음 로그인 때 실행됩니다.</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th>하고 싶은 일</th><th>명령</th></tr></thead><tbody><tr><td>지금 바로 갱신</td><td><code>$R/schedule.sh run</code></td></tr><tr><td>마지막 결과 보기</td><td><code>$R/schedule.sh status</code></td></tr><tr><td>자동 갱신 끄기</td><td><code>$R/schedule.sh remove</code></td></tr></tbody></table></div>
+<p>새로 설치하지는 않습니다. 하나가 실패해도 나머지는 계속 갱신하고, 받지 못한 저장소는 이전 상태로 남습니다. 직접 고친 스킬 파일은 덮어쓰지 않습니다.</p>
+<p><strong>주의:</strong> 다른 사람이 바꾼 지시문과 자동 실행 훅이 검토 없이 들어옵니다. 걱정되는 저장소는 아래 방법으로 빼 두세요.</p>
+</article>
+<article class="card"><h3 id="ko-갱신-되돌리기">갱신 되돌리기</h3>
+<p><strong>왜 하나:</strong> 갱신한 뒤 스킬이 이상해졌을 때 이전 내용으로 돌립니다.</p>
+<p><strong>할 일:</strong> 기록에서 이전 커밋(두 번째 칸)을 찾고, 그 저장소를 갱신에서 뺀 뒤 되돌립니다. 아래는 <code>impeccable</code>을 되돌리는 예입니다.</p>
+<pre tabindex="0"><code>cat ~/.openskill/updates/*/changes.tsv
+echo impeccable &gt;&gt; ~/.openskill/update-hold
+git -C $R/works/impeccable reset --keep &lt;이전 커밋&gt;
+$R/install.sh --link-only</code></pre>
+<p>지역으로 설치한 스킬이면 마지막 명령을 그 스킬을 쓰는 프로젝트 폴더마다 실행합니다.</p>
+<p><strong>되면 보이는 것:</strong> <code>Broken links: 0</code>이 나오고, 다음 갱신부터 <code>update-hold에 있어 건너뜀</code>으로 기록됩니다. 다시 갱신하려면 <code>update-hold</code>에서 그 줄을 지웁니다.</p>
+<p><code>reset</code>이 실패하면 그 폴더에 고친 파일이 있다는 뜻입니다. <code>git -C $R/works/impeccable diff</code>로 확인합니다. <code>hallmark</code> 같은 일부 저장소에는 openskill이 <code>reply-language</code> 문단을 넣어 둡니다. 바뀐 것이 그 문단뿐이면 <code>git -C $R/works/hallmark checkout -- .</code>로 지우고 <code>reset</code>부터 다시 합니다. 문단은 <code>--link-only</code>가 다시 넣습니다. Claude 플러그인은 이 방법으로 되돌아가지 않으므로 <code>claude plugin disable &lt;이름&gt;</code>으로 끕니다.</p>
+</article>
 <article class="card"><h3 id="ko-고른-스킬-빼기">고른 스킬 빼기</h3>
 <p><strong>왜 하나:</strong> 남은 링크도 툴에는 스킬로 보입니다.</p>
 <p><strong>할 일:</strong> 설정 파일에서 그 항목을 <code>미설치</code>로 바꾸고 실행합니다.</p>
@@ -917,7 +1057,7 @@ $R/install.sh --prune</code></pre>
 <pre tabindex="0"><code>$R/uninstall.sh --dry-run
 $R/uninstall.sh</code></pre>
 <p><strong>되면 보이는 것:</strong> <code>done fails=0 backup=...</code>이 나옵니다. 되돌릴 기록은 <code>~/.openskill-backup/</code>에 남습니다.</p>
-<p>설치 도우미 <code>openskill</code>도 지워집니다. 남기려면 두 명령에 <code>--keep openskill</code>을 붙이고, 다시 넣으려면 <code>./bootstrap.sh</code>를 실행합니다. 받은 원본과 전역 설정 파일은 남습니다. 함께 치우려면 <code>--purge-store --purge-setup</code>을 붙입니다.</p>
+<p>설치 도우미 <code>openskill</code>과 매일 자동 갱신 등록도 지워집니다. 남기려면 두 명령에 <code>--keep openskill</code>을 붙이고, 다시 넣으려면 <code>./bootstrap.sh</code>를 실행합니다(자동 갱신은 <code>./schedule.sh install</code>). 받은 원본과 전역 설정 파일은 남습니다. 함께 치우려면 <code>--purge-store --purge-setup</code>을 붙입니다.</p>
 </article>
 <h2 id="ko-8-안전하게-시험하기">8. 안전하게 시험하기</h2>
 <article class="card"><h3 id="ko-venv만으로는-격리되지-않습니다">.venv만으로는 격리되지 않습니다</h3>
@@ -1181,6 +1321,54 @@ $R/install.sh</code></pre>
 $R/install.sh --update-clones</code></pre>
 <p><strong>What you should see:</strong> <code>Broken links: 0</code>.</p>
 </article>
+<article class="card"><h3 id="en-update-automatically-every-day">Update automatically every day</h3>
+<figure><svg class="fig" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 492" role="img" aria-label="Automatic update flow: every day at 6:00 it updates the openskill repository, then the originals and plugins, records the result and notifies you">
+<defs><marker id="arr-update-en" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="var(--fl)"/></marker></defs>
+<rect x="50" y="8" width="260" height="52" rx="7" fill="var(--fa)" stroke="var(--fl)"/>
+<text x="180" y="30" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fi)">1. Every day at 6:00</text>
+<text x="180" y="48" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fm)">openskill-update.app</text>
+<rect x="50" y="114" width="260" height="52" rx="7" fill="var(--fa)" stroke="var(--fl)"/>
+<text x="180" y="136" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fi)">2. Update openskill itself</text>
+<text x="180" y="154" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fm)">git pull</text>
+<rect x="50" y="220" width="260" height="52" rx="7" fill="var(--fa)" stroke="var(--fl)"/>
+<text x="180" y="242" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fi)">3. Update skills and plugins</text>
+<text x="180" y="260" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fm)">install.sh --update</text>
+<rect x="50" y="326" width="260" height="52" rx="7" fill="var(--ff)" stroke="var(--fl)"/>
+<text x="180" y="348" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fi)">4. Record the changes</text>
+<text x="180" y="366" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fm)">~/.openskill/updates/</text>
+<rect x="50" y="432" width="260" height="52" rx="7" fill="var(--fo)" stroke="var(--fl)"/>
+<text x="180" y="454" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fi)">5. Notify you</text>
+<text x="180" y="472" text-anchor="middle" font-size="12" font-weight="400" fill="var(--fm)">count and failed names</text>
+<path d="M180 60L180 114" fill="none" stroke="var(--fl)" stroke-width="1.5" marker-end="url(#arr-update-en)"/>
+<text x="192" y="91" text-anchor="start" font-size="12" font-weight="400" fill="var(--fm)">if not done today</text>
+<path d="M180 166L180 220" fill="none" stroke="var(--fl)" stroke-width="1.5" marker-end="url(#arr-update-en)"/>
+<text x="192" y="197" text-anchor="start" font-size="12" font-weight="400" fill="var(--fm)">goes on with the new scripts</text>
+<path d="M180 272L180 326" fill="none" stroke="var(--fl)" stroke-width="1.5" marker-end="url(#arr-update-en)"/>
+<text x="192" y="303" text-anchor="start" font-size="12" font-weight="400" fill="var(--fm)">old and new commits</text>
+<path d="M180 378L180 432" fill="none" stroke="var(--fl)" stroke-width="1.5" marker-end="url(#arr-update-en)"/>
+</svg>
+</figure>
+<p><strong>Why:</strong> Once registered, this updates the openskill repository, the originals of your installed skills, and their Claude plugins every day at 6:00 a.m., without asking. macOS only.</p>
+<p><strong>Do this:</strong> Register it once. To use another time, add an option such as <code>--at 07:30</code>.</p>
+<pre tabindex="0"><code>$R/schedule.sh install
+$R/schedule.sh status</code></pre>
+<p>If it is already past 6:00 today, the first update starts right away. When a dialog says <code>openskill-update</code> wants to access your Documents folder, click <strong>Allow</strong>.</p>
+<p><strong>What you should see:</strong> <code>등록됨: 매일 06:00</code> (registered, every day at 06:00). When an update finishes, a notification such as <code>12개 갱신</code> (12 updated) appears. If the computer was asleep, the update runs after it wakes. If it was off, it runs at the next login.</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th>To do this</th><th>Run</th></tr></thead><tbody><tr><td>Update right now</td><td><code>$R/schedule.sh run</code></td></tr><tr><td>See the last result</td><td><code>$R/schedule.sh status</code></td></tr><tr><td>Turn automatic updates off</td><td><code>$R/schedule.sh remove</code></td></tr></tbody></table></div>
+<p>It never installs anything new. If one item fails, the others are still updated. A repository that could not be downloaded stays as it was. Skill files you edited are not overwritten.</p>
+<p><strong>Caution:</strong> Instructions and automatic hooks changed by other people arrive without a review. Hold back any repository you are worried about, as shown below.</p>
+</article>
+<article class="card"><h3 id="en-undo-an-update">Undo an update</h3>
+<p><strong>Why:</strong> To go back when a skill misbehaves after an update.</p>
+<p><strong>Do this:</strong> Find the previous commit (second column) in the records, hold the repository back from updates, then reset it. This example uses <code>impeccable</code>.</p>
+<pre tabindex="0"><code>cat ~/.openskill/updates/*/changes.tsv
+echo impeccable &gt;&gt; ~/.openskill/update-hold
+git -C $R/works/impeccable reset --keep &lt;previous commit&gt;
+$R/install.sh --link-only</code></pre>
+<p>For a skill installed for a project (<code>지역</code>), run the last command in each project folder that uses it.</p>
+<p><strong>What you should see:</strong> <code>Broken links: 0</code>. Later updates record <code>update-hold에 있어 건너뜀</code> (skipped because it is held). To update it again, delete its line from <code>update-hold</code>.</p>
+<p>If <code>reset</code> fails, that folder has edited files. Check them with <code>git -C $R/works/impeccable diff</code>. openskill adds a <code>reply-language</code> paragraph to some repositories, such as <code>hallmark</code>. If that paragraph is the only change, remove it with <code>git -C $R/works/hallmark checkout -- .</code> and start again from <code>reset</code>. <code>--link-only</code> puts the paragraph back. This does not roll back a Claude plugin. Turn it off with <code>claude plugin disable &lt;name&gt;</code>.</p>
+</article>
 <article class="card"><h3 id="en-remove-a-skill-you-chose">Remove a skill you chose</h3>
 <p><strong>Why:</strong> Tools still see leftover links as skills.</p>
 <p><strong>Do this:</strong> Set the item back to <code>미설치</code> in the setup file, then run:</p>
@@ -1195,7 +1383,7 @@ $R/install.sh --prune</code></pre>
 <pre tabindex="0"><code>$R/uninstall.sh --dry-run
 $R/uninstall.sh</code></pre>
 <p><strong>What you should see:</strong> <code>done fails=0 backup=...</code>. The records you need to undo it are kept in <code>~/.openskill-backup/</code>.</p>
-<p>This also removes the install helper, <code>openskill</code>. To keep it, add <code>--keep openskill</code> to both commands. To add it again, run <code>./bootstrap.sh</code>. The downloaded originals and the global setup file stay. To move them out too, add <code>--purge-store --purge-setup</code>.</p>
+<p>This also removes the install helper, <code>openskill</code>, and the daily update schedule. To keep it, add <code>--keep openskill</code> to both commands. To add it again, run <code>./bootstrap.sh</code> (and <code>./schedule.sh install</code> for automatic updates). The downloaded originals and the global setup file stay. To move them out too, add <code>--purge-store --purge-setup</code>.</p>
 </article>
 <h2 id="en-8-try-it-safely">8. Try it safely</h2>
 <article class="card"><h3 id="en-venv-alone-does-not-isolate-the-install">.venv alone does not isolate the install</h3>

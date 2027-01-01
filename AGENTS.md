@@ -20,7 +20,8 @@
 | [skill-name-conflicts.md](skill-name-conflicts.md) | 같은 이름의 스킬을 여러 저장소가 제공할 때 다른 툴에 링크할 쪽의 현재 결정과 바꾸는 방법 |
 | [skill-excludes.md](skill-excludes.md) | 설치하는 저장소 안에서도 링크하지 않을 스킬 목록(현재 ECC 99개: Django, 기타 언어, 네트워크/홈랩, ML/벤치마크/리서치, 콘텐츠/마케팅/비즈니스, 산업 운영/의료/과학). `install.sh`가 읽는다 |
 | `bootstrap.sh` | 이 문서의 "설치 요청 처리 절차"·"초기화 절차"로 전역 스킬 `openskill`(`~/.openskill/skill/openskill/SKILL.md`)을 만들고, 설치된 AI 툴의 전역 스킬 디렉토리에 링크한다. 옛 이름 `openskill-install`의 링크·기록·폴더가 있으면 우리 것만 지우고 옮긴다. 옛 상태 폴더 `~/.openskill-install`이 있으면 `~/.openskill`로 옮긴다(옮기기 전에는 모든 스크립트가 옛 폴더를 계속 쓴다). 이 문서를 고치면 다시 실행한다 |
-| `install.sh`, `lib/` | 위 문서를 따라 설치·링크하는 스크립트. 프로젝트 폴더에서 `<저장소>/install.sh`로 실행한다(저장소 폴더와 그 아래는 거절한다). 옵션: `--dry-run`(명령만 출력), `--link-only`(설치 생략, 링크 재생성), `--update-clones`(기존 clone을 `git pull --ff-only`), `--prune`(선택에서 빠진 저장소의 링크와 Claude 플러그인 삭제, 없으면 `STALE`로 보고만 함. 선택이 하나도 없어도 된다), `--project <폴더>`(기본값 현재 폴더). `--dry-run`이 아니면 `$OPENSKILL_HOME/lock`을 잡고, 잡혀 있으면 `다른 설치가 실행 중`으로 멈춘다 |
+| `install.sh`, `lib/` | 위 문서를 따라 설치·링크하는 스크립트. 프로젝트 폴더에서 `<저장소>/install.sh`로 실행한다(저장소 폴더와 그 아래는 거절한다). 옵션: `--dry-run`(명령만 출력), `--link-only`(설치 생략, 링크 재생성), `--update-clones`(기존 clone을 `git pull --ff-only`), `--update`(설치된 clone·Claude 플러그인·CLI만 갱신, 실패한 저장소는 건너뛰고 끝에 종료 1), `--local-only`(지역 스킬만 처리), `--prune`(선택에서 빠진 저장소의 링크와 Claude 플러그인 삭제, 없으면 `STALE`로 보고만 함. 선택이 하나도 없어도 된다), `--project <폴더>`(기본값 현재 폴더). `--dry-run`이 아니면 `$OPENSKILL_HOME/lock`을 잡고, 잡혀 있으면 `다른 설치가 실행 중`으로 멈춘다 |
+| `schedule.sh`, `scripts/daily-update.sh` | 매일 자동 갱신(macOS, 기본 06:00). `schedule.sh install [--at HH:MM]`·`status`·`run`·`remove`. openskill 저장소, 전역 선택, 지역 스킬이 있는 프로젝트를 `install.sh --update`로 갱신하고 `~/.openskill/updates/`에 기록한다. 계약은 [F10](docs/design/daily-update/api_spec.md) |
 | `uninstall.sh` | 설치한 것을 지우는 스크립트("초기화 절차"). 링크·플러그인만 삭제하고 실제 파일은 백업으로 옮긴다. `--dry-run`이 아니면 `install.sh`와 같은 잠금을 잡는다 |
 | `snapshot.sh` | 설치 상태(링크, 플러그인, 툴 디렉토리, 훅 등)를 파일로 남긴다. 실행끼리 `diff -r`로 비교한다 |
 | `tests/` | 스크립트 동작을 임시 HOME에서 확인하는 시험(`tests/*_test.sh`). 파일마다 통과하면 `PASS ...`를 출력하고 종료 0이다. 실제 HOME을 건드리지 않는다. 선택 계약은 `selection_test.sh`, 잠금은 `lock_test.sh`, 웹 서버는 `web_install_test.sh`가 확인한다 |
@@ -138,6 +139,16 @@
 - **웹에서 하지 않는 것**(터미널 경로로 넘긴다): Claude 전용 설치 도구 gstack·spec-kit·graphify(서버가 `terminal_only`로 거절), 도구 설치(`설치` 체크는 기록하고 "수동 필요"로 표시), `--update-clones`, `--prune`(`STALE` 줄만 보여 줌), 초기화, 토큰을 쓰는 로드 테스트, `install-report.md`.
 - **동시 실행**: 웹과 터미널 어느 쪽이든 설치 중이면 잠금 때문에 다른 쪽은 `다른 설치가 실행 중`으로 멈춘다.
 
+## 자동 갱신 절차
+
+사용자가 매일 자동 갱신을 켜거나 끄라고 하면 쓴다. 상세 계약은 [F10](docs/design/daily-update/api_spec.md)이다.
+
+1. **등록.** `<저장소>/schedule.sh install [--at HH:MM]`을 실행한다. 사용자가 요청했을 때만 등록하고, 설치 절차에서 임의로 켜지 않는다. 시각이 이미 지났으면 첫 갱신이 바로 시작되고, 모든 프로젝트의 스킬이 바뀔 수 있음을 먼저 알린다.
+2. **권한.** macOS가 `openskill-update`의 문서 폴더 접근을 물으면 사용자가 직접 허용한다. 에이전트가 대신 누르지 않는다.
+3. **확인.** `<저장소>/schedule.sh status`와 `~/.openskill/updates/<실행>/log`로 결과를 확인한다. `failed`이면 실패한 저장소와 원문을 보여 준다.
+4. **제외와 되돌리기.** `~/.openskill/update-hold`에 저장소 이름을 한 줄씩 적으면 갱신하지 않는다. 이전 커밋은 `changes.tsv`에 있다. 되돌리기는 사용자가 요청할 때만 한다.
+5. **해제.** `<저장소>/schedule.sh remove`. 저장소를 옮기면 `bootstrap.sh`를 실행한 뒤 다시 등록한다.
+
 ## 초기화 절차
 
 사용자가 설치한 스킬을 모두 지우거나 처음부터 다시 설치하려고 하면 이 순서를 따른다. `<저장소>/uninstall.sh`가 실행하며, 지우기 전에 반드시 승인을 받는다. 전역과 모든 프로젝트의 링크가 대상이다(`~/.openskill/install-links` 기준).
@@ -149,6 +160,7 @@
    - 전역 설정 파일 `~/.openskill/manifest-setup.local.md` (`--purge-setup`). 프로젝트 설정 파일은 지우지 않는다. `picker.html`은 설정 파일의 내용을 담지 않으므로 설정 파일을 지워도 `picker.html`에는 영향이 없다.
 2. **미리 본다.** `<저장소>/uninstall.sh --dry-run --keep <저장소> [옵션]` 결과(삭제할 링크 수, 옮길 폴더, 제거할 플러그인·마켓플레이스)를 보여 주고 승인을 받는다.
 3. **실행한다.** 같은 옵션으로 `<저장소>/uninstall.sh`를 실행한다. 스크립트는 다음을 한다.
+   - 해제: 매일 자동 갱신 등록(`schedule.sh remove`). `--keep openskill`이면 남긴다
    - 삭제: `install-links`에 적힌 링크, 이 저장소의 Claude 플러그인(`--keep-data`), 플러그인이 남지 않은 마켓플레이스(`claude-plugins-official` 제외), gstack이 `~/.claude/settings.json`에 넣은 훅(원본은 백업)
    - 이동(`~/.openskill-backup/<시각>/files/`): gstack 폴더(`.gstack-owned`), graphify, spec-kit 산출물, ECC rules, 옵션으로 고른 항목
    - 기록: `before/`·`after/` 스냅샷, `uninstall.log`, `removed-links.tsv`(링크 대상), `moved.tsv`(원래 위치)
@@ -232,6 +244,8 @@
  ├── scripts/selection.py          # 선택 검증·설정 파일 쓰기·멈춤 조건 줄 추출 (두 경로 공용)
  ├── scripts/serve-picker.py       # 웹 경로 서버
  ├── picker.html                   # 설치 요청 2단계 선택 화면 (생성 결과)
+ ├── schedule.sh                   # 매일 자동 갱신 등록·확인·해제 (macOS)
+ ├── scripts/daily-update.sh       # 매일 실행되는 갱신
  ├── uninstall.sh                  # 초기화 (백업 후 제거)
  ├── snapshot.sh                   # 설치 상태 기록
  ├── tests/                        # 임시 HOME에서 도는 시험 (*_test.sh)
@@ -245,6 +259,9 @@
  ├── install-plugins               # install.sh가 설치한 Claude 플러그인
  ├── lock/                         # 설치 잠금 (install.sh, uninstall.sh, selection.py apply, 서버. 실행 중만)
  ├── open-<port>.html              # 웹 경로 열기 파일 (서버 실행 중만, 0600)
+ ├── updates/                      # 자동 갱신 기록 (30일)
+ ├── update-hold                   # 갱신하지 않을 저장소 이름 (사용자가 만든다)
+ ├── openskill-update.app          # 자동 갱신 전용 앱 (schedule.sh install)
  ├── repo                          # 저장소 절대 경로 (bootstrap.sh 기록)
  └── skill/openskill/SKILL.md  # bootstrap.sh가 이 문서로 생성
 <프로젝트>/manifest-setup.local.md # 지역 설정: 지역 스킬

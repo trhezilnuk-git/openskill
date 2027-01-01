@@ -47,9 +47,17 @@ cp -n $R/manifest-setup.md manifest-setup.local.md                # 지역 스�
 ```bash
 $R/install.sh --dry-run          # 미리보기
 $R/install.sh                    # 설치
-$R/install.sh --update-clones    # 원본 최신화
+$R/install.sh --update           # 설치된 원본과 Claude 플러그인 최신화
 $R/install.sh --prune            # 선택에서 뺀 스킬의 링크와 Claude 플러그인 지우기
 $R/install.sh --link-only        # 링크만 다시 만들기
+```
+
+**매일 자동 갱신 (macOS):** 한 번 등록하면 매일 오전 6시에 이 저장소, 설치한 스킬 원본, Claude 플러그인을 묻지 않고 최신으로 바꿉니다. 문서 폴더 접근 창이 나오면 허용합니다.
+
+```bash
+$R/schedule.sh install   # 등록. 시각은 --at 07:30 처럼 바꾼다
+$R/schedule.sh status    # 마지막 결과
+$R/schedule.sh remove    # 해제
 ```
 
 **지우기:** AI에게 **"스킬 초기화해줘"** 라고 말하거나, `$R/uninstall.sh --dry-run`으로 확인한 뒤 `$R/uninstall.sh`를 실행합니다. 되돌릴 기록은 `~/.openskill-backup/`에 남습니다. 설치 도우미도 지워지므로 남기려면 `--keep openskill`을 붙입니다.
@@ -58,7 +66,7 @@ $R/install.sh --link-only        # 링크만 다시 만들기
 
 - **이 저장소를 옮기거나 지우면 모든 링크가 끊어집니다.** 옮겼다면 `./bootstrap.sh`를 실행하고, 스킬을 설치한 프로젝트마다 `install.sh --link-only`를 실행하세요.
 - 전역 선택과 초기화는 **모든 프로젝트**에 영향을 줍니다.
-- 스킬은 다른 사람이 쓴 지시문이고, Claude 플러그인은 명령을 자동 실행하는 훅을 포함할 수 있습니다. 설치하기 전에 저장소를 확인하세요.
+- 스킬은 다른 사람이 쓴 지시문이고, Claude 플러그인은 명령을 자동 실행하는 훅을 포함할 수 있습니다. 설치하기 전에 저장소를 확인하세요. 자동 갱신을 켜면 바뀐 내용이 검토 없이 들어옵니다. [되돌리는 방법](docs/guide/ko.md#갱신-되돌리기)이 안내서에 있습니다.
 - Claude 플러그인형 스킬은 Claude가 복사본을 따로 둡니다. 원본을 고쳐도 Claude에는 반영되지 않습니다.
 - `claude` 명령이 없으면 플러그인형 스킬은 스킬 파일만 연결되고 훅·에이전트·명령은 빠집니다.
 - 상태 폴더가 `~/.openskill-install`에서 `~/.openskill`로 바뀌었습니다. 예전부터 쓰던 컴퓨터는 저장소를 갱신한 뒤 `./bootstrap.sh`를 한 번 실행하세요.

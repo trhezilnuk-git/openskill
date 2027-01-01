@@ -184,6 +184,52 @@ $R/install.sh --update-clones
 
 **되면 보이는 것:** `Broken links: 0`이 나옵니다.
 
+### 매일 자동 갱신
+
+![자동 갱신 흐름도: 매일 6시에 openskill 저장소, 스킬 원본과 플러그인을 차례로 갱신하고 결과를 기록해 알린다](fig-update.ko.svg)
+
+**왜 하나:** 등록해 두면 매일 오전 6시에 openskill 저장소, 설치한 스킬의 원본, Claude 플러그인을 묻지 않고 최신으로 바꿉니다. macOS에서만 됩니다.
+
+**할 일:** 한 번만 등록합니다. 시각은 `--at 07:30`처럼 바꿀 수 있습니다.
+
+```bash
+$R/schedule.sh install
+$R/schedule.sh status
+```
+
+오늘 6시가 지났으면 바로 첫 갱신이 시작됩니다. `openskill-update`가 문서 폴더에 접근하려 한다는 창이 나오면 **허용**을 누릅니다.
+
+**되면 보이는 것:** `등록됨: 매일 06:00`이 나오고, 갱신이 끝나면 `12개 갱신` 같은 알림이 뜹니다. 잠자기 중이었으면 깨어난 뒤, 꺼져 있었으면 다음 로그인 때 실행됩니다.
+
+| 하고 싶은 일 | 명령 |
+|---|---|
+| 지금 바로 갱신 | `$R/schedule.sh run` |
+| 마지막 결과 보기 | `$R/schedule.sh status` |
+| 자동 갱신 끄기 | `$R/schedule.sh remove` |
+
+새로 설치하지는 않습니다. 하나가 실패해도 나머지는 계속 갱신하고, 받지 못한 저장소는 이전 상태로 남습니다. 직접 고친 스킬 파일은 덮어쓰지 않습니다.
+
+**주의:** 다른 사람이 바꾼 지시문과 자동 실행 훅이 검토 없이 들어옵니다. 걱정되는 저장소는 아래 방법으로 빼 두세요.
+
+### 갱신 되돌리기
+
+**왜 하나:** 갱신한 뒤 스킬이 이상해졌을 때 이전 내용으로 돌립니다.
+
+**할 일:** 기록에서 이전 커밋(두 번째 칸)을 찾고, 그 저장소를 갱신에서 뺀 뒤 되돌립니다. 아래는 `impeccable`을 되돌리는 예입니다.
+
+```bash
+cat ~/.openskill/updates/*/changes.tsv
+echo impeccable >> ~/.openskill/update-hold
+git -C $R/works/impeccable reset --keep <이전 커밋>
+$R/install.sh --link-only
+```
+
+지역으로 설치한 스킬이면 마지막 명령을 그 스킬을 쓰는 프로젝트 폴더마다 실행합니다.
+
+**되면 보이는 것:** `Broken links: 0`이 나오고, 다음 갱신부터 `update-hold에 있어 건너뜀`으로 기록됩니다. 다시 갱신하려면 `update-hold`에서 그 줄을 지웁니다.
+
+`reset`이 실패하면 그 폴더에 고친 파일이 있다는 뜻입니다. `git -C $R/works/impeccable diff`로 확인합니다. `hallmark` 같은 일부 저장소에는 openskill이 `reply-language` 문단을 넣어 둡니다. 바뀐 것이 그 문단뿐이면 `git -C $R/works/hallmark checkout -- .`로 지우고 `reset`부터 다시 합니다. 문단은 `--link-only`가 다시 넣습니다. Claude 플러그인은 이 방법으로 되돌아가지 않으므로 `claude plugin disable <이름>`으로 끕니다.
+
 ### 고른 스킬 빼기
 
 **왜 하나:** 남은 링크도 툴에는 스킬로 보입니다.
@@ -212,7 +258,7 @@ $R/uninstall.sh
 
 **되면 보이는 것:** `done fails=0 backup=...`이 나옵니다. 되돌릴 기록은 `~/.openskill-backup/`에 남습니다.
 
-설치 도우미 `openskill`도 지워집니다. 남기려면 두 명령에 `--keep openskill`을 붙이고, 다시 넣으려면 `./bootstrap.sh`를 실행합니다. 받은 원본과 전역 설정 파일은 남습니다. 함께 치우려면 `--purge-store --purge-setup`을 붙입니다.
+설치 도우미 `openskill`과 매일 자동 갱신 등록도 지워집니다. 남기려면 두 명령에 `--keep openskill`을 붙이고, 다시 넣으려면 `./bootstrap.sh`를 실행합니다(자동 갱신은 `./schedule.sh install`). 받은 원본과 전역 설정 파일은 남습니다. 함께 치우려면 `--purge-store --purge-setup`을 붙입니다.
 
 ## 8. 안전하게 시험하기
 

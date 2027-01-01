@@ -186,6 +186,52 @@ $R/install.sh --update-clones
 
 **What you should see:** `Broken links: 0`.
 
+### Update automatically every day
+
+![Automatic update flow: every day at 6:00 it updates the openskill repository, then the originals and plugins, records the result and notifies you](fig-update.en.svg)
+
+**Why:** Once registered, this updates the openskill repository, the originals of your installed skills, and their Claude plugins every day at 6:00 a.m., without asking. macOS only.
+
+**Do this:** Register it once. To use another time, add an option such as `--at 07:30`.
+
+```bash
+$R/schedule.sh install
+$R/schedule.sh status
+```
+
+If it is already past 6:00 today, the first update starts right away. When a dialog says `openskill-update` wants to access your Documents folder, click **Allow**.
+
+**What you should see:** `등록됨: 매일 06:00` (registered, every day at 06:00). When an update finishes, a notification such as `12개 갱신` (12 updated) appears. If the computer was asleep, the update runs after it wakes. If it was off, it runs at the next login.
+
+| To do this | Run |
+|---|---|
+| Update right now | `$R/schedule.sh run` |
+| See the last result | `$R/schedule.sh status` |
+| Turn automatic updates off | `$R/schedule.sh remove` |
+
+It never installs anything new. If one item fails, the others are still updated. A repository that could not be downloaded stays as it was. Skill files you edited are not overwritten.
+
+**Caution:** Instructions and automatic hooks changed by other people arrive without a review. Hold back any repository you are worried about, as shown below.
+
+### Undo an update
+
+**Why:** To go back when a skill misbehaves after an update.
+
+**Do this:** Find the previous commit (second column) in the records, hold the repository back from updates, then reset it. This example uses `impeccable`.
+
+```bash
+cat ~/.openskill/updates/*/changes.tsv
+echo impeccable >> ~/.openskill/update-hold
+git -C $R/works/impeccable reset --keep <previous commit>
+$R/install.sh --link-only
+```
+
+For a skill installed for a project (`지역`), run the last command in each project folder that uses it.
+
+**What you should see:** `Broken links: 0`. Later updates record `update-hold에 있어 건너뜀` (skipped because it is held). To update it again, delete its line from `update-hold`.
+
+If `reset` fails, that folder has edited files. Check them with `git -C $R/works/impeccable diff`. openskill adds a `reply-language` paragraph to some repositories, such as `hallmark`. If that paragraph is the only change, remove it with `git -C $R/works/hallmark checkout -- .` and start again from `reset`. `--link-only` puts the paragraph back. This does not roll back a Claude plugin. Turn it off with `claude plugin disable <name>`.
+
 ### Remove a skill you chose
 
 **Why:** Tools still see leftover links as skills.
@@ -214,7 +260,7 @@ $R/uninstall.sh
 
 **What you should see:** `done fails=0 backup=...`. The records you need to undo it are kept in `~/.openskill-backup/`.
 
-This also removes the install helper, `openskill`. To keep it, add `--keep openskill` to both commands. To add it again, run `./bootstrap.sh`. The downloaded originals and the global setup file stay. To move them out too, add `--purge-store --purge-setup`.
+This also removes the install helper, `openskill`, and the daily update schedule. To keep it, add `--keep openskill` to both commands. To add it again, run `./bootstrap.sh` (and `./schedule.sh install` for automatic updates). The downloaded originals and the global setup file stay. To move them out too, add `--purge-store --purge-setup`.
 
 ## 8. Try it safely
 

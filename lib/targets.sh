@@ -131,6 +131,20 @@ stale_plugins() {
   [ "$stale" -eq 0 ] || [ "$PRUNE" = 1 ] || log "  remove with --prune (see AGENTS.md)"
 }
 
+# drop_vanished <repo> : removes this repo's links whose skill is gone from its clone.
+drop_vanished() {
+  local dest repo tmp
+  [ -f "$STATE_FILE" ] || return 0
+  tmp="$(mktemp)"
+  while IFS=$'\t' read -r dest repo; do
+    if [ "$repo" = "$1" ] && [ -L "$dest" ] && [ ! -e "$dest" ] && [[ "$(readlink "$dest")" == "$STORE_DIR/$1"/* ]]; then
+      rm "$dest"; log "  removed $dest (원본에서 사라진 스킬)"; continue
+    fi
+    printf '%s\t%s\n' "$dest" "$repo" >> "$tmp"
+  done < "$STATE_FILE"
+  mv "$tmp" "$STATE_FILE"
+}
+
 # Reports broken links recorded in STATE_FILE; returns non-zero if any.
 verify_links() {
   local dest repo broken=0

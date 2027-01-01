@@ -15,10 +15,34 @@ plugin_installed() {
   awk -v i="$1" -v s="$2" '/❯/ { id = $2 } /Scope:/ { if (id == i && $2 == s) f = 1; id = "" } END { exit !f }' <<< "$listed"
 }
 
+# <repo> <base> : true when an earlier install left something for --update to work on.
+repo_installed() {
+  case "$1" in
+    gstack)   [ -d "$HOME/.claude/skills/gstack" ] ;;
+    graphify) [ -e "$2/.claude/skills/graphify" ] ;;
+    spec-kit) compgen -G "$2/.claude/skills/speckit*" >/dev/null ;;
+    # A clone alone is not enough: uninstall.sh keeps clones, and their links must not come back.
+    *)        [ -d "$STORE_DIR/$1" ] && { link_recorded "$1" "$2" || cut -f3,4 "$PLUGIN_FILE" 2>/dev/null | grep -qxF -- "$(printf '%s\t%s' "$2" "$1")"; } ;;
+  esac
+}
+# <repo> <base> : true when the repo owns a link in one of base's own tool directories.
+link_recorded() {
+  [ -f "$STATE_FILE" ] && awk -F'\t' -v r="$1" -v b="$2/." '$2 == r && index($1, b) == 1 { f = 1 } END { exit !f }' "$STATE_FILE"
+}
+
+# <plugin-id> <claude-scope> <base> : never installs, so a plugin the user removed stays removed.
+plugin_update() {
+  if [ "$DRY_RUN" = 0 ] && ! plugin_installed "$@"; then warn "$1: Claude 플러그인이 설치되어 있지 않음 - 건너뜀"; return 0; fi
+  if run_in "$3" claude plugin marketplace update "${1#*@}" && run_in "$3" claude plugin update "$1" --scope "$2"; then return 0; fi
+  # Remembered, not returned: the recipe must still collect links and put its stamps back.
+  warn "$1: Claude 플러그인 갱신 실패"; plugin_update_failed=1
+}
+
 # <marketplace-source|""> <plugin-id> <scope> <base> <repo>
 plugin_install() {
   local mkt="$1" id="$2" cscope base="$4"
   cscope="$(claude_scope "$3")"
+  if [ "$UPDATE" = 1 ]; then plugin_update "$id" "$cscope" "$base"; return; fi
   if [ -n "$mkt" ]; then
     run_in "$base" claude plugin marketplace add "$mkt" --scope "$cscope" \
       || warn "marketplace add failed for $mkt (already added?)"
@@ -56,6 +80,9 @@ plugin_repo() {
   ensure_clone "$repo" "$gh"
   if tool_on Claude && command -v claude >/dev/null 2>&1; then
     plugin_install "$mkt" "$id" "$scope" "$base" "$repo"
+  elif tool_on Claude && [ "$UPDATE" = 1 ] && grep -qF "\"$id\"" "$HOME/.claude/plugins/installed_plugins.json" 2>/dev/null; then
+    # Linking the folders too would give Claude every skill twice.
+    warn "$repo: claude CLI를 찾지 못해 플러그인을 갱신하지 못함"; plugin_update_failed=1
   elif tool_on Claude; then
     # No claude CLI: fall back to the repos' manual route, skill folders into .claude/skills.
     kind=skill
@@ -166,7 +193,7 @@ ensure_clone() {
   elif [ "$UPDATE_CLONES" = 1 ]; then
     # Strip reply-language blocks before pull so upstream edits to SKILL.md can ff.
     # Restore the same files if pull fails. Unmarked clones must not abort (pipefail).
-    local marked="" f
+    local marked="" failed="" f
     if [ "$DRY_RUN" != 1 ] && [ -d "$STORE_DIR/$1" ]; then
       marked="$(mktemp)"
       find "$STORE_DIR/$1" -name SKILL.md -type f -exec grep -l "$REPLY_LANG_BEGIN" {} + 2>/dev/null >"$marked" || true
@@ -196,6 +223,7 @@ PY
     if run git -C "$STORE_DIR/$1" pull --ff-only; then
       : # repo_* stamp_reply_language puts blocks back after a successful pull
     else
+      failed=1
       warn "$1: clone 갱신 실패 - 기존 clone을 그대로 씀"
       if [ -n "$marked" ] && [ -f "$marked" ]; then
         while IFS= read -r f; do
@@ -205,6 +233,7 @@ PY
       fi
     fi
     [ -z "$marked" ] || rm -f "$marked"
+    [ -z "$failed" ] || [ "$UPDATE" = 0 ]
   fi
 }
 
@@ -258,6 +287,7 @@ repo_gstack() {
   if [ "$scope" != "global" ]; then warn "gstack: 지역 설치 미지원 (프로젝트 적용은 './setup --team' 수동 실행)"; return 0; fi
   claude_required gstack || return 0
   [ -d "$dest" ] || run git clone --single-branch --depth 1 "$GIT_HOST/garrytan/gstack.git" "$dest"
+  [ "$UPDATE" = 0 ] || run git -C "$dest" pull --ff-only
   run_in "$dest" ./setup
   for e in "$HOME/.claude/skills"/*; do
     # Older setup made symlinks into the clone; newer setup copies folders marked .gstack-owned.
@@ -278,9 +308,12 @@ repo_spec_kit() {
   if [ "$scope" != "local" ]; then warn "spec-kit: 지역 전용 (전역 체크 무시)"; return 0; fi
   claude_required spec-kit || return 0
   if ! command -v specify >/dev/null 2>&1; then
+    if [ "$UPDATE" = 1 ]; then warn "spec-kit: specify CLI가 없어 건너뜀"; return 0; fi
     run uv tool install specify-cli --from "git+$GIT_HOST/github/spec-kit.git"
   fi
-  run_in "$base" specify init --here --force --integration claude
+  # init would overwrite files the project has edited since, so --update only upgrades the CLI.
+  if [ "$UPDATE" = 1 ]; then run uv tool upgrade specify-cli
+  else run_in "$base" specify init --here --force --integration claude; fi
   for e in "$base"/.claude/skills/speckit*; do
     [ -d "$e" ] || continue
     emit_source skill-nonclaude spec-kit "$e"; found=1
@@ -298,6 +331,7 @@ repo_ECC() {
   plugin_repo ECC affaan-m/ECC ecc affaan-m/ECC ecc@ecc "$scope" "$base"
   # Rules are Claude-format .md files; no other tool reads them.
   tool_on Claude || return 0
+  if [ "$UPDATE" = 1 ]; then log "  ECC rules는 고친 내용을 덮어쓸 수 있어 갱신하지 않음"; return 0; fi
   run mkdir -p "$base/.claude/rules/ecc"
   run cp -R "$STORE_DIR/ECC/rules/common" "$base/.claude/rules/ecc/"
 }
@@ -523,12 +557,15 @@ repo_graphify() {
   local scope="$1" base="$2"
   claude_required graphify || return 0
   if ! command -v graphify >/dev/null 2>&1; then
+    if [ "$UPDATE" = 1 ]; then warn "graphify: CLI가 없어 건너뜀"; return 0; fi
     run uv tool install graphifyy
     if [ "$DRY_RUN" != 1 ] && ! command -v graphify >/dev/null 2>&1; then
       warn "graphify: CLI가 PATH에 없음 - 'uv tool update-shell' 후 다시 실행"; return 0
     fi
   fi
-  if [ "$scope" = "global" ]; then
+  if [ "$UPDATE" = 1 ]; then
+    run uv tool upgrade graphifyy
+  elif [ "$scope" = "global" ]; then
     run_in "$base" graphify install --platform claude
   else
     run_in "$base" graphify install --project --platform claude
