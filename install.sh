@@ -4,10 +4,14 @@
 #   global file  $OPENSKILL_HOME/manifest-setup.local.md : AI tools, 전역 skills, tools
 #   project file <project>/manifest-setup.local.md       : 지역 skills
 #
-# Usage: <repo>/install.sh [--dry-run] [--link-only] [--update-clones] [--prune] [--project DIR]
+# Usage: <repo>/install.sh [--dry-run] [--link-only] [--update-clones] [--update] [--prune]
+#                          [--local-only] [--project DIR]
 #   --dry-run        print install commands; install and link nothing
 #   --link-only      skip install commands; only (re)collect and (re)link
 #   --update-clones  git pull --ff-only clones that already exist
+#   --update         bring what is installed up to date (clones, Claude plugins, CLIs); installs
+#                    nothing new, goes on after a failed repo and exits 1 at the end
+#   --local-only     process only the project file's 지역 skills
 #   --prune          remove links of repos no longer selected (reported as STALE otherwise)
 #   --project DIR    project root for 지역 skills (default: current directory)
 set -euo pipefail
@@ -20,7 +24,9 @@ STORE_DIR="${OPENSKILL_STORE:-$REPO_ROOT/works}"
 STATE_FILE="${OPENSKILL_HOME}/install-links"
 PLUGIN_FILE="${OPENSKILL_HOME}/install-plugins"
 GLOBAL_SETUP="${OPENSKILL_HOME}/manifest-setup.local.md"
+HOLD_FILE="${OPENSKILL_HOME}/update-hold"
 PROJECT_DIR="$PWD"
+LOCAL_ONLY=0
 
 # shellcheck source=lib/common.sh
 source "${REPO_ROOT}/lib/common.sh"
@@ -32,6 +38,8 @@ while [ $# -gt 0 ]; do
     --dry-run)       DRY_RUN=1 ;;
     --link-only)     LINK_ONLY=1 ;;
     --update-clones) UPDATE_CLONES=1 ;;
+    --update)        UPDATE=1; UPDATE_CLONES=1 ;;
+    --local-only)    LOCAL_ONLY=1 ;;
     --prune)         PRUNE=1 ;;
     --project)       [ $# -ge 2 ] || die "--project needs a directory"; PROJECT_DIR="$2"; shift ;;
     *)               die "Unknown option: $1" ;;
@@ -167,7 +175,7 @@ log "Global setup: $GLOBAL_SETUP"
 log "Project: $PROJECT_DIR (setup: $([ -f "$PROJECT_SETUP" ] && echo "$PROJECT_SETUP" || echo none))"
 log "dry-run=$DRY_RUN link-only=$LINK_ONLY update-clones=$UPDATE_CLONES store=$STORE_DIR"
 log "Link tools: $LINK_TOOLS"
-[ -n "$entries" ] || [ "$PRUNE" = 1 ] || die "Nothing selected. (선택에서 뺀 항목을 지우려면 --prune)"
+[ -n "$entries" ] || [ "$PRUNE" = 1 ] || [ "$UPDATE" = 1 ] || die "Nothing selected. (선택에서 뺀 항목을 지우려면 --prune)"
 # Before stale_links: a conflicted repo would otherwise count as unselected.
 conflicted="$(printf '%s\n' "$entries" | awk -F'|' '$2 == "conflict" {print $1}')"
 [ -z "$conflicted" ] || die "$(printf '%s ' $conflicted): 미설치와 다른 옵션이 함께 체크됨"
@@ -181,12 +189,18 @@ selected="$(printf '%s\n' "$entries" | awk -F'|' '$2 == "global" || $2 == "tool"
 stale_links "$selected"
 stale_plugins "$selected"
 if [ -z "$entries" ]; then
-  log "Nothing selected: --prune only."
+  if [ "$UPDATE" = 1 ]; then log "Nothing selected."; else log "Nothing selected: --prune only."; fi
   if [ "$DRY_RUN" = 1 ]; then log "Dry run complete."; else verify_links; fi
   exit 0
 fi
 
+[ "$LOCAL_ONLY" = 0 ] || entries="$(printf '%s\n' "$entries" | grep '|local$' || true)"
+# Tools are installed by hand, so --update leaves them alone.
+[ "$UPDATE" = 0 ] || entries="$(printf '%s\n' "$entries" | grep -v '|tool$' || true)"
+if [ -z "$entries" ]; then log "Nothing to process."; exit 0; fi
+
 installed_bases=()
+update_failed=""
 SOURCES_FILE="$(mktemp)"
 
 expected="$(printf '%s\n' "$entries" | wc -l | tr -d ' ')"
@@ -201,10 +215,25 @@ while IFS='|' read -r repo scope; do
   esac
   log "== $repo ($scope: $base)"
   : > "$SOURCES_FILE"
+  if [ "$UPDATE" = 1 ]; then
+    if grep -qxF -- "$repo" "$HOLD_FILE" 2>/dev/null; then log "  update-hold에 있어 건너뜀"; continue; fi
+    if ! repo_installed "$repo" "$base"; then warn "$repo: 아직 설치되지 않음 - 건너뜀"; continue; fi
+    # A subshell, so one failing repo ends only its own recipe. Not `( ) || ...`: that turns set -e off.
+    set +e; (set -e; install_repo "$repo" "$scope" "$base" < /dev/null; [ "$plugin_update_failed" = 0 ] || exit "$PARTIAL_RC"); rc=$?; set -e
+    if [ "$rc" -ne 0 ]; then warn "$repo: 갱신 실패 (코드 $rc)"; update_failed="$update_failed $repo"; fi
+    # The clone did move on a partial failure, so its links must follow it.
+    if [ "$rc" -ne 0 ] && [ "$rc" -ne "$PARTIAL_RC" ]; then continue; fi
+    if [ "$DRY_RUN" = 1 ]; then continue; fi
+    link_sources "$scope" "$base"
+    if [ -s "$SOURCES_FILE" ]; then drop_vanished "$repo"; fi
+    continue
+  fi
   # </dev/null: installers (npx, claude) must not consume the entry list on stdin.
   install_repo "$repo" "$scope" "$base" < /dev/null
   if [ "$DRY_RUN" = 1 ] || [ "$scope" = "tool" ]; then continue; fi
   link_sources "$scope" "$base"
+  # A clone that was put back to an older commit lacks the newer skills.
+  if [ "$LINK_ONLY" = 1 ] && [ -s "$SOURCES_FILE" ]; then drop_vanished "$repo"; fi
   installed_bases+=("$scope|$base")
 done <<< "$entries"
 
@@ -212,5 +241,7 @@ done <<< "$entries"
 [ "$processed" -eq "$expected" ] || die "processed $processed of $expected entries; the run stopped early"
 log "Processed $processed/$expected entries."
 
-if [ "$DRY_RUN" = 1 ]; then log "Dry run complete."; exit 0; fi
+if [ -n "$update_failed" ]; then log "Update failed:$update_failed"; fi
+if [ "$DRY_RUN" = 1 ]; then log "Dry run complete."; [ -z "$update_failed" ]; exit; fi
 verify_links
+[ -z "$update_failed" ]

@@ -134,6 +134,12 @@ if [ "$DRY_RUN" != 1 ]; then
   [ -f "$PLUGIN_FILE" ] && cp "$PLUGIN_FILE" "$B/install-plugins.orig"
 fi
 
+# Checked by the file under this $HOME, because launchctl's label is shared by every HOME of the user.
+if [ -e "$HOME/Library/LaunchAgents/com.openskill.daily-update.plist" ] && ! kept openskill; then
+  log "## 0. daily update schedule"
+  act "$REPO_ROOT/schedule.sh" remove
+fi
+
 log "## 1. symlinks recorded in $STATE_FILE"
 removed=0 skipped=0
 if [ -f "$STATE_FILE" ]; then

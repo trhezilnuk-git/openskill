@@ -20,6 +20,18 @@ WIDTH = 360  # figures are drawn at phone width so their text stays readable the
 # --- figures: boxes (x, y, w, h, kind, title, sub), arrows (points, label, label x, label y) ---
 # A title, sub or label is one string for both languages or a (ko, en) pair.
 FIGS = {
+    "update": (492, [
+        (50, 8, 260, 52, "act", ("1. 매일 오전 6시", "1. Every day at 6:00"), "openskill-update.app"),
+        (50, 114, 260, 52, "act", ("2. openskill 저장소 갱신", "2. Update openskill itself"), "git pull"),
+        (50, 220, 260, 52, "act", ("3. 원본과 플러그인 갱신", "3. Update skills and plugins"), "install.sh --update"),
+        (50, 326, 260, 52, "file", ("4. 바뀐 내용 기록", "4. Record the changes"), "~/.openskill/updates/"),
+        (50, 432, 260, 52, "ok", ("5. 결과 알림", "5. Notify you"), ("갱신한 수, 실패한 이름", "count and failed names")),
+    ], [
+        ([(180, 60), (180, 114)], ("오늘 아직 안 했으면", "if not done today"), 192, 91),
+        ([(180, 166), (180, 220)], ("새 스크립트로 계속", "goes on with the new scripts"), 192, 197),
+        ([(180, 272), (180, 326)], ("이전과 이후 커밋", "old and new commits"), 192, 303),
+        ([(180, 378), (180, 432)], None, 0, 0),
+    ]),
     "overview": (424, [
         (90, 8, 180, 50, "act", ("고르기", "Choose"), ("선택 화면 또는 AI", "selection page or AI")),
         (8, 104, 166, 56, "file", ("전역 설정 파일", "Global setup file"), "~/.openskill/"),

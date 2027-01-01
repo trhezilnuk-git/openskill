@@ -20,6 +20,7 @@
 | F07 | 상태 기록과 보고 | `snapshot-report` | 설치 상태를 파일로 남겨 실행끼리 비교하고, 그 결과로 설치보고서를 쓴다 | `snapshot.sh`, `tests/discrepancy2_test.sh`, AGENTS.md "설치 요청 처리 절차" 6~7단계 | F05, F06 | 확정 | [api_spec](snapshot-report/api_spec.md) · [dataflow](snapshot-report/dataflow.md) |
 | F08 | 초기화 | `uninstall` | 설치한 링크·플러그인·마켓플레이스를 지우고 실제 파일은 백업으로 옮기며, 되돌릴 기록을 남긴다 | `uninstall.sh`, `tests/uninstall_safety_test.sh`, `tests/plugin_names_test.sh`, `tests/lock_test.sh` | F05, F06, F07 | 확정 | [api_spec](uninstall/api_spec.md) · [dataflow](uninstall/dataflow.md) |
 | F09 | 웹 설치 | `web-install` | 프로젝트 폴더에서 띄운 로컬 서버가 선택 화면을 내고, 화면에서 미리보기(`install.sh --dry-run`)·확인·설치·결과 확인까지 한다. 터미널 경로와 같은 설정 파일·`selection.py`·`install.sh`·잠금을 쓴다 | `scripts/serve-picker.py`, `tests/web_install_test.sh` | F03, F04, F05, F06, F07 | 확정 | [api_spec](web-install/api_spec.md) · [dataflow](web-install/dataflow.md) |
+| F10 | 매일 자동 갱신 | `daily-update` | 설치된 스킬 저장소·Claude 플러그인·openskill 저장소를 매일 정한 시각에 갱신하고 바뀐 커밋을 기록한다. 새로 설치하지 않는다 | `schedule.sh`, `scripts/daily-update.sh`, `install.sh --update`, `tests/update_test.sh`, `tests/schedule_test.sh` | F01, F05, F06 | 확정 | [api_spec](daily-update/api_spec.md), [dataflow](daily-update/dataflow.md) |
 
 의존 feature는 "이 feature가 읽거나 부르는 것을 가진 feature"다. F05와 F06은 서로 의존한다: F05가 `emit_source`로 링크할 폴더 목록 파일을 쓰고 F06이 그 파일을 읽어 링크한다. F05는 F06의 `tool_on`으로 선택된 툴을 확인한다. 각 옵션·환경변수·함수·파일은 한 feature의 `api_spec.md`에만 계약으로 적고, 그것을 쓰는 다른 feature는 링크한다.
 

@@ -4,6 +4,10 @@
 DRY_RUN=0
 LINK_ONLY=0
 UPDATE_CLONES=0
+UPDATE=0
+# Exit code of a recipe whose clone is up to date but whose Claude plugin is not.
+PARTIAL_RC=86
+plugin_update_failed=0
 PRUNE=0
 CONFLICTS=0
 
