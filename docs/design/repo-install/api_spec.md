@@ -123,7 +123,7 @@ plugin_repo <repo> <github-path> <plugin-name> <marketplace-source|""> <plugin-i
 |------|------|-----------|-----------|
 | `claude_scope` | `<scope>` | `global`이면 `user`, 그 밖에는 `project`를 출력 | `plugin_install` |
 | `plugin_installed` | `<plugin-id> <claude 범위> <base>` | `base`에서 `claude plugin list`에 그 범위로 있으면 0. 목록을 읽지 못해도 0 | `plugin_install`, `stale_plugins`(F06) |
-| `plugin_install` | `<marketplace-source\|""> <plugin-id> <scope> <base> <repo>`. 설치 전에 없던 플러그인이면 성공 뒤 `record_plugin`([F06](../link-management/api_spec.md))으로 기록 | marketplace가 비어 있지 않으면 `claude plugin marketplace add <mkt> --scope <s>`(실패하면 `marketplace add failed for <mkt> (already added?)`로 경고하고 계속). 이어서 `claude plugin install <id> --scope <s>`. 둘 다 `run_in <base>`. 설치 실패는 막지 않고 `set -e`로 종료한다 | `plugin_repo`, `repo_plannotator` |
+| `plugin_install` | `<marketplace-source\|""> <plugin-id> <scope> <base> <repo>`. 설치 전에 없던 플러그인이면 성공 뒤 `record_plugin`([F06](../link-management/api_spec.md))으로 기록 | marketplace가 비어 있지 않으면 `claude plugin marketplace add <mkt> --scope <s>`(실패하면 `marketplace add failed for <mkt> (already added?)`로 경고하고 계속). 이어서 `claude plugin install <id> --scope <s>`. 둘 다 `run_in <base>`. 설치가 실패하면 `Claude 플러그인 설치 실패`를 경고하고 1을 돌려준다(기록하지 않음). 부른 쪽이 스킬 폴더 링크로 바꾸고 계속한다 | `plugin_repo`, `repo_plannotator` |
 | `plugin_root` | `<clone-dir> <plugin-name>` | clone의 `.claude-plugin/marketplace.json`에서 이름이 같고 `source`가 문자열인 플러그인의 폴더를 출력. 없으면 clone 루트. JSON을 못 읽어도 clone 루트 | `plugin_repo` |
 | `plugin_skill_dirs` | `<plugin-root>` | `.claude-plugin/plugin.json`의 `skills`(문자열 또는 목록)를 따라 스킬 폴더를 한 줄씩 출력. 항목이 `SKILL.md`를 가지면 그 폴더, 폴더이면 안의 `SKILL.md` 보유 하위 폴더. `skills`가 없으면 `skills/` | `plugin_repo` |
 | `plugin_repo` | `<repo> <github-path> <plugin-name> <marketplace-source\|""> <plugin-id> <scope> <base>` | 5.6절 "플러그인형" | `repo_*` |
@@ -164,7 +164,7 @@ plugin_repo <repo> <github-path> <plugin-name> <marketplace-source|""> <plugin-i
 | 보류 (3) | knowledge-work-plugins, billion-context, Continuous-Claude-v3 | `repo_on_hold` 경고만. clone도 안 한다 | 없음 |
 | 도구 (30) | `install_repo`의 마지막 `case` 줄에 나열된 이름 30개([F02](../manifest-catalog/api_spec.md)의 도구 #1~30) | `repo_tool_unsupported` 경고만. 에이전트가 승인을 받고 설치 방법을 직접 실행한다([AGENTS.md](../../../AGENTS.md) "설치 요청 처리 절차" 5단계) | 없음 |
 
-**플러그인형 `plugin_repo` 순서**: ① `ensure_clone` ② `tool_on Claude`이고 `claude`가 있으면 `plugin_install`. `tool_on Claude`인데 `claude`가 없으면 `WARN: <repo>: claude CLI가 없어 스킬 폴더만 .claude/skills에 링크함 - 훅·에이전트·명령은 저장소 README의 수동 설치 참고`를 내고 kind를 `skill`로 바꾼다. Claude를 고르지 않았으면 플러그인을 설치하지 않는다 ③ clone이 없으면(dry-run 첫 실행 등) `note`만 하고 반환 ④ `plugin_root` → `plugin_skill_dirs`가 낸 폴더 중 `SKILL.md`가 있는 것마다 `emit_source`. 하나도 없으면 `note`.
+**플러그인형 `plugin_repo` 순서**: ① `ensure_clone` ② `tool_on Claude`이고 `claude`가 있으면 `plugin_install`. `tool_on Claude`인데 `claude`가 없으면 `WARN: <repo>: claude CLI가 없어 스킬 폴더만 .claude/skills에 링크함 - 훅·에이전트·명령은 저장소 README의 수동 설치 참고`를 내고 kind를 `skill`로 바꾼다. `plugin_install`이 실패해도 kind를 `skill`로 바꾸고 계속한다. 다음 실행에서 플러그인이 설치되면 `drop_claude_link`가 그때 만든 `.claude/skills` 링크를 지운다(기록상 이 저장소의 것이고 같은 폴더를 가리킬 때만). Claude를 고르지 않았으면 플러그인을 설치하지 않는다 ③ clone이 없으면(dry-run 첫 실행 등) `note`만 하고 반환 ④ `plugin_root` → `plugin_skill_dirs`가 낸 폴더 중 `SKILL.md`가 있는 것마다 `emit_source`. 하나도 없으면 `note`.
 
 **유형에서 벗어나는 것**
 
@@ -175,7 +175,7 @@ plugin_repo <repo> <github-path> <plugin-name> <marketplace-source|""> <plugin-i
 | gstack | `global`만. `$HOME/.claude/skills/gstack`에 clone하고 `run_in <dest> ./setup`. 이어 `~/.claude/skills/*` 중 `gstack/*`을 가리키는 symlink나 `.gstack-owned`가 있는 폴더를 `skill-nonclaude`로 낸다 |
 | spec-kit | `local`만. `specify`가 없으면 `uv tool install specify-cli --from git+<GIT_HOST>/github/spec-kit.git`. `specify init --here --force --integration claude` 뒤 `<base>/.claude/skills/speckit*`를 낸다 |
 | graphify | `graphify`가 없으면 `uv tool install graphifyy`(dry-run이 아니고 설치 뒤에도 PATH에 없으면 경고하고 반환). `global`이면 `graphify install --platform claude`, 아니면 `--project`를 더해 `base`에서 실행. `emit_claude_skills_named graphify` |
-| plannotator | Claude를 고르지 않았으면 `store_skills plannotator backnotprop/plannotator 'apps/skills/core/*'`만. Claude를 골랐고 `claude`가 있으면 `ensure_clone` 한 번 뒤 `plugin_install`(`plannotator@plannotator`)을 하고, `apps/skills/core/*` 중 `SKILL.md`가 있는 폴더를 `emit_source skill-nonclaude`로 낸다(Claude는 플러그인이 가지므로 다시 링크하지 않는다. 폴더를 못 찾으면 `note`). `claude`가 없으면 경고 뒤 `store_skills`(Claude에도 링크). 늘 바이너리·훅 수동 경고. 끝에 `stamp_reply_language plannotator` |
+| plannotator | Claude를 고르지 않았으면 `store_skills plannotator backnotprop/plannotator 'apps/skills/core/*'`만. Claude를 골랐고 `claude`가 있으면 `ensure_clone` 한 번 뒤 `plugin_install`(`plannotator@plannotator`)을 하고, `apps/skills/core/*` 중 `SKILL.md`가 있는 폴더를 `emit_source skill-nonclaude`로 낸다(Claude는 플러그인이 가지므로 다시 링크하지 않는다. 플러그인 설치가 실패했으면 `skill`로 내어 Claude에도 링크한다. 폴더를 못 찾으면 `note`). `claude`가 없으면 경고 뒤 `store_skills`(Claude에도 링크). 늘 바이너리·훅 수동 경고. 끝에 `stamp_reply_language plannotator` |
 | ECC | 플러그인 설치 뒤 Claude를 골랐으면 `run mkdir -p <base>/.claude/rules/ecc`, `run cp -R <STORE_DIR>/ECC/rules/common <base>/.claude/rules/ecc/` |
 | andrej-karpathy-skills | 플러그인 뒤 `.cursor/rules/karpathy-guidelines.mdc`가 있으면 `emit_source cursor-rule` |
 | claude-trading-skills | `analysis`·`screeners`·`backtesting`·`portfolio` 4개 팩을 `plugin_repo`로 차례로 부른다. marketplace 등록은 첫 팩에서만 |
@@ -209,8 +209,9 @@ plugin_repo <repo> <github-path> <plugin-name> <marketplace-source|""> <plugin-i
 | `ERROR: processed <X> of <Y> entries; the run stopped early` | 항목 반복 | 1 |
 | `Dry run complete.` | 항목 반복 | 0 |
 | `  [dry-run] (cd <dir>) <cmd>` | `run_in` | |
-| `  $ (cd <dir>) <cmd>` | `run_in` | 명령이 실패하면 `set -e`로 종료. 문구 없이 명령의 종료 코드(예: `git clone` 실패 128) |
+| `  $ (cd <dir>) <cmd>` | `run_in` | 명령이 실패하면 `set -e`로 종료(`claude plugin` 명령은 경고하고 계속). 문구 없이 명령의 종료 코드(예: `git clone` 실패 128) |
 | `WARN: marketplace add failed for <mkt> (already added?)` | `plugin_install` | 계속 |
+| `WARN: <repo>: Claude 플러그인 설치 실패 (<plugin-id>) - 스킬 폴더만 .claude/skills에 링크함. 훅·에이전트·명령은 설치되지 않음` | `plugin_install` | 계속. `verdict`는 `stop`으로 뽑는다 |
 | `WARN: <repo>: claude CLI가 없어 스킬 폴더만 .claude/skills에 링크함 - 훅·에이전트·명령은 저장소 README의 수동 설치 참고` | `plugin_repo` | 계속 |
 | `WARN: <repo>: clone 갱신 실패 - 기존 clone을 그대로 씀` | `ensure_clone` | 계속 |
 | `WARN: <repo>: Claude 전용 설치 도구라 AI 툴 선택에 Claude가 있어야 설치함 - 건너뜀` | `claude_required` | 계속 |
@@ -232,7 +233,7 @@ plugin_repo <repo> <github-path> <plugin-name> <marketplace-source|""> <plugin-i
 
 수동 단계를 알리는 경고(`agentmemory`·`caveman`·`context-mode`·`chrome-devtools-mcp`·`plannotator`·`openui`·`openworker`·`orca`·`pptx`·`remotion-skills`·`ffmpeg-skill`·`onyx`·`rust-anything`·`claude-trading-skills`)는 저장소마다 한두 문장이며 `lib/repos.sh`의 해당 `repo_<이름>`에 있다. 문구 전체는 코드가 원본이다.
 
-[AGENTS.md](../../../AGENTS.md) "설치 요청 처리 절차"의 멈춤 조건(0이 아닌 종료 코드, `linked 0 source(s)`)이 이 문구들로 판정한다. 링크 쪽 문구(`linked N source(s)`, `CONFLICT` 등)는 [F06 api_spec](../link-management/api_spec.md) 6절.
+[AGENTS.md](../../../AGENTS.md) "설치 요청 처리 절차"의 멈춤 조건(0이 아닌 종료 코드, `linked 0 source(s)`, `플러그인 설치 실패`)이 이 문구들로 판정한다. 링크 쪽 문구(`linked N source(s)`, `CONFLICT` 등)는 [F06 api_spec](../link-management/api_spec.md) 6절.
 
 ## 7. 다른 feature와의 경계
 
@@ -271,6 +272,7 @@ for n in claude_scope plugin_installed plugin_install plugin_root plugin_repo pl
 # 시험(임시 HOME에서 돈다): PASS ensure_clone N23 N24 dry-run-update-clones / PASS plannotator N10
 bash tests/ensure_clone_test.sh
 bash tests/plannotator_link_test.sh
+bash tests/plugin_install_fail_test.sh
 # 개수 표기(manifest 항목 수)
 grep -c '^## [0-9]' manifest-skill-origin.md manifest-tool-origin.md manifest-setup.md   # 52, 30, 82
 ```

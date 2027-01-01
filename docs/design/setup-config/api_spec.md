@@ -155,7 +155,7 @@ python3 <저장소>/scripts/selection.py verdict <log>
 
 | 수준 | 줄 |
 |------|----|
-| `stop` | `ERROR: `가 든 줄, `linked 0 source(s)`가 든 줄, `CONFLICT (linked by another source): <dest>` 중 `<dest>`의 끝 이름이 `skill-name-conflicts.md`에 **없는** 줄, `STALE (`가 든 줄, `WARN: BROKEN: `가 든 줄, `Broken links: `뒤 숫자가 1 이상인 줄 |
+| `stop` | `ERROR: `가 든 줄, `linked 0 source(s)`가 든 줄, `CONFLICT (linked by another source): <dest>` 중 `<dest>`의 끝 이름이 `skill-name-conflicts.md`에 **없는** 줄, `STALE (`가 든 줄, `플러그인 설치 실패`가 든 줄, `WARN: BROKEN: `가 든 줄, `Broken links: `뒤 숫자가 1 이상인 줄 |
 | `warn` | 위에 들지 않는 `WARN: ` 줄(예: 결정이 기록된 이름의 `CONFLICT`, `SKIP (not a symlink)`, `체크된 옵션이 없어 미설치로 처리함`) |
 
 - 결정이 기록된 이름인지는 `lib/common.sh`의 `conflict_winner`와 같은 규칙(표의 둘째 칸이 `` `<이름>` ``인 행)으로 `<저장소>/skill-name-conflicts.md`를 읽어 정한다. 결정에서 진 쪽도 `CONFLICT` 줄을 내기 때문이다([F06 api_spec](../link-management/api_spec.md) 5.2절 `link_one`).

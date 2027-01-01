@@ -517,6 +517,7 @@ def verdict(text, conflicts_doc):
         conflict = CONFLICT_LINE.search(line)
         broken = BROKEN_COUNT.search(line)
         if ("ERROR: " in line or "linked 0 source(s)" in line or "STALE (" in line
+                or "플러그인 설치 실패" in line
                 or "WARN: BROKEN: " in line or (broken and int(broken.group(1)) >= 1)
                 or (conflict and os.path.basename(conflict.group(1)) not in decided)):
             found.append(("stop", line))

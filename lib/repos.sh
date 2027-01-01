@@ -15,7 +15,8 @@ plugin_installed() {
   awk -v i="$1" -v s="$2" '/❯/ { id = $2 } /Scope:/ { if (id == i && $2 == s) f = 1; id = "" } END { exit !f }' <<< "$listed"
 }
 
-# <marketplace-source|""> <plugin-id> <scope> <base> <repo>
+# <marketplace-source|""> <plugin-id> <scope> <base> <repo> : returns 1 when the install
+# fails (broken upstream manifest, network), so one plugin does not end the whole run.
 plugin_install() {
   local mkt="$1" id="$2" cscope base="$4"
   cscope="$(claude_scope "$3")"
@@ -27,7 +28,11 @@ plugin_install() {
   local own=1
   if [ "$DRY_RUN" = 0 ] && [ "$LINK_ONLY" = 0 ] && ! plugin_recorded "$id" "$cscope" "$base" "$5" \
      && plugin_installed "$id" "$cscope" "$base"; then own=0; fi
-  run_in "$base" claude plugin install "$id" --scope "$cscope"
+  if ! run_in "$base" claude plugin install "$id" --scope "$cscope"; then
+    # selection.py verdict reads "플러그인 설치 실패" as a stop line.
+    warn "$5: Claude 플러그인 설치 실패 ($id) - 스킬 폴더만 .claude/skills에 링크함. 훅·에이전트·명령은 설치되지 않음"
+    return 1
+  fi
   [ "$own" = 0 ] || record_plugin "$id" "$cscope" "$base" "$5"
 }
 
@@ -48,14 +53,26 @@ print(root)
 PY
 }
 
+# <repo> <base> <skill-dir> : Claude has this skill from its plugin, so drop the link an
+# earlier run made while the plugin could not be installed. Only our own link to this folder.
+drop_claude_link() {
+  local dest="$2/.claude/skills/$(basename "$3")" tmp
+  if [ "$DRY_RUN" = 1 ] || [ "$LINK_ONLY" = 1 ] || [ ! -L "$dest" ]; then return 0; fi
+  [ "$(readlink "$dest")" = "$3" ] && [ "$(link_owner "$dest")" = "$1" ] || return 0
+  rm "$dest"
+  tmp="$(mktemp)"
+  awk -F'\t' -v d="$dest" '$1 != d' "$STATE_FILE" > "$tmp" && mv "$tmp" "$STATE_FILE"
+  log "  removed $dest (Claude now has the plugin)"
+}
+
 # <repo> <github-path> <plugin-name> <marketplace-source|""> <plugin-id> <scope> <base>
 # Claude gets the plugin itself (skills plus hooks, agents, commands); the other
 # tools get the plugin's skill folders from the clone.
 plugin_repo() {
-  local repo="$1" gh="$2" name="$3" mkt="$4" id="$5" scope="$6" base="$7" s found=0 kind=skill-nonclaude
+  local repo="$1" gh="$2" name="$3" mkt="$4" id="$5" scope="$6" base="$7" s found=0 kind=skill-nonclaude owned=0
   ensure_clone "$repo" "$gh"
   if tool_on Claude && command -v claude >/dev/null 2>&1; then
-    plugin_install "$mkt" "$id" "$scope" "$base" "$repo"
+    if plugin_install "$mkt" "$id" "$scope" "$base" "$repo"; then owned=1; else kind=skill; fi
   elif tool_on Claude; then
     # No claude CLI: fall back to the repos' manual route, skill folders into .claude/skills.
     kind=skill
@@ -66,6 +83,7 @@ plugin_repo() {
   # and it may point at nested dirs), else skills/*/ holding a SKILL.md.
   while IFS= read -r s; do
     [ -f "$s/SKILL.md" ] || continue
+    [ "$owned" = 0 ] || drop_claude_link "$repo" "$base" "$s"
     emit_source "$kind" "$repo" "$s"; found=1
   done < <(plugin_skill_dirs "$(plugin_root "$STORE_DIR/$repo" "$name")")
   [ "$found" = 1 ] || note "$repo: no skills found in $STORE_DIR/$repo"
@@ -404,12 +422,13 @@ repo_plannotator() {
   claude_required plannotator || { store_skills plannotator backnotprop/plannotator 'apps/skills/core/*'; stamp_reply_language plannotator; return 0; }
   ensure_clone plannotator backnotprop/plannotator
   if command -v claude >/dev/null 2>&1; then
-    plugin_install backnotprop/plannotator plannotator@plannotator "$scope" "$base" plannotator
     # Plugin owns Claude; emit non-Claude links only (LINK_TOOLS tweak is too late for link_sources).
-    local d found=0
+    local d found=0 kind=skill-nonclaude
+    plugin_install backnotprop/plannotator plannotator@plannotator "$scope" "$base" plannotator || kind=skill
     for d in "$STORE_DIR/plannotator"/apps/skills/core/*; do
       [ -f "$d/SKILL.md" ] || continue
-      emit_source skill-nonclaude plannotator "$d"; found=1
+      [ "$kind" = skill ] || drop_claude_link plannotator "$base" "$d"
+      emit_source "$kind" plannotator "$d"; found=1
     done
     [ "$found" = 1 ] || note "plannotator: $STORE_DIR/plannotator 에서 apps/skills/core/* 스킬을 찾지 못함"
   else

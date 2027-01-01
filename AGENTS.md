@@ -49,7 +49,7 @@
    - **제외 스킬**: [skill-excludes.md](skill-excludes.md)에 적힌 스킬은 저장소를 설치해도 링크하지 않는다. Claude 플러그인 안의 스킬은 빠지지 않는다. 목록을 바꾸는 것은 사용자 결정이며, 에이전트가 임의로 더하거나 빼지 않는다.
 4. **각 툴에는 원본을 symlink 한다.** 링크는 항목(스킬 폴더) 단위이며, 각 툴의 기존 내용은 건드리지 않는다. 원본 위치(`<저장소>/works`)는 `OPENSKILL_STORE` 환경변수로 바꿀 수 있고, 저장소나 원본을 옮기거나 지우면 링크가 깨진다(옮기면 `bootstrap.sh`와 `install.sh --link-only`를 다시 실행한다).
    - **symlink를 쓰고 junction은 쓰지 않는다.** junction은 Windows NTFS 전용(디렉토리만, 로컬 볼륨만, 절대 경로만)이라 macOS/Linux에는 없다. symlink는 파일·디렉토리 모두 되고 `readlink`로 링크 소유를 판정할 수 있다. Windows는 지원 대상이 아니며, 지원하게 되면 `mklink /J`를 대안으로 검토한다.
-   - **플러그인을 쓸 수 없는 환경**: Claude를 골랐는데 `claude` CLI가 없으면, 플러그인형 저장소는 저장소 설치 가이드의 수동 방식처럼 스킬 폴더를 `.claude/skills/`에 링크한다. 훅·에이전트·명령은 설치되지 않으며 스크립트가 경고한다.
+   - **플러그인을 쓸 수 없는 환경**: Claude를 골랐는데 `claude` CLI가 없으면, 플러그인형 저장소는 저장소 설치 가이드의 수동 방식처럼 스킬 폴더를 `.claude/skills/`에 링크한다. 훅·에이전트·명령은 설치되지 않으며 스크립트가 경고한다. `claude plugin install`이 실패한 저장소도 같은 방식으로 링크하고 나머지 항목을 계속 설치한다.
 5. **확인되지 않은 것은 확정하지 않는다.** 근거가 없는 경로에는 링크하지 않고, 충돌과 건너뜀은 항상 출력한다. 보고할 때는 확인한 것은 맞다, 실패한 것은 틀리다, 확인하지 못한 것은 모른다고 구분해 쓴다.
 
 ## 설치 요청 처리 절차
@@ -59,7 +59,7 @@
 **공통 규칙**
 - 항목 선택(2단계)은 `picker.html`에서만 받는다. 에이전트가 기본값을 정하거나 대신 고르지 않는다. 자유 입력은 받지 않는다(지역은 지금 프로젝트로 정해진다). AI 툴 유지/바꾸기, clone 갱신, 설치 승인은 질문 도구로 받는다.
 - 승인 지점: ① 선택 확인(3단계) ② 기존 설정 파일 처리(4단계) ③ dry-run 뒤 설치(5단계) ④ 도구 설치(5단계) ⑤ 초기화("초기화 절차") ⑥ 토큰을 쓰는 실행 테스트. 승인 없이 다음으로 넘어가지 않는다. 경로마다 승인 지점이 있다. 터미널 경로는 질문 도구로 ①~⑥을 받는다. 웹 경로는 미리보기 확인 뒤 **이대로 설치** 버튼 1번이 ①②③을 대신하고, ④ 도구 설치·`--prune`·⑤ 초기화·⑥ 토큰 테스트는 하지 않는다. 파일로 연 `picker.html`은 설정 파일을 쓰지 않고 `install.sh`를 실행하지 않는다. 그때 설치는 에이전트가 `picker-selection.json`을 `selection.py apply`로 반영한 뒤에만 한다.
-- 멈춤 조건: 명령이 0이 아닌 코드로 끝남, `Broken links`가 0이 아님, 선택한 스킬의 `linked 0 source(s)`, [skill-name-conflicts.md](skill-name-conflicts.md)에 없는 이름 충돌, 툴 스킬 디렉토리 밖에 생긴 파일(예: `~/.claude/CLAUDE.md`, `~/.claude/settings.json`의 훅). 원문을 보여 주고 계속할지 묻는다. `selection.py verdict <log>`가 이 줄들을 뽑는다. 종료 코드와 툴 디렉토리 밖 변경은 따로 본다.
+- 멈춤 조건: 명령이 0이 아닌 코드로 끝남, `Broken links`가 0이 아님, 선택한 스킬의 `linked 0 source(s)`, `플러그인 설치 실패`, [skill-name-conflicts.md](skill-name-conflicts.md)에 없는 이름 충돌, 툴 스킬 디렉토리 밖에 생긴 파일(예: `~/.claude/CLAUDE.md`, `~/.claude/settings.json`의 훅). 원문을 보여 주고 계속할지 묻는다. `selection.py verdict <log>`가 이 줄들을 뽑는다. 종료 코드와 툴 디렉토리 밖 변경은 따로 본다.
 - 실행 기록은 `<저장소>/reports/<YYYYMMDD>-<프로젝트 폴더 이름>-run<N>/`(git 제외)에 남긴다: `logs/`(모든 명령 출력), `snapshot/`(`<저장소>/snapshot.sh` 결과), 두 설정 파일 사본, `install-report.md`. 세션 임시 폴더에만 두지 않는다.
 
 0. **전역 스킬과 위치 확인.**
