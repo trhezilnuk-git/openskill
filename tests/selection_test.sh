@@ -47,6 +47,19 @@ gen "$T/ok-tools.json" --tools Claude,Cursor superpowers=전역 playwright=설�
 run sel check "$T/ok-tools.json"
 [ "$rc" = 0 ] && [[ "$out" == *"tools=Claude,Cursor" ]] || fail "check JSON tools: rc=$rc $out"
 
+# --- check --list: one name<TAB>choice line per item after the OK line -----------------
+run sel check "$T/ok-tools.json" --list
+[ "$rc" = 0 ] && [ "$(printf '%s\n' "$out" | wc -l | tr -d ' ')" = 83 ] || fail "check --list: rc=$rc $out"
+[[ "$out" == *$'\nsuperpowers\t전역\n'* ]] && [[ "$out" == *$'\nspec-kit\t지역\n'* ]] || fail "check --list lines: $out"
+
+# --- item: only the named blocks of the sample; an unknown name prints none ------------
+run sel item agentmemory playwright
+[ "$rc" = 0 ] && [ "$(printf '%s\n' "$out" | grep -c '^## ')" = 2 ] || fail "item: rc=$rc $out"
+want_i="$(awk '/^#/{p=($0 ~ /^## [0-9]+\. agentmemory$/)} p' "$REPO_ROOT/manifest-setup.md" | grep '^>')"
+[ -n "$want_i" ] && [[ "$out" == *"$want_i"* ]] && [[ "$out" == *"**설치 방법**"* ]] || fail "item body: $out"
+run sel item agentmemory nope
+[ "$rc" = 1 ] && [ "$out" = "ERROR: 샘플에 없는 항목: nope" ] || fail "item unknown: rc=$rc $out"
+
 # --- check: AC19 a missing item fails -------------------------------------------
 $PY - "$T/ok.json" "$T/missing.json" <<'PY'
 import json, sys
@@ -319,4 +332,4 @@ print("ok")
 PY
 [ "$rc" = 0 ] && [ "$out" = "ok" ] || fail "build_payload: rc=$rc $out"
 
-echo "PASS selection check apply verdict build_payload"
+echo "PASS selection check apply verdict item build_payload"

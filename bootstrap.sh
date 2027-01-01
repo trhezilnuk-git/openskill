@@ -56,7 +56,7 @@ description: 외부 AI 스킬·도구를 고른 AI 툴(Claude, Codex, Gemini, An
 - 저장소: \`$REPO_ROOT\` (스크립트 \`install.sh\`, \`uninstall.sh\`, \`snapshot.sh\`, clone \`works/<repo>\`)
 - 현재 작업 폴더(cwd)가 **프로젝트 루트**다. 명령은 cwd에서 \`$REPO_ROOT/install.sh\`처럼 절대 경로로 실행한다.
 - 전역 설정: \`$OPENSKILL_HOME/manifest-setup.local.md\` (AI 툴, 전역 스킬, 도구) · 지역 설정: \`<프로젝트>/manifest-setup.local.md\` (지역 스킬)
-- 설치 원칙, 툴별 경로, 저장소 추가 절차는 \`$REPO_ROOT/AGENTS.md\`를 읽는다.
+- 설치 원칙, 툴별 경로, 저장소 추가 절차가 필요할 때만 \`$REPO_ROOT/AGENTS.md\`에서 그 구역만 읽는다(예: \`awk '/^## /{p=(\$0=="## 설치 원칙")} p' $REPO_ROOT/AGENTS.md\`). 아래 절차는 그 문서와 같은 내용이라 다시 읽지 않는다.
 
 EOF
   awk '/^## 설치 요청 처리 절차/{p=1} /^## Flow/{p=0} p' "$REPO_ROOT/AGENTS.md" \

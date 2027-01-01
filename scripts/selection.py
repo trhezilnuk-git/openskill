@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Selection contract shared by the picker, the terminal path and the web path.
 
-  selection.py check   <json> [--tools A,B]
+  selection.py check   <json> [--tools A,B] [--list]
   selection.py apply   <json> [--tools A,B] [--project DIR]
   selection.py verdict <log>
+  selection.py item    <name> [<name> ...]
 
 Reads manifest-setup.md (the sample) and the global setup file. `apply` writes
 the two setup files from the sample under the install lock. Standard library
@@ -555,6 +556,21 @@ def _cmd_check(args):
     kinds = {name: kind for kind, _, name, _ in sections(read(SAMPLE))}
     skills = sum(1 for n in choices if kinds[n] == "skill")
     print(f"OK {len(choices)} items (스킬 {skills}, 도구 {len(choices) - skills}), tools={','.join(tools)}")
+    if args.list:
+        for name, choice in choices.items():
+            print(f"{name}\t{choice}")
+    return 0
+
+
+def _cmd_item(args):
+    """Print only the named items of the sample, so an agent need not read the whole file."""
+    found = {name: (number, body) for _, number, name, body in sections(read(SAMPLE))}
+    unknown = [n for n in args.name if n not in found]
+    if unknown:
+        return _fail(["샘플에 없는 항목: " + ", ".join(unknown)])
+    for name in args.name:
+        number, body = found[name]
+        print(f"## {number}. {name}\n{body.strip()}\n")
     return 0
 
 
@@ -602,9 +618,13 @@ def main(argv=None):
         p.add_argument("--tools", type=lambda s: [t for t in s.split(",") if t])
         if name == "apply":
             p.add_argument("--project")
+        else:
+            p.add_argument("--list", action="store_true")
     sub.add_parser("verdict").add_argument("log")
+    sub.add_parser("item").add_argument("name", nargs="+")
     args = parser.parse_args(argv)
-    handler = {"check": _cmd_check, "apply": _cmd_apply, "verdict": _cmd_verdict}[args.command]
+    handler = {"check": _cmd_check, "apply": _cmd_apply, "verdict": _cmd_verdict,
+               "item": _cmd_item}[args.command]
     try:
         return handler(args)
     except SelectionError as e:
