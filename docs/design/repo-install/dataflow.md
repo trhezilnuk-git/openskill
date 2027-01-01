@@ -41,7 +41,9 @@ flowchart TD
   H1 -->|둘 다 있음| H2["plugin_install<br/>marketplace add, plugin install"]
   H1 -->|CLI 없음| H3["WARN, kind를 skill로"]
   H1 -->|Claude 미선택| H4["kind는 skill-nonclaude"]
-  H2 --> I["plugin_root, plugin_skill_dirs로 폴더 수집"]
+  H2 -->|성공| I
+  H2 -->|설치 실패| H5["WARN 플러그인 설치 실패, kind를 skill로"]
+  H5 --> I["plugin_root, plugin_skill_dirs로 폴더 수집"]
   H3 --> I
   H4 --> I
   H -->|스킬 폴더| J["glob으로 SKILL.md 보유 폴더 수집"]
@@ -98,7 +100,8 @@ flowchart TD
 | `install_repo` 분기에 없는 저장소 이름 | `ERROR: Unknown repo in setup file: <repo>` | 종료 1. 앞 항목은 이미 설치됨 |
 | 한 항목에 `미설치`와 다른 체크가 함께 있음 | `ERROR: <repo>: 미설치와 다른 옵션이 함께 체크됨` | 종료 1. 보통 F04의 앞선 검사가 먼저 멈춘다 |
 | 아무것도 체크하지 않음 | `WARN: <repo>: 체크된 옵션이 없어 미설치로 처리함` | 계속. `processed`에는 센다 |
-| `git clone` 또는 `claude plugin install` 등 설치 명령이 0이 아님 | 명령의 stderr. `ERROR:` 문구는 없다 | `set -e`로 종료(예: clone 실패 128). 에이전트는 멈춤 조건(0이 아닌 코드)으로 원문을 보이고 묻는다 |
+| `git clone` 등 설치 명령이 0이 아님 | 명령의 stderr. `ERROR:` 문구는 없다 | `set -e`로 종료(예: clone 실패 128). 에이전트는 멈춤 조건(0이 아닌 코드)으로 원문을 보이고 묻는다 |
+| `claude plugin install`이 0이 아님(원본 manifest 오류, 네트워크) | `WARN: <repo>: Claude 플러그인 설치 실패 (<plugin-id>) - 스킬 폴더만 .claude/skills에 링크함. 훅·에이전트·명령은 설치되지 않음` | 계속. 스킬 폴더를 링크하고 다음 항목으로 간다. 에이전트는 이 줄을 멈춤 조건으로 보인다 |
 | `claude plugin marketplace add`가 실패 | `WARN: marketplace add failed for <mkt> (already added?)` | 계속(이미 등록된 경우가 있음) |
 | `--update-clones`의 `git pull --ff-only` 실패 | `WARN: <repo>: clone 갱신 실패 - 기존 clone을 그대로 씀` | 계속. 지웠던 reply-language 블록은 같은 파일에 되돌린다 |
 | `--update-clones`이고 clone의 `SKILL.md`가 CRLF이며 원본이 같은 파일을 바꿈 | 없음. 지우기·넣기가 줄바꿈을 그대로 두므로 `pull`이 된다 | 계속. 새 내용이 들어오고 블록은 파일의 줄바꿈으로 다시 들어간다. 예전 코드가 LF로 바꿔 놓은 clone만 `WARN` 뒤 예전 clone을 쓴다([api_spec](api_spec.md) 4.3절) |
