@@ -26,9 +26,10 @@
 ### 2.1 `scripts/selection.py`
 
 ```text
-python3 <저장소>/scripts/selection.py check   <json> [--tools <툴,툴>]
+python3 <저장소>/scripts/selection.py check   <json> [--tools <툴,툴>] [--list]
 python3 <저장소>/scripts/selection.py apply   <json> [--tools <툴,툴>] [--project <폴더>]
 python3 <저장소>/scripts/selection.py verdict <log>
+python3 <저장소>/scripts/selection.py item    <이름> [<이름> ...]
 ```
 
 | 명령 | 입력 | 하는 일 | stdout(성공) | 종료 |
@@ -36,7 +37,9 @@ python3 <저장소>/scripts/selection.py verdict <log>
 | `check` | `picker-selection.json` 모양의 파일(4.4절) | 선택을 검증한다. 파일을 쓰지 않는다 | `OK <N> items (스킬 <a>, 도구 <b>), tools=<툴,툴>` | 0 통과, 1 검증 실패(stderr에 `ERROR:` 줄 전부), 2 인자 오류·파일을 열 수 없음 |
 | `apply` | 같음 | `check`와 같은 검증 → 프로젝트 확인 → 잠금(L4) → 두 설정 파일 백업·쓰기(4.4절) → 잠금 해제 | 파일마다 `wrote <파일> (backup: <파일>.bak)`, `wrote <파일> (new)`, `skip <파일> (지역 없음)` 중 하나 | 0 씀, 1 검증 실패·저장소 폴더·잠금 바쁨(아무것도 쓰지 않음), 2 인자 오류·파일을 열 수 없음 |
 | `verdict` | `install.sh`의 stdout·stderr를 합친 로그 파일 | 멈춤 조건 줄을 뽑는다(4.4절) | 줄마다 `stop<TAB><원문 줄>` 또는 `warn<TAB><원문 줄>`(로그 순서) | 0 `stop` 줄 없음, 1 `stop` 줄 있음, 2 인자 오류·파일을 열 수 없음 |
+| `item` | `manifest-setup.md`의 항목 이름 | 그 항목의 본문만 출력한다. 에이전트가 샘플 전체(약 170KB)를 읽지 않게 하려고 둔다 | 항목마다 `## <번호>. <이름>`과 본문 | 0 출력함, 1 샘플에 없는 이름이 있음(아무 항목도 출력하지 않음), 2 인자 오류 |
 
+- `--list`: `check`에만 있다. 통과하면 `OK` 줄 뒤에 항목마다 `이름<TAB>선택`을 한 줄씩 더 쓴다. 선택 확인 표를 JSON을 열지 않고 만들 때 쓴다.
 - `--tools`: 쉼표로 이은 툴 이름. 터미널 경로에서 1단계(AI 툴 `유지`/`바꾸기`)로 정한 값을 넘긴다. 툴 결정 순서는 `--tools` → JSON의 `tools` → 전역 설정 파일의 "AI 툴 선택" 체크다. 셋 다 없으면 검증 실패다.
 - `--project`: 지역 설정 파일의 폴더. 기본은 현재 폴더. `apply`에만 있다. `check`는 전역 설정 파일만 본다.
 - 환경변수: `OPENSKILL_HOME`(전역 설정 파일과 잠금 위치, 3절), `HOME`. 샘플은 스크립트의 상위 폴더의 `manifest-setup.md`다.

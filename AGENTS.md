@@ -14,7 +14,7 @@
 | [manifest-by-purpose.md](manifest-by-purpose.md) | 위 두 파일의 82개 저장소를 용도별(개발 방법론, 메모리, 다이어그램, 코드 리뷰 등 17개)로 묶은 요약 안내. 고를 때 먼저 보고, 상세는 원본 항목을 본다 |
 | [picker.html](picker.html) | `/openskill`과 설치 요청이 여는 선택 화면. `scripts/build-picker.py`가 [manifest-setup.md](manifest-setup.md)와 두 설정 파일의 체크를 읽어 다시 만든다(지역 설정 파일 위치는 `OPENSKILL_PROJECT`, 기본값은 현재 폴더). 읽은 체크는 항목별 시작 선택으로만 넣고 설정 파일의 내용·경로는 HTML에 넣지 않는다. 파일로 열면 `이 선택으로 설치`가 `picker-selection.json`만 내려받는다(터미널 경로). `scripts/serve-picker.py`로 열면 화면에서 미리보기·설치까지 한다(웹 경로, [F09](docs/design/web-install/api_spec.md)). 내려받은 `picker-selection.json`은 git 제외 |
 | `scripts/serve-picker.py` | 웹 경로 서버. 프로젝트 폴더에서 `python3 <저장소>/scripts/serve-picker.py [--port N] [--project <폴더>]`로 띄우고, 시작 줄의 `open:` 뒤 열기 파일을 `open <파일>`로 연다. 토큰이 든 주소는 명령 인자로 넘기지 않는다. `127.0.0.1`에만 연다 |
-| `scripts/selection.py` | 선택 검증·설정 파일 쓰기·멈춤 조건 줄 추출: `check`/`apply`/`verdict`. 터미널 경로와 웹 경로가 함께 쓴다 |
+| `scripts/selection.py` | 선택 검증·설정 파일 쓰기·멈춤 조건 줄 추출·항목 하나 보기: `check`/`apply`/`verdict`/`item`. 터미널 경로와 웹 경로가 함께 쓴다 |
 | [manifest-setup.md](manifest-setup.md) | 저장소 설명(경로·공식 설명·선택 이유·장점·주의·설치 방법)을 모두 담은 설치 선택 샘플. 설치할 AI 툴 선택(Claude 포함), 스킬은 미설치/전역/지역, 도구는 미설치/설치. 에이전트가 "설치 요청 처리 절차"로 이 샘플을 복사해 설정 파일 두 개를 만든다: 전역 `~/.openskill/manifest-setup.local.md`(AI 툴, 전역 스킬, 도구), 지역 `<프로젝트>/manifest-setup.local.md`(지역 스킬) |
 | `reports/<날짜>-<프로젝트>-run<N>/install-report.md` | 설치 후 에이전트가 작성하는 설치보고서 (git 제외) |
 | [skill-name-conflicts.md](skill-name-conflicts.md) | 같은 이름의 스킬을 여러 저장소가 제공할 때 다른 툴에 링크할 쪽의 현재 결정과 바꾸는 방법 |
@@ -61,6 +61,10 @@
 - 승인 지점: ① 선택 확인(3단계) ② 기존 설정 파일 처리(4단계) ③ dry-run 뒤 설치(5단계) ④ 도구 설치(5단계) ⑤ 초기화("초기화 절차") ⑥ 토큰을 쓰는 실행 테스트. 승인 없이 다음으로 넘어가지 않는다. 경로마다 승인 지점이 있다. 터미널 경로는 질문 도구로 ①~⑥을 받는다. 웹 경로는 미리보기 확인 뒤 **이대로 설치** 버튼 1번이 ①②③을 대신하고, ④ 도구 설치·`--prune`·⑤ 초기화·⑥ 토큰 테스트는 하지 않는다. 파일로 연 `picker.html`은 설정 파일을 쓰지 않고 `install.sh`를 실행하지 않는다. 그때 설치는 에이전트가 `picker-selection.json`을 `selection.py apply`로 반영한 뒤에만 한다.
 - 멈춤 조건: 명령이 0이 아닌 코드로 끝남, `Broken links`가 0이 아님, 선택한 스킬의 `linked 0 source(s)`, [skill-name-conflicts.md](skill-name-conflicts.md)에 없는 이름 충돌, 툴 스킬 디렉토리 밖에 생긴 파일(예: `~/.claude/CLAUDE.md`, `~/.claude/settings.json`의 훅). 원문을 보여 주고 계속할지 묻는다. `selection.py verdict <log>`가 이 줄들을 뽑는다. 종료 코드와 툴 디렉토리 밖 변경은 따로 본다.
 - 실행 기록은 `<저장소>/reports/<YYYYMMDD>-<프로젝트 폴더 이름>-run<N>/`(git 제외)에 남긴다: `logs/`(모든 명령 출력), `snapshot/`(`<저장소>/snapshot.sh` 결과), 두 설정 파일 사본, `install-report.md`. 세션 임시 폴더에만 두지 않는다.
+- 큰 파일은 통째로 읽지 않는다(컨텍스트 절약. 확인할 내용과 승인 지점은 그대로다).
+  - 항목 설명·설치 방법·`>` 안내: `python3 <저장소>/scripts/selection.py item <이름> [<이름> ...]`으로 필요한 항목만 본다. `manifest-*.md`와 `picker.html`은 열지 않는다.
+  - 명령 출력: `> <로그> 2>&1`로 파일에만 저장하고 종료 코드를 확인한다. 성공하면 `tail -n 20 <로그>`와 `selection.py verdict <로그>`를, 실패하면 오류 주변을 더 본다. 사용자에게 보여 줄 dry-run 결과는 전부 읽는다.
+  - 스냅샷: `summary.txt`부터 보고, 목록 파일(`tool-dirs.tsv` 등)은 조건에 맞는 줄만 뽑는다.
 
 0. **전역 스킬과 위치 확인.**
    - **`/openskill`이면** cwd가 저장소 폴더여도 스킬 설치를 하지 않고 끝내지 않는다. 전역 스킬이 없거나 AGENTS.md보다 오래됐으면 `./bootstrap.sh --dry-run` 결과를 보여 주고 승인을 받아 `./bootstrap.sh`를 실행한 뒤 1단계로 간다.
@@ -86,21 +90,21 @@
    1. `<저장소>/scripts/build-picker.py`를 실행한다. 생성기는 [manifest-setup.md](manifest-setup.md)와 두 설정 파일의 체크를 읽고, 설정 파일은 쓰지 않는다. 파일이 없거나 체크가 없으면 미설치다.
    2. 이 단계에서 `open <저장소>/picker.html`을 실행해 브라우저로 연다. 파일을 채팅에만 적고 열지 않으면 이 단계는 끝난 것이 아니다. 사용자가 웹 경로를 요청했으면 이 단계부터 5단계 대신 "웹 설치 절차"를 따른다. 화면은 용도, 이름, 설치 상태 박스(`미설치` / `전역` / `지역` / `설치`), 세부 설명을 보여 준다. 보류 3개와, Claude를 고르지 않았을 때의 gstack·spec-kit·graphify·claude-kit는 선택 불가다. gstack·agentmemory는 전역/미설치, spec-kit은 지역/미설치만 고를 수 있다.
    3. 사용자에게 박스에서 범위를 고른 뒤 **이 선택으로 설치**를 누르라고 한다. 파일로 연 화면에서 그 버튼은 `picker-selection.json`만 내려받는다. 전역을 바꾸면 모든 프로젝트에 영향이 있다. 지역은 지금 프로젝트다. `미설치`는 그 항목을 설치하지 않고, 이미 링크가 있으면 5단계 뒤 `STALE`로 보고 `--prune` 승인을 따로 받는다.
-   4. 내려받은 파일을 읽는다. 다운로드 폴더의 `picker-selection.json`과 프로젝트의 같은 이름 파일 중 더 새로운 것을 쓴다. 파일이 없으면 멈추고, 다시 내려받으라고 한다. 에이전트가 선택을 채우지 않는다.
-   5. JSON의 `selections[].choice`만 선택으로 쓴다. 허용 값은 스킬 `미설치`·`전역`·`지역`, 도구 `미설치`·`설치`다. `python3 <저장소>/scripts/selection.py check <json> --tools <1단계 툴>`이 종료 0이면 진행한다. 0이 아니면 멈추고 `ERROR:` 줄을 보여 준다. JSON의 `tools`는 1단계 질문의 기본값으로만 쓴다.
+   4. 내려받은 파일을 찾는다. 다운로드 폴더의 `picker-selection.json`과 프로젝트의 같은 이름 파일 중 더 새로운 것을 쓴다. 파일이 없으면 멈추고, 다시 내려받으라고 한다. 에이전트가 선택을 채우지 않는다.
+   5. JSON의 `selections[].choice`만 선택으로 쓴다. 허용 값은 스킬 `미설치`·`전역`·`지역`, 도구 `미설치`·`설치`다. JSON을 직접 열지 않고 `python3 <저장소>/scripts/selection.py check <json> --tools <1단계 툴> --list`가 출력하는 `이름<TAB>선택` 줄을 본다. 이 명령이 종료 0이면 진행한다. 0이 아니면 멈추고 `ERROR:` 줄을 보여 준다. JSON의 `tools`는 1단계 질문의 기본값으로만 쓴다.
    3. **도구 설치 방식.** `설치`를 고른 도구의 방식이 여러 가지면(예: pip / uv / GitHub Action) 3단계 확인 전에 질문 도구로 묻는다. 설치 방법이 대화형이거나 상시 서버를 띄우면(예: `npx e2e init`, `paperclipai onboard`) 그 사실과 "수동 필요"가 될 수 있음을 함께 알린다.
    4. **clone 갱신.** 고른 저장소 중 `<저장소>/works/<repo>`에 이미 받은 것이 있으면 목록을 보여 주고 `갱신`(`--update-clones`, `git pull --ff-only`) / `그대로`를 묻는다. 없는 것은 새로 clone한다.
 3. **선택 확인.** picker JSON의 스킬 52·도구 30(`selections` 82개 전부. 선택 불가 항목은 `미설치`)과 1단계에서 정한 AI 툴을 하나의 표(항목 | 선택 | 기록할 파일 | 방식)로 보여 주고, clone 갱신 여부도 함께 승인을 받는다. 승인 전에는 설정 파일을 만들지 않는다. 선택 파일이 없거나 항목이 샘플과 다르면 멈춘다.
 4. **설정 파일 생성.** 승인한 picker JSON을 프로젝트 폴더에서 `python3 <저장소>/scripts/selection.py apply <json> --tools <툴>`로 반영한다. 스킬 `전역`과 도구 `설치`는 `~/.openskill/manifest-setup.local.md`에, 스킬 `지역`은 `<프로젝트>/manifest-setup.local.md`에 체크하고, `미설치`는 그 파일에서 미설치로 둔다. 한 파일에서 `전역`인 스킬은 다른 파일에서 `미설치`로 둔다. 스크립트가 잠금 안에서 이미 있는 파일을 `<파일>.bak`으로 백업하고 샘플에서 두 파일을 새로 만든다(체크는 JSON 기준이라 일부 수정과 처음부터 다시 선택의 결과가 같다).
    - 바꾸는 줄은 "AI 툴 선택"의 체크(전역 파일만)와 항목별 `설치 선택`의 체크뿐이다. 설명 문구는 바꾸지 않는다.
    - 확인: `diff <저장소>/manifest-setup.md <파일>`에 이 줄들만 나와야 한다.
-5. **설치.** 프로젝트 폴더에서 `<저장소>/install.sh --dry-run [--update-clones]` 결과(대상 항목, 범위, `Link tools`)를 보여 주고 승인을 받은 뒤 같은 옵션으로 `<저장소>/install.sh`를 실행한다. 출력은 `logs/install.log`에 저장한다. `설치`로 고른 도구는 승인한 방식으로 [manifest-tool-origin.md](manifest-tool-origin.md)의 설치 방법을 실행하고 출력은 `logs/tools.log`에 저장한다. 수동 단계(예: agentmemory 메모리 서버, context-mode의 Claude 외 툴 MCP 등록)는 manifest-setup.md 항목의 `>` 안내대로 실행 방법을 보여 주고, 툴 설정 파일을 바꾸는 단계는 사용자 승인을 받고 백업한 뒤 실행한다. 하지 않았으면 보고서에 "수동 필요"로 적는다.
+5. **설치.** 프로젝트 폴더에서 `<저장소>/install.sh --dry-run [--update-clones]` 결과(대상 항목, 범위, `Link tools`)를 보여 주고 승인을 받은 뒤 같은 옵션으로 `<저장소>/install.sh`를 실행한다. 출력은 `logs/install.log`에 저장한다. `설치`로 고른 도구는 승인한 방식으로 `selection.py item <도구>`가 보여 주는 설치 방법([manifest-tool-origin.md](manifest-tool-origin.md)와 같다)을 실행하고 출력은 `logs/tools.log`에 저장한다. 수동 단계(예: agentmemory 메모리 서버, context-mode의 Claude 외 툴 MCP 등록)는 `selection.py item <이름>`이 보여 주는 `>` 안내대로 실행 방법을 보여 주고, 툴 설정 파일을 바꾸는 단계는 사용자 승인을 받고 백업한 뒤 실행한다. 하지 않았으면 보고서에 "수동 필요"로 적는다.
    - `npx`/`npm`으로 받는 패키지는 먼저 `npm view <패키지> repository.url`로 manifest의 저장소와 같은지 확인하고, 확인한 버전을 고정해(`<패키지>@<버전>`) 실행한다. `e2e`처럼 이름이 흔한 패키지가 있기 때문이다.
    - 도구 명령은 `</dev/null`과 `timeout`을 붙여 실행한다. 대화형 입력을 요구하면 실패로 기록하고 "수동 필요"로 둔다. 기본값을 받는 플래그(`--yes` 등)는 사용자가 그 기본값을 고른 경우에만 쓴다.
    - 상시 서버를 띄우는 명령(예: `paperclipai onboard`)은 시간이 초과되면 남은 프로세스(`pgrep`, `lsof -iTCP -sTCP:LISTEN`)를 확인해 보고한다.
    - 프로젝트가 git 저장소이고 설치 명령이 파일을 만들면(예: `specify init --here --force`), 실행 전에 `git status --porcelain`과 작업 파일 백업을 남기고 실행 뒤 비교한다. 추적 파일이 바뀌었으면 멈춘다.
 6. **테스트.** 보고서를 쓰기 전에 `<저장소>/snapshot.sh <저장소>/reports/<run>/snapshot`을 실행하고, 그 결과로 판정한다.
-   - 파일: `tool-dirs.tsv`에서 이번에 설치한 항목은 모두 `ok`여야 한다. 저장소 × 디렉토리별 링크 수는 `links-per-repo-dir.tsv`로 확인한다.
+   - 파일: `tool-dirs.tsv`에서 이번에 설치한 항목은 모두 `ok`여야 한다(`awk -F'\t' '$3 != "ok"'`로 아닌 줄만 본다). 저장소 × 디렉토리별 링크 수는 `links-per-repo-dir.tsv`로 확인한다.
    - 로드 (CLI 모드, 지역 항목이 있으면 그 프로젝트 루트에서 실행):
      - Gemini: `~/.agents/skills`(지역이면 `<프로젝트>/.agents/skills`)의 링크가 모두 `gemini-locations.txt`에 있으면 **맞음**. Gemini는 신뢰한 폴더의 지역 스킬만 보여 준다. 지역 링크가 목록에 없고 출력에 `untrusted folder`가 있으면 틀림이 아니라 **모름**으로 두고, 사용자에게 그 폴더에서 `gemini`를 열어 신뢰하도록 안내한 뒤 다시 확인한다. 에이전트가 신뢰 설정을 바꾸지 않는다. 지역이 같은 이름의 전역을 덮는 것(`Skill conflict detected: ... is overriding`)은 정상이며 보고서에 적는다.
      - Claude 플러그인: `claude-plugins.tsv`의 `enabled`로 설치만 **맞음**으로 판정한다.
@@ -110,7 +114,7 @@
      - context-mode를 Claude 외 툴에 링크했으면, 그 툴에 MCP 서버가 등록됐는지(`codex mcp list`, `gemini mcp list` 등 또는 세션의 `ctx stats`) 확인한다. 등록하지 않았으면 그 툴의 context-mode는 **틀림**(스킬만 있고 도구 없음)으로 적는다.
      - 명령이 없거나 동의하지 않은 툴은 **모름**.
    - 이전 실행이 있으면 `diff -r reports/<이전>/snapshot reports/<이번>/snapshot`을 실행하고, 차이를 보고서에 적는다.
-   - `install.sh` 출력에서 `Broken links`, `Stale links`, `CONFLICT`, `SKIP`, `WARN`, `linked 0` 줄을 모은다.
+   - `install.sh` 출력에서 `Broken links`, `Stale links`, `CONFLICT`, `SKIP`, `WARN`, `linked 0` 줄을 `grep`으로 모은다.
    - `STALE`은 설정에서 `미설치`로 바꾼 저장소의 링크가 남아 있다는 뜻이다. 남은 링크도 그 툴에 스킬로 보이고, 스킬 수 한도(Codex 등)를 넘기거나 이름 충돌을 만든다. 목록을 보여 주고 승인을 받은 뒤 `<저장소>/install.sh --prune`으로 지운다. `claude plugin <이름>`이 붙은 `STALE`은 Claude 플러그인이며 `--prune`이 함께 제거한다. 승인하지 않으면 보고서에 적는다.
    - 토큰을 쓰는 실행 테스트(`claude -p`, `codex exec` 등)는 사용자가 동의할 때만 한다.
 7. **설치보고서.** `<저장소>/reports/<run>/install-report.md`에 쓰고, 요약과 경로를 사용자에게 알린다.
